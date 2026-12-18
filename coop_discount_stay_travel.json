@@ -1,0 +1,140 @@
+{
+  "app_name": "Coop Discount Stay/Travel",
+  "coop_linked": true,
+  "scope": "nationwide_and_worldwide",
+  "regions": "Global | All Countries",
+  "transport_coverage": "all_public_and_private_transportation",
+  "payout_rails": [
+    "Cash App",
+    "PayPal",
+    "eCheck"
+  ],
+  "modes": [
+    {
+      "mode_id": "stays_hotels",
+      "category": "stays",
+      "label": "Stays & Discount Hotels",
+      "scope": "Global | All Countries",
+      "monetization": "Partner / Affiliate Commission + Concierge Option",
+      "settlement_rails": [
+        "Cash App",
+        "PayPal",
+        "eCheck"
+      ],
+      "status": "active_desk",
+      "notes": "Hotels, motels, suites & short stays; binding partner rates require property confirmation."
+    },
+    {
+      "mode_id": "flights_airlines",
+      "category": "public_and_commercial_air",
+      "label": "Flights (All Airlines)",
+      "scope": "Global | All Countries",
+      "monetization": "Affiliate / CPA or Flat Deal-Search Fee",
+      "settlement_rails": [
+        "Cash App",
+        "PayPal",
+        "eCheck"
+      ],
+      "status": "active_desk",
+      "notes": "Domestic & international airlines, fare comparisons & custom multi-leg flight requests."
+    },
+    {
+      "mode_id": "rideshare_apps",
+      "category": "private_and_on_demand",
+      "label": "Rideshare Apps (Uber, Lyft & Regional)",
+      "scope": "Global | All Countries",
+      "monetization": "Partner / Referral & Dispatch Setup",
+      "settlement_rails": [
+        "Cash App",
+        "PayPal",
+        "eCheck"
+      ],
+      "status": "active_desk",
+      "notes": "Airport, hotel & city trips across Uber, Lyft & regional on-demand ride apps."
+    },
+    {
+      "mode_id": "private_car_chauffeur",
+      "category": "private_transport",
+      "label": "Private Cars, Black Car, Chauffeur & Taxis",
+      "scope": "Global | All Countries",
+      "monetization": "Upfront Dispatch / Concierge Fee or Partner Split",
+      "settlement_rails": [
+        "Cash App",
+        "PayPal",
+        "eCheck"
+      ],
+      "status": "active_desk",
+      "notes": "Private sedans, executive black cars, chauffeurs & licensed taxi dispatch."
+    },
+    {
+      "mode_id": "private_shuttles_coaches",
+      "category": "private_transport",
+      "label": "Private Shuttles, Vans & Group Coaches",
+      "scope": "Global | All Countries",
+      "monetization": "Upfront Booking / Group Charter Fee",
+      "settlement_rails": [
+        "Cash App",
+        "PayPal",
+        "eCheck"
+      ],
+      "status": "active_desk",
+      "notes": "Private airport/hotel vans, Sprinter shuttles & dedicated group or event coaches."
+    },
+    {
+      "mode_id": "rail_amtrak",
+      "category": "public_and_intercity_rail",
+      "label": "Rail Systems & Amtrak",
+      "scope": "Global | All Countries",
+      "monetization": "Itinerary Concierge / Partner Link",
+      "settlement_rails": [
+        "Cash App",
+        "PayPal",
+        "eCheck"
+      ],
+      "status": "active_desk",
+      "notes": "Amtrak routes, intercity trains, high-speed rail & regional rail corridors."
+    },
+    {
+      "mode_id": "public_transit",
+      "category": "public_transport",
+      "label": "Public Transit (Metro, Bus, Light Rail & Ferries)",
+      "scope": "Global | All Countries",
+      "monetization": "Traveler Guide / Custom Route Intake",
+      "settlement_rails": [
+        "Cash App",
+        "PayPal",
+        "eCheck"
+      ],
+      "status": "active_desk",
+      "notes": "City buses, subways/metros, light rail & public ferries worldwide."
+    },
+    {
+      "mode_id": "rental_cars",
+      "category": "private_self_drive",
+      "label": "Rental Cars & Self-Drive Vehicles",
+      "scope": "Global | All Countries",
+      "monetization": "Affiliate / Partner Commission or Deal Search",
+      "settlement_rails": [
+        "Cash App",
+        "PayPal",
+        "eCheck"
+      ],
+      "status": "active_desk",
+      "notes": "Airport & city car rentals, SUVs, economy vehicles & one-way trips."
+    },
+    {
+      "mode_id": "private_charters_helicopters_marine",
+      "category": "private_charters",
+      "label": "Helicopters, Private Jets & Boat/Marine Charters",
+      "scope": "Global | All Countries",
+      "monetization": "Upfront Concierge / Charter Sourcing Fee",
+      "settlement_rails": [
+        "Cash App",
+        "PayPal",
+        "eCheck"
+      ],
+      "status": "active_desk",
+      "notes": "Helicopter transfers, private air charters & boat/marine charters with verified operator terms."
+    }
+  ]
+}
