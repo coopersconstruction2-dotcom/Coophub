@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DFW Fast Quote & Dispatch — Live Demo</title>
+<style>
+  body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:16px}
+  .card{max-width:480px;margin:0 auto;background:#1e293b;border-radius:14px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  h1{font-size:1.35rem;margin:0 0 8px;color:#38bdf8}
+  p{color:#cbd5e1;font-size:.95rem;line-height:1.45}
+  .btn{display:block;text-align:center;background:#22c55e;color:#052e16;font-weight:700;padding:14px;border-radius:10px;text-decoration:none;margin:12px 0;font-size:1rem}
+  .btn.alt{background:#38bdf8;color:#082f49}
+  input,textarea,select{width:100%;box-sizing:border-box;padding:11px;margin:6px 0 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:.95rem}
+  .badge{display:inline-block;background:#f59e0b;color:#1c1917;font-weight:700;font-size:.75rem;padding:4px 8px;border-radius:6px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="badge">LIVE DFW CONTRACTOR PREVIEW</span>
+  <h1>Your Business Name Here — Dallas / DFW</h1>
+  <p>Fast, reliable local service across Dallas, Oak Cliff, Garland, Irving &amp; Arlington. Tap below to call, text, or request an instant quote 24/7.</p>
+  <a class="btn" href="tel:+12149354632">Call Now: (214) 935-4632</a>
+  <a class="btn alt" href="sms:+12149354632?body=Hi%2C%20I%20need%20a%20quick%20quote%20in%20DFW">Text Us for a Fast Quote</a>
+  <hr style="border-color:#334155;margin:16px 0">
+  <h2 style="font-size:1.05rem;margin:0 0 8px">Request a Callback</h2>
+  <form onsubmit="event.preventDefault();window.location.href='sms:+12149354632?body='+encodeURIComponent('New Quote Request: '+this.name.value+' | '+this.svc.value+' | ZIP '+this.zip.value);">
+    <input name="name" placeholder="Your Name" required>
+    <input name="zip" placeholder="Dallas / DFW ZIP Code" required>
+    <select name="svc">
+      <option>Same-Day Repair / Service</option>
+      <option>Free Estimate / Inspection</option>
+      <option>Emergency Dispatch</option>
+    </select>
+    <button class="btn" type="submit" style="width:100%;border:none;cursor:pointer">Send Instant Text Quote</button>
+  </form>
+  <p style="font-size:.8rem;color:#94a3b8;text-align:center;margin-top:14px">Powered by Coop &amp; Discount Star Dallas • Get your custom page live today for $99 flat — Call/Text (214) 935-4632</p>
+</div>
+</body>
+</html>
