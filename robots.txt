@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://coop-public-deploy.netlify.app/sitemap.xml

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>COOP — Your Free Resource &amp; Entertainment Hub</title>
+  <link rel="stylesheet" href="./coop-flagship.css" />
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+    .coop-topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      padding: 16px clamp(20px, 4vw, 64px); border-bottom: 1px solid var(--coop-border);
+      background: rgba(7, 9, 15, 0.88); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px);
+    }
+    .coop-brand { font-weight: 700; letter-spacing: 0.24em; color: #fff; text-decoration: none; }
+    .coop-nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.9rem; }
+    .coop-nav a, .coop-rail a { color: #e2e8f0; text-decoration: none; }
+    .coop-nav a:hover, .coop-rail a:hover { color: #38bdf8; }
+    .coop-cta {
+      display: inline-block; margin-top: 18px; padding: 12px 18px; border-radius: 12px;
+      background: #38bdf8; color: #061018; font-weight: 700; text-decoration: none;
+    }
+    .coop-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .coop-tile {
+      padding: 16px; border-radius: 16px; border: 1px solid var(--coop-border);
+      background: rgba(15, 23, 42, 0.72); color: #fff; text-decoration: none;
+    }
+    .coop-tile:hover { border-color: #38bdf8; }
+    .coop-tile span { display: block; font-size: 0.78rem; color: #94a3b8; margin-top: 4px; }
+    .coop-symbol { font-size: 1.4rem; display: inline-block; margin-bottom: 8px; }
+    .coop-link { display: inline-block; margin-top: 10px; color: #7dd3fc; font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+    .coop-band {
+      margin-top: 28px; padding: 24px; border-radius: 18px;
+      border: 1px solid var(--coop-border); background: rgba(15, 23, 42, 0.65);
+    }
+    .coop-footer {
+      text-align: center; padding: 28px 16px 44px; color: #94a3b8;
+      border-top: 1px solid var(--coop-border); margin-top: 36px;
+    }
+    .coop-footer a { color: #e2e8f0; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="coop-stage">
+    <nav class="coop-topbar" aria-label="Primary COOP Navigation">
+      <a class="coop-brand" href="./preview_flagship.html">COOP</a>
+      <div class="coop-nav">
+        <a href="#explore">Explore</a>
+        <a href="#services">Services</a>
+        <a href="./phone.html">Phone</a>
+        <a href="./coop_discount_stay_travel.html">Travel</a>
+        <a href="./apps/coop_office_pack.html">Tools</a>
+        <a href="./privacy.html">Privacy</a>
+      </div>
+    </nav>
+
+    <header class="coop-hero-band">
+      <div>
+        <p style="font-size:0.75rem;letter-spacing:0.28em;text-transform:uppercase;color:#38bdf8;">COOP Global Platform</p>
+        <h1 style="font-size:clamp(2.2rem,5vw,4rem);line-height:1.05;margin:12px 0 0;">Welcome to Coop.</h1>
+        <p style="max-width:60ch;color:#cbd5e1;margin-top:14px;">
+          Edge-to-edge terminals across games, media, phone &amp; video, travel, deals, wellness, and office tools—preserving every existing route.
+        </p>
+        <a class="coop-cta" href="#explore">Explore Coop</a>
+      </div>
+      <div class="coop-mini-grid">
+        <a class="coop-tile" href="./games/coop_arcade_engine.html">Game Room<span>Arcade Engine</span></a>
+        <a class="coop-tile" href="./phone.html">Phone &amp; Video<span>Dedicated route</span></a>
+        <a class="coop-tile" href="./coop_discount_stay_travel.html">Travel &amp; Stays<span>9-mode desk</span></a>
+        <a class="coop-tile" href="./herbs_wellness_mastery.html">Wellness Library<span>Field guide</span></a>
+      </div>
+    </header>
+
+    <div class="coop-grid-shell">
+      <aside class="coop-rail" aria-label="Left Terminals Rail">
+        <strong style="font-size:0.75rem;letter-spacing:0.18em;color:#94a3b8;">DEPARTMENTS</strong>
+        <a href="./games/coop_arcade_engine.html">Game Room</a>
+        <a href="./fox4.html">Movies &amp; TV (FOX4)</a>
+        <a href="./k104.html">Music &amp; Radio (K104)</a>
+        <a href="./phone.html">Phone &amp; Video</a>
+        <a href="./coop_discount_stay_travel.html">Deals &amp; Travel</a>
+        <a href="./coop_deal_sheet.html">Business &amp; Deals</a>
+      </aside>
+
+      <main style="min-width:0;">
+        <section id="explore" class="coop-dept-wall" aria-label="Explore Coop">
+          <article class="coop-dept-card" style="--coop-dept-accent:#ec4899;">
+            <span class="coop-symbol">🎮</span>
+            <h2 style="margin:0;">Game Room</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Explore the Coop arcade and its available games.</p>
+            <a class="coop-link" href="./games/coop_arcade_engine.html">Enter Game Room →</a>
+          </article>
+          <article class="coop-dept-card" style="--coop-dept-accent:#a855f7;">
+            <span class="coop-symbol">🎬</span>
+            <h2 style="margin:0;">Movies &amp; Entertainment</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Discover entertainment resources, live TV channels, and movie experiences.</p>
+            <a class="coop-link" href="./fox4.html">Open FOX4 Terminal →</a>
+          </article>
+          <article class="coop-dept-card" style="--coop-dept-accent:#f59e0b;">
+            <span class="coop-symbol">🎵</span>
+            <h2 style="margin:0;">Music &amp; Radio</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Explore music, radio, and creative studio resources as they become available.</p>
+            <a class="coop-link" href="./k104.html">Open K104 Terminal →</a>
+          </article>
+          <article class="coop-dept-card" style="--coop-dept-accent:#38bdf8;">
+            <span class="coop-symbol">📱</span>
+            <h2 style="margin:0;">Phone &amp; Video</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Visit the separate Coop phone and video page.</p>
+            <a class="coop-link" href="./phone.html">Open Phone Services →</a>
+          </article>
+          <article class="coop-dept-card" style="--coop-dept-accent:#22c55e;">
+            <span class="coop-symbol">🏷️</span>
+            <h2 style="margin:0;">Deals &amp; Discounts</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Explore the Coop discounts and travel section.</p>
+            <a class="coop-link" href="./coop_discount_stay_travel.html">Explore Deals →</a>
+          </article>
+          <article class="coop-dept-card" style="--coop-dept-accent:#06b6d4;">
+            <span class="coop-symbol">🧳</span>
+            <h2 style="margin:0;">Travel &amp; Stays</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Browse the Coop travel and stay resource page.</p>
+            <a class="coop-link" href="./coop_discount_stay_travel.html">Explore Travel →</a>
+          </article>
+          <article class="coop-dept-card" style="--coop-dept-accent:#eab308;">
+            <span class="coop-symbol">💼</span>
+            <h2 style="margin:0;">Business &amp; Deals</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Explore public deal information and opportunities.</p>
+            <a class="coop-link" href="./coop_deal_sheet.html">View Deal Sheet →</a>
+          </article>
+          <article class="coop-dept-card" style="--coop-dept-accent:#10b981;">
+            <span class="coop-symbol">🌿</span>
+            <h2 style="margin:0;">Wellness Library</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Explore the herbs and wellness information guide.</p>
+            <a class="coop-link" href="./herbs_wellness_mastery.html">Open Wellness →</a>
+          </article>
+          <article class="coop-dept-card" style="--coop-dept-accent:#6366f1;">
+            <span class="coop-symbol">🧰</span>
+            <h2 style="margin:0;">Apps &amp; Tools</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Explore available Coop tools and office resources.</p>
+            <a class="coop-link" href="./apps/coop_office_pack.html">Explore Tools →</a>
+          </article>
+          <article class="coop-dept-card" style="--coop-dept-accent:#94a3b8;">
+            <span class="coop-symbol">💬</span>
+            <h2 style="margin:0;">Community &amp; Chat</h2>
+            <p style="color:#cbd5e1;margin:8px 0 0;">Community features and chat destinations will be added after their public access is verified.</p>
+            <a class="coop-link" href="#about">About Coop →</a>
+          </article>
+        </section>
+
+        <section id="services" class="coop-band">
+          <h2 style="margin:0;">Free Resources &amp; Services</h2>
+          <p style="color:#cbd5e1;margin:8px 0 0;">
+            Direct links to your live HTML modules without losing <code>index.html</code> or <code>index.html.backup-20261218-113319</code>.
+          </p>
+        </section>
+
+        <section id="about" class="coop-band">
+          <h2 style="margin:0;">What is Coop?</h2>
+          <p style="color:#cbd5e1;margin:8px 0 0;">
+            Enjoy Coop. Learn More. Grow Together. One unified public platform with internal coordination kept behind the scenes.
+          </p>
+        </section>
+      </main>
+
+      <aside class="coop-rail" aria-label="Right Modules Rail">
+        <strong style="font-size:0.75rem;letter-spacing:0.18em;color:#94a3b8;">APPS &amp; GAMES</strong>
+        <a href="./apps/coop_office_pack.html">Office Pack</a>
+        <a href="./games/coop_arcade_engine.html">Arcade Engine</a>
+        <a href="./sb71-games/index.html">SB71 Games PWA</a>
+        <a href="./herbs_wellness_mastery.html">Wellness Library</a>
+        <a href="./index.html">Classic Index</a>
+      </aside>
+    </div>
+
+    <footer class="coop-footer">
+      Coop • One place to explore more. <br />
+      <a href="./privacy.html">Privacy</a>
+    </footer>
+  </div>
+</body>
+</html>

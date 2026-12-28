@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>COOP Concourse — Terminal &amp; Flight-Style Board</title>
+  <style>
+    :root {
+      --bg: #050811; --panel: #0c1324; --line: #1e293b;
+      --amber: #fbbf24; --cyan: #38bdf8; --green: #34d399; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ticker {
+      display: flex; gap: 24px; overflow: hidden; white-space: nowrap;
+      padding: 10px 16px; background: #090e1a; border-bottom: 1px solid var(--line);
+      color: var(--amber); font-size: 0.85rem; letter-spacing: 0.08em;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 20px; }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+    .head h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2.4rem); letter-spacing: 0.12em; }
+    .board { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; background: #080d19; }
+    .term { color: var(--amber); font-weight: 700; }
+    .status { color: var(--green); font-weight: 700; }
+    .status.desk { color: var(--cyan); }
+    a.go { color: #7dd3fc; text-decoration: none; font-weight: 700; }
+    a.go:hover { text-decoration: underline; }
+    @media (max-width: 720px) { th:nth-child(4), td:nth-child(4) { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="ticker">
+    <span>COOP CONCOURSE FIDS</span>
+    <span>•</span>
+    <span>TERM T-05: 9-MODE FLIGHTS, STAYS &amp; TRANSIT DESK ACTIVE</span>
+    <span>•</span>
+    <span>TERM T-02: FOX4 DFW NEWS</span>
+    <span>•</span>
+    <span>TERM T-03: K104 LIVE RADIO</span>
+    <span>•</span>
+    <span>SETTLEMENT RAILS: CASH APP • PAYPAL • ECHECK</span>
+  </div>
+  <div class="wrap">
+    <div class="head">
+      <h1>DEPARTURES &amp; TERMINALS</h1>
+      <span style="color:var(--muted);font-size:0.85rem;">ALL SERVICES • ONE SCREEN</span>
+    </div>
+    <table class="board">
+      <thead>
+        <tr><th>Terminal</th><th>Screen / Service</th><th>Status</th><th>Coverage</th><th>Gate</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="term">T-01</td><td>Game Room &amp; Arcade Engine</td><td class="status">BOARDING</td><td>Arcade &amp; PWA</td><td><a class="go" href="./games/coop_arcade_engine.html">ENTER →</a></td></tr>
+        <tr><td class="term">T-02</td><td>FOX4 News &amp; Live TV Wall</td><td class="status">LIVE</td><td>DFW Broadcast</td><td><a class="go" href="./fox4.html">WATCH →</a></td></tr>
+        <tr><td class="term">T-03</td><td>K104 Radio &amp; Audio Desk</td><td class="status">LIVE</td><td>Hip-Hop &amp; R&amp;B</td><td><a class="go" href="./k104.html">LISTEN →</a></td></tr>
+        <tr><td class="term">T-04</td><td>Phone &amp; HD Video Call</td><td class="status">ACTIVE</td><td>Dedicated Line</td><td><a class="go" href="./phone.html">OPEN →</a></td></tr>
+        <tr><td class="term">T-05</td><td>Flights, Discount Stays &amp; Transit</td><td class="status desk">9 MODES</td><td>Global Desk</td><td><a class="go" href="./coop_discount_stay_travel.html">BOARD →</a></td></tr>
+        <tr><td class="term">T-06</td><td>Business &amp; Deal Sheet</td><td class="status desk">OPEN</td><td>Public Terms</td><td><a class="go" href="./coop_deal_sheet.html">VIEW →</a></td></tr>
+        <tr><td class="term">T-07</td><td>Wellness &amp; Herbs Library</td><td class="status">OPEN</td><td>Field Guide</td><td><a class="go" href="./herbs_wellness_mastery.html">OPEN →</a></td></tr>
+        <tr><td class="term">T-08</td><td>Office Pack &amp; Tools</td><td class="status">OPEN</td><td>Docs &amp; Sheets</td><td><a class="go" href="./apps/coop_office_pack.html">LAUNCH →</a></td></tr>
+        <tr><td class="term">T-09</td><td>SB71 Games Hub</td><td class="status">PWA</td><td>Game Rotation</td><td><a class="go" href="./sb71-games/index.html">PLAY →</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
