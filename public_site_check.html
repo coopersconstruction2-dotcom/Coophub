@@ -743,11 +743,11 @@ netlify deploy --prod
     <section id="ownerTab" class="card hidden">
       <div id="ownerLockBox">
         <h2>Coop Owner Desk Sign In</h2>
-        <p class="desc">Enter your Owner PIN (default: <code>7171</code>) to manage your partner payout links for Free Phone &amp; HD Video sign-ups plus Cash App / PayPal payouts.</p>
+        <p class="desc">Enter your Owner PIN (Owner Access Only) to manage your partner payout links for Free Phone &amp; HD Video sign-ups plus Cash App / PayPal payouts.</p>
         <form id="ownerLoginForm">
           <div class="field">
             <label for="ownerPinInput">Owner PIN *</label>
-            <input id="ownerPinInput" type="password" inputmode="numeric" placeholder="7171" required />
+            <input id="ownerPinInput" type="password" inputmode="numeric" placeholder="Enter PIN" required />
           </div>
           <button type="submit" class="btn btn-gold">Unlock Coop Owner Desk</button>
         </form>
@@ -820,7 +820,7 @@ netlify deploy --prod
     const DB_USERS_KEY = "coops_free_phone_video_users_v1";
     const DB_CFG_KEY = "coops_free_phone_video_cfg_v1";
     const DB_CALLS_KEY = "coops_free_video_calls_count_v1";
-    const OWNER_PIN = "7171";
+    const OWNER_PIN = sessionStorage.getItem("coop_owner_pin") || "";
 
     const defaultCfg = {
       partnerUrl: "",

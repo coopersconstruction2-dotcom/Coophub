@@ -6,7 +6,7 @@ Upload all 4 web files from this bundle (`index.html`, `privacy.html`, `manifest
 - **Cloudflare Pages / Netlify Drop:** Drag and drop the unzipped folder to receive an instant `https://...` URL.
 
 ## Step 2: Configure Your Monetization Links (Inside the App)
-1. Open your live `https://...` link and tap **3. Owner Desk** (default PIN: `7171`).
+1. Open your live `https://...` link and tap **3. Owner Desk** (Owner Access Only).
 2. Paste your **Free-Phone Partner / Affiliate Redirect URL** (so every free sign-up routes through your tracking link) and enter your payout-per-signup rate.
 3. Add your **Cash App `$cashtag`** and **PayPal.Me** link so members who pick optional paid upgrades get 1-tap checkout buttons.
 4. *(Optional)* Paste a webhook URL (such as a free Formspree endpoint or your own API route) so every sign-up is also saved centrally.
