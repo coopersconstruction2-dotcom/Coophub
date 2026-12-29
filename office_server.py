@@ -325,3 +325,9 @@ app.register_blueprint(_self_host_bp)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=8765)
+
+
+@app.route("/")
+def root_redirect():
+    from flask import redirect
+    return redirect("/office", code=302)
