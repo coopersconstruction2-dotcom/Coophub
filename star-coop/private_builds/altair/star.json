@@ -1,0 +1,9 @@
+{
+  "star_id": "altair",
+  "display_name": "Altair",
+  "identity_status": "REGISTERED_PRIVATE",
+  "business_function": "PENDING_OWNER_APPROVED_ROSTER",
+  "deployment": "PRIVATE_NOT_DEPLOYED",
+  "wireless_first": true,
+  "owner_approval_required": true
+}

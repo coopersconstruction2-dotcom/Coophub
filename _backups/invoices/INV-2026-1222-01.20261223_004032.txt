@@ -1,0 +1,18 @@
+Provider / Payee:  Steven Cooper / Cooper's Construction (Solo)
+Jurisdiction:      Dallas, TX (CT)
+Date:              2026-12-22
+Client / Customer: [Client or Company Name]
+Invoice / SOW #:   INV-2026-1222-01
+Scope Summary:     Direct delivery of agreed work (remodeling/construction, operations, or Coop software licensing/pilot). 100% Solo / Direct (no equity split, co-founder share, or profit-sharing).
+
+Milestones:
+1. Mobilization / Deposit      | Upon signing | $[M1_AMOUNT] | ACH / eCheck / Direct Bank Transfer
+2. Core Delivery / Build       | Checkpoint   | $[M2_AMOUNT] | ACH / eCheck / Direct Bank Transfer
+3. Final Settlement Handover   | Completion   | $[M3_AMOUNT] | Cleared Bank / Wire
+
+Payment Terms:    Net 15
+Total (USD):      $[M1+M2+M3]
+
+Settlement & Verification Clause: Work is deemed financially settled only when funds clear into the designated account and a payer transaction reference (tx_ref) is recorded. Late balances past Net 15 may pause ongoing work until cleared.
+Client Approval Signature: ______________________
+Payee: Steven Cooper

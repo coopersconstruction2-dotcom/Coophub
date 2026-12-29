@@ -1,0 +1,121 @@
+import html
+import sqlite3
+import subprocess
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs
+
+DB_PATH = Path("/data/data/com.termux/files/home/coop/output/real_earnings.sqlite3")
+PULSE_SCRIPT = Path("/data/data/com.termux/files/home/coop/app/coop_pulse.py")
+
+
+def init_chat_table():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS coop_chat_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sender TEXT NOT NULL,
+            message TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    conn.commit()
+    conn.close()
+
+
+def get_pulse_text():
+    if not PULSE_SCRIPT.exists():
+        return "coop_pulse.py not found."
+    res = subprocess.run(
+        ["python3", str(PULSE_SCRIPT)],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    return (res.stdout or res.stderr or "").strip()
+
+
+def get_messages(limit=25):
+    conn = sqlite3.connect(DB_PATH)
+    rows = conn.execute(
+        "SELECT sender, message, created_at FROM coop_chat_log ORDER BY id DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+    conn.close()
+    return list(reversed(rows))
+
+
+def add_message(sender, message):
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute(
+        "INSERT INTO coop_chat_log (sender, message) VALUES (?, ?)",
+        (sender, message),
+    )
+    conn.commit()
+    conn.close()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        pulse = html.escape(get_pulse_text())
+        msgs = get_messages()
+        msg_html = "".join(
+            f"<div style='margin:6px 0;padding:8px;background:#1e242b;border-radius:6px;'>"
+            f"<strong>{html.escape(s)}</strong> <small style='color:#9aa5b1;'>({html.escape(t)})</small><br>"
+            f"{html.escape(m)}</div>"
+            for s, m, t in msgs
+        ) or "<p style='color:#9aa5b1;'>No messages logged yet.</p>"
+
+        page = f"""<!doctype html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coop Home</title>
+  <style>
+    body {{ font-family: sans-serif; background: #11161c; color: #f0f4f8; margin: 16px; }}
+    pre {{ background: #182028; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }}
+    input, button {{ padding: 10px; border-radius: 6px; border: none; font-size: 15px; }}
+    input {{ width: 72%; background: #1e242b; color: #fff; }}
+    button {{ background: #2b7de9; color: #fff; cursor: pointer; }}
+  </style>
+</head>
+<body>
+  <h2>Coop Local Check-In</h2>
+  <pre>{pulse}</pre>
+  <h3>Chat / Check-In Log</h3>
+  <div>{msg_html}</div>
+  <form method="POST" action="/send" style="margin-top:12px;">
+    <input type="text" name="message" placeholder="Write a check-in or note for Coop..." required>
+    <button type="submit">Send</button>
+  </form>
+</body>
+</html>"""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(page.encode("utf-8"))
+
+    def do_POST(self):
+        if self.path == "/send":
+            length = int(self.headers.get("Content-Length", "0"))
+            body = self.rfile.read(length).decode("utf-8", errors="replace")
+            fields = parse_qs(body)
+            msg = (fields.get("message", [""])[0]).strip()
+            if msg:
+                add_message("You", msg)
+                add_message("Coop", f"Logged check-in. Latest status:\n{get_pulse_text()}")
+        self.send_response(303)
+        self.send_header("Location", "/")
+        self.end_headers()
+
+    def log_message(self, format, *args):
+        return
+
+
+if __name__ == "__main__":
+    init_chat_table()
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
+    print("Serving Coop Home at http://127.0.0.1:8765 (Ctrl+C to stop)")
+    server.serve_forever()

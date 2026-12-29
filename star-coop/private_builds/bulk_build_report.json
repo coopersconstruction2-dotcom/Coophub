@@ -1,0 +1,75 @@
+{
+  "built_at_utc": "2026-12-24T15:11:19.519402+00:00",
+  "registry_database": "coop_direct_publish/database/coop_publishing.sqlite3",
+  "created_files": 33,
+  "skipped_existing_files": 0,
+  "public_deployment": false,
+  "stars": [
+    {
+      "star_id": "altair",
+      "name": "Altair",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/altair"
+    },
+    {
+      "star_id": "antares",
+      "name": "Antares",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/antares"
+    },
+    {
+      "star_id": "arcturus",
+      "name": "Arcturus",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/arcturus"
+    },
+    {
+      "star_id": "canopus",
+      "name": "Canopus",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/canopus"
+    },
+    {
+      "star_id": "capella",
+      "name": "Capella",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/capella"
+    },
+    {
+      "star_id": "deneb",
+      "name": "Deneb",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/deneb"
+    },
+    {
+      "star_id": "polaris",
+      "name": "Polaris",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/polaris"
+    },
+    {
+      "star_id": "rigel",
+      "name": "Rigel",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/rigel"
+    },
+    {
+      "star_id": "sirius",
+      "name": "Sirius",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/sirius"
+    },
+    {
+      "star_id": "spica",
+      "name": "Spica",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/spica"
+    },
+    {
+      "star_id": "vega",
+      "name": "Vega",
+      "identity_status": "REGISTERED_PRIVATE",
+      "private_build_path": "star-coop/private_builds/vega"
+    }
+  ]
+}

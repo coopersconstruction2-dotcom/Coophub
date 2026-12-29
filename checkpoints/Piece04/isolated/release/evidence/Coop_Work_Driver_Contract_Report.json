@@ -1,0 +1,332 @@
+{
+  "mode": "READ_ONLY_AST_SOURCE_CONTRACTS",
+  "root": "/data/data/com.termux/files/home/coop/app",
+  "files": [
+    {
+      "path": "/data/data/com.termux/files/home/coop/app/coop.py",
+      "sha256": "82c649130f413843309abdd827fbeb50b037d136e87e5bf4a8dd02d67532bc0a",
+      "size_bytes": 15934,
+      "syntax": "PASS",
+      "functions": [
+        {
+          "name": "connect",
+          "line_start": 105,
+          "line_end": 106,
+          "signature": "",
+          "decorators": [],
+          "source": "def connect():\n    c=sqlite3.connect(DB, factory=ClosingConnection); c.row_factory=sqlite3.Row; return c"
+        },
+        {
+          "name": "opportunities",
+          "line_start": 149,
+          "line_end": 157,
+          "signature": "_",
+          "decorators": [],
+          "source": "def opportunities(_):\n    with connect() as c: rows=c.execute('SELECT * FROM prospects').fetchall()\n    if not rows: print('No prospect records. Run: python coop.py setup'); return\n    ranked=[]\n    for r in rows:\n        score,tier,why=rank_one(r); ranked.append((score,tier,r,why))\n    ranked.sort(key=lambda x:(x[0],x[2]['name'].lower()),reverse=True)\n    for score,tier,r,why in ranked:\n        print(f\"{tier} | {score:02} | {r['name']}\\n  Source: {r['source_url']}\\n  Contact: {r['contact_route'] or 'not verified'}\\n  Reason: {why}\\n  Unknown: {r['unknowns']}\")"
+        },
+        {
+          "name": "draft",
+          "line_start": 159,
+          "line_end": 172,
+          "signature": "a",
+          "decorators": [],
+          "source": "def draft(a):\n    with connect() as c:\n        r=c.execute('SELECT * FROM prospects WHERE lower(name)=lower(?)',(a.name,)).fetchone()\n        if not r: raise SystemExit(f\"Prospect '{a.name}' not found. Run: python coop.py opportunities\")\n        if r['already_contacted']:\n            raise SystemExit('HOLD: this prospect is already marked contacted. Do not create a repeat pitch automatically; verify reply/status first.')\n        subject=f\"Small social-caption package for {r['name']}\"\n        body=(f\"Hello {r['name']} team,\\n\\n\"\n              f\"I offer a small, straightforward social-media writing package: three custom captions for $30, including one revision. I can tailor them to your brand and the information you approve, and agree on the exact scope and delivery date before beginning.\\n\\n\"\n              f\"Would this be useful to your team, and do you currently consider paid freelance caption-writing help?\\n\\n\"\n              f\"Thank you\")\n        cur=c.execute('INSERT INTO drafts(prospect_id,channel,recipient,subject,body,created_at) VALUES(?,?,?,?,?,?)',(r['id'],a.channel,r['contact_route'],encrypt(subject),encrypt(body),datetime.now(timezone.utc).isoformat()))\n        did=cur.lastrowid\n    print(f'Draft #{did} saved in the encrypted local database. NOT SENT. Review recipient, offer, and wording before any use.')"
+        },
+        {
+          "name": "main",
+          "line_start": 228,
+          "line_end": 244,
+          "signature": "",
+          "decorators": [],
+          "source": "def main():\n    p=argparse.ArgumentParser(description='Coop local worker MVP; never sends messages or makes payments.')\n    s=p.add_subparsers(dest='cmd',required=True)\n    s.add_parser('setup',help='create local database and import starter prospect queue').set_defaults(fn=lambda a: seed())\n    s.add_parser('opportunities',help='rank and show current prospects').set_defaults(fn=opportunities)\n    x=s.add_parser('draft',help='create a local message draft only'); x.add_argument('--name',required=True); x.add_argument('--channel',default='email'); x.set_defaults(fn=draft)\n    s.add_parser('drafts',help='show saved drafts').set_defaults(fn=list_drafts)\n    x=s.add_parser('memory-add',help='save encrypted local memory'); x.add_argument('--topic',required=True); x.add_argument('--content',required=True); x.add_argument('--source',default='owner'); x.add_argument('--verified',action='store_true'); x.set_defaults(fn=memory_add)\n    x=s.add_parser('memory-search',help='search decrypted local memory'); x.add_argument('--query',required=True); x.set_defaults(fn=memory_search)\n    x=s.add_parser('memory-export',help='export a private plaintext backup'); x.add_argument('--file',required=True); x.set_defaults(fn=memory_export)\n    x=s.add_parser('log-outcome',help='record actual reply/result for learning'); x.add_argument('--name',required=True); x.add_argument('--outcome',choices=['researched','contacted_unconfirmed','replied','agreed','delivered','invoiced','paid_confirmed','rejected','no_response','unknown'],required=True); x.add_argument('--evidence',required=True); x.add_argument('--lesson',required=True); x.add_argument('--verified',action='store_true'); x.set_defaults(fn=outcome)\n    s.add_parser('lessons',help='show recorded outcomes and lessons').set_defaults(fn=lessons)\n    a=p.parse_args();\n    if a.cmd!='setup':\n        if not DB.exists(): seed()\n        else: init()\n    a.fn(a)"
+        }
+      ]
+    },
+    {
+      "path": "/data/data/com.termux/files/home/coop/app/coop_tasks.py",
+      "sha256": "7d723e991f616ae5b8182593a04eb8775760c54456a3eac8c69546a61fac863f",
+      "size_bytes": 7545,
+      "syntax": "PASS",
+      "functions": [
+        {
+          "name": "recover_stale_tasks",
+          "line_start": 21,
+          "line_end": 32,
+          "signature": "max_age_seconds=900",
+          "decorators": [],
+          "source": "def recover_stale_tasks(max_age_seconds=900):\n    \"\"\"Return abandoned running tasks to the queue after the timeout.\"\"\"\n    with core.connect() as c:\n        cur = c.execute(\n            \"\"\"UPDATE assigned_tasks\n               SET status='queued', updated_at=?\n               WHERE status='running'\n                 AND julianday(updated_at) IS NOT NULL\n                 AND julianday(updated_at) < julianday('now', ?)\"\"\",\n            (now(), f'-{int(max_age_seconds)} seconds')\n        )\n        return cur.rowcount"
+        },
+        {
+          "name": "claim_task",
+          "line_start": 34,
+          "line_end": 44,
+          "signature": "task_id",
+          "decorators": [],
+          "source": "def claim_task(task_id):\n    \"\"\"Atomically claim a queued task; only one worker can win.\"\"\"\n    init_tasks()\n    with core.connect() as c:\n        cur = c.execute(\n            \"\"\"UPDATE assigned_tasks\n               SET status='running', updated_at=?\n               WHERE id=? AND status='queued'\"\"\",\n            (now(), int(task_id))\n        )\n        return cur.rowcount == 1"
+        },
+        {
+          "name": "add",
+          "line_start": 46,
+          "line_end": 52,
+          "signature": "a",
+          "decorators": [],
+          "source": "def add(a):\n    init_tasks(); ts=now()\n    with core.connect() as c:\n        cur=c.execute('INSERT INTO assigned_tasks(title,details,priority,status,created_at,updated_at,completion_note) VALUES(?,?,?,?,?,?,?)',\n          (core.encrypt(a.title.strip()), core.encrypt(a.details.strip()), a.priority, 'queued', ts, ts, core.encrypt('')))\n        ident=cur.lastrowid\n    print(f'Task #{ident} assigned to Coop and saved encrypted locally. Status: queued. No external action was performed.')"
+        },
+        {
+          "name": "listing",
+          "line_start": 54,
+          "line_end": 59,
+          "signature": "_",
+          "decorators": [],
+          "source": "def listing(_):\n    init_tasks()\n    with core.connect() as c: rows=c.execute('SELECT * FROM assigned_tasks ORDER BY CASE priority WHEN \"urgent\" THEN 0 WHEN \"high\" THEN 1 WHEN \"normal\" THEN 2 ELSE 3 END, id').fetchall()\n    if not rows: print('No assigned tasks yet. Add one with: python coop_tasks.py add --title \"...\" --details \"...\"'); return\n    for r in rows:\n        print(f\"#{r['id']} | {r['status'].upper()} | {r['priority'].upper()} | {core.decrypt(r['title'])}\\n  Details: {core.decrypt(r['details'])}\\n  Created: {r['created_at']}\\n  Result: {core.decrypt(r['completion_note']) or '(not completed)'}\\n---\")"
+        },
+        {
+          "name": "complete",
+          "line_start": 61,
+          "line_end": 68,
+          "signature": "a",
+          "decorators": [],
+          "source": "def complete(a):\n    init_tasks()\n    with core.connect() as c:\n        row=c.execute('SELECT id FROM assigned_tasks WHERE id=?',(a.task_id,)).fetchone()\n        if not row: print(f'Task #{a.task_id} not found.',file=sys.stderr); return 2\n        c.execute('UPDATE assigned_tasks SET status=?,updated_at=?,completion_note=? WHERE id=?',('completed',now(),core.encrypt(a.note.strip()),a.task_id))\n    print(f'Task #{a.task_id} marked completed. This records the supplied result; it does not independently prove the task was performed.')\n    return 0"
+        },
+        {
+          "name": "process",
+          "line_start": 71,
+          "line_end": 126,
+          "signature": "a",
+          "decorators": [],
+          "source": "def process(a):\n    \"\"\"Run only an explicitly supported local verification task; never fake completion.\"\"\"\n    init_tasks()\n    root = Path(__file__).resolve().parent\n    with core.connect() as c:\n        if a.task_id is None:\n            rows = c.execute(\"SELECT * FROM assigned_tasks WHERE status='queued' ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,id\").fetchall()\n        else:\n            rows = c.execute(\"SELECT * FROM assigned_tasks WHERE id=? AND status='queued'\", (a.task_id,)).fetchall()\n    if not rows:\n        print('No queued task matches this request. Existing tasks were not changed.')\n        return 0\n    supported = ('verify', 'diagnostic', 'self-test', 'self test', 'test suite', 'local health check')\n    overall = 0\n    for row in rows:\n        title = core.decrypt(row['title'])\n        details = core.decrypt(row['details'])\n        combined = (title + '\\n' + details).casefold()\n        if not any(term in combined for term in supported):\n            note = (\n                \"NOT EXECUTED: no safe local capability is available for this task. \"\n                \"Held for owner review; no external action was performed.\"\n            )\n            with core.connect() as c:\n                c.execute(\n                    \"UPDATE assigned_tasks SET status=?, updated_at=?, completion_note=? WHERE id=? AND status='queued'\",\n                    ('waiting_capability', now(), core.encrypt(note), row['id'])\n                )\n            print(f\"Task #{row['id']}: WAITING_CAPABILITY \u2014 not executed; owner review required.\")\n            overall = 2\n            continue\n        if not claim_task(row['id']):\n            print(f\"Task #{row['id']}: another worker already claimed it.\")\n            continue\n        command = [sys.executable, 'coop_quick_verify.py']\n        try:\n            run = subprocess.run(command, cwd=root, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)\n            out = run.stdout[-9000:]\n            try:\n                payload = json.loads(out)\n                state = payload.get('overall', 'ATTENTION_REQUIRED')\n                passed = state == 'PASS' and run.returncode == 0\n            except Exception:\n                state = 'ATTENTION_REQUIRED'\n                passed = False\n            status = 'diagnosed' if passed else 'diagnostic_attention'\n            note = (f'LOCAL VERIFICATION ONLY. Result={state}; exit={run.returncode}. '\n                    'This did not patch source code, perform external work, or prove background operation.\\n' + out)\n        except Exception as exc:\n            status = 'diagnostic_attention'; passed = False\n            note = f'LOCAL VERIFICATION COULD NOT FINISH: {type(exc).__name__}: {exc}. Task is not completed.'\n        with core.connect() as c:\n            c.execute(\"UPDATE assigned_tasks SET status=?,updated_at=?,completion_note=? WHERE id=? AND status='running'\", (status, now(), core.encrypt(note), row['id']))\n        print(f\"Task #{row['id']}: {status.upper()} \u2014 local verification ran; this is not a repair or task completion.\")\n        if not passed: overall = 2\n    return overall"
+        }
+      ]
+    },
+    {
+      "path": "/data/data/com.termux/files/home/coop/app/coop_task_dispatcher.py",
+      "sha256": "21d925f25f07f3182c4c77fe30d52a74b516b20fa904f0547d7a941c6078bb7b",
+      "size_bytes": 11884,
+      "syntax": "PASS",
+      "functions": [
+        {
+          "name": "_claim_next",
+          "line_start": 34,
+          "line_end": 73,
+          "signature": "task_id: int | None=None, repair_only: bool=False",
+          "decorators": [],
+          "source": "def _claim_next(task_id: int | None = None, repair_only: bool = False):\n    \"\"\"Atomically claim one eligible queued task; never claim unrelated work in repair-only mode.\"\"\"\n    with coop.connect() as c:\n        c.execute(\"BEGIN IMMEDIATE\")\n        if task_id is None:\n            rows = c.execute(\n                \"SELECT id,title,details FROM assigned_tasks WHERE status='queued' \"\n                \"ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 \"\n                \"WHEN 'normal' THEN 2 ELSE 3 END,id\"\n            ).fetchall()\n        else:\n            rows = c.execute(\n                \"SELECT id,title,details FROM assigned_tasks WHERE id=? AND status='queued'\",\n                (task_id,),\n            ).fetchall()\n        chosen = None\n        for row in rows:\n            try:\n                title = coop.decrypt(row[\"title\"])\n                details = coop.decrypt(row[\"details\"])\n            except Exception:\n                # Fail closed: unreadable encrypted records remain untouched and queued.\n                continue\n            if repair_only and not is_repair_task(title, details):\n                continue\n            chosen = (row, title, details)\n            break\n        if chosen is None:\n            c.commit()\n            return None\n        row, title, details = chosen\n        changed = c.execute(\n            \"UPDATE assigned_tasks SET status='running',updated_at=? WHERE id=? AND status='queued'\",\n            (now(), row[\"id\"]),\n        ).rowcount\n        if changed != 1:\n            c.rollback()\n            return None\n        c.commit()\n        return {\"id\": row[\"id\"], \"title\": title, \"details\": details}"
+        },
+        {
+          "name": "_finish",
+          "line_start": 77,
+          "line_end": 87,
+          "signature": "task_id: int, status: str, note: str",
+          "decorators": [],
+          "source": "def _finish(task_id: int, status: str, note: str) -> None:\n    with coop.connect() as c:\n        cur = c.execute(\n            \"UPDATE assigned_tasks SET status=?,updated_at=?,completion_note=? WHERE id=? AND status='running'\",\n            (status, now(), coop.encrypt(note), task_id),\n        )\n        if cur.rowcount != 1:\n            raise RuntimeError(\n                f\"Task persistence failed for task #{task_id}: \"\n                f\"expected one running task row, updated {cur.rowcount}.\"\n            )"
+        },
+        {
+          "name": "process_one",
+          "line_start": 90,
+          "line_end": 201,
+          "signature": "task_id: int | None=None, timeout: int=180, repair_only: bool=False",
+          "decorators": [],
+          "source": "def process_one(task_id: int | None = None, timeout: int = 180, repair_only: bool = False) -> dict:\n    task = _claim_next(task_id, repair_only=repair_only)\n    # COOP_REPAIR_ROUTING_BRIDGE_V1\n    # COOP_REPAIR_ROUTING_BRIDGE_V4 -- fail closed without blocking ordinary tasks.\n    if task is not None:\n        try:\n            from coop_repair_routing import is_repair_task, assess\n            _is_repair = is_repair_task(str(task[\"title\"]), str(task[\"details\"]))\n        except Exception as exc:\n            # If the shared router cannot be imported or its classifier crashes,\n            # use the dispatcher's existing conservative keyword classifier so\n            # ordinary tasks still follow their normal capability-review path.\n            # Only repair-looking tasks are held for owner review.\n            def is_repair_task(title, details):\n                combined = f\"{title or ''} {details or ''}\".lower()\n                return any(term in combined for term in REPAIR_TERMS)\n\n            _is_repair = is_repair_task(task[\"title\"], task[\"details\"])\n            if _is_repair:\n                note = (\n                    \"REPAIR ROUTING UNAVAILABLE \u2014 shared classifier import/check failed: \"\n                    f\"{type(exc).__name__}: {exc}. Local keyword classification identified \"\n                    \"a repair task; no patch was applied and owner review is required.\"\n                )\n                _finish(task[\"id\"], \"diagnostic_attention\", note)\n                return {\"processed\": True, \"task_id\": task[\"id\"],\n                        \"status\": \"diagnostic_attention\", \"exit_code\": 1, \"note\": note}\n\n        if _is_repair:\n            advisor = ROOT / \"coop_repair_advisor.py\"\n            if not advisor.is_file():\n                note = (\n                    \"REPAIR ROUTING NOT RUN \u2014 coop_repair_advisor.py is missing. \"\n                    \"No source changes were made; owner review required.\"\n                )\n                _finish(task[\"id\"], \"diagnostic_attention\", note)\n                return {\"processed\": True, \"task_id\": task[\"id\"],\n                        \"status\": \"diagnostic_attention\", \"exit_code\": 1, \"note\": note}\n            try:\n                route_result = assess(ROOT, int(task[\"id\"]), timeout=min(timeout, 150))\n                if not isinstance(route_result, (tuple, list)) or len(route_result) != 3:\n                    raise ValueError(\"assess() must return (status, note, exit_code)\")\n                route_status, route_note, route_exit = route_result\n                route_status = str(route_status or \"diagnostic_attention\").strip().lower()\n                route_note = str(route_note or \"Repair assessment returned no explanation.\")\n                route_exit = int(route_exit)\n                # Normalize before persistence because the task table expects exact\n                # lowercase values. Reject completion, re-queue, running, and unknown\n                # states so a router cannot silently complete or strand a claimed task.\n                if route_status not in {\"diagnosed\", \"diagnostic_attention\", \"review_required\"}:\n                    rejected_status = route_status\n                    route_status = \"diagnostic_attention\"\n                    route_note = (\n                        \"ROUTER STATUS REJECTED \u2014 valid repair-diagnostic outcomes are \"\n                        \"diagnosed, diagnostic_attention, or review_required; received \"\n                        f\"{rejected_status!r}. \" + route_note\n                    )\n                if len(route_note) > 12000:\n                    route_note = route_note[-12000:]\n            except Exception as exc:\n                route_exit = 1\n                route_status = \"diagnostic_attention\"\n                route_note = (\n                    \"REPAIR ASSESSMENT FAILED \u2014 task was not completed and no patch was applied: \"\n                    f\"{type(exc).__name__}: {exc}. Owner review required.\"\n                )\n            _finish(task[\"id\"], route_status, route_note)\n            return {\"processed\": True, \"task_id\": task[\"id\"],\n                    \"status\": route_status, \"exit_code\": route_exit, \"note\": route_note}\n\n    if task is None:\n        return {\"processed\": False, \"reason\": (\"no_queued_repair_task\" if repair_only else \"no_queued_task\") if task_id is None else \"task_not_queued_or_missing\"}\n\n    if not is_repair_task(task[\"title\"], task[\"details\"]):\n        note = (\n            \"TASK HELD \u2014 no safe local capability is mapped to this request. \"\n            \"No command was run and no external action was taken. Owner review required.\"\n        )\n        _finish(task[\"id\"], \"waiting_capability\", note)\n        return {\"processed\": True, \"task_id\": task[\"id\"], \"status\": \"waiting_capability\", \"note\": note}\n\n    diagnostic = ROOT / \"coop_self_diagnostic.py\"\n    if not diagnostic.is_file():\n        note = \"REPAIR DIAGNOSTIC NOT RUN \u2014 coop_self_diagnostic.py is missing. No source changes were made.\"\n        _finish(task[\"id\"], \"diagnostic_attention\", note)\n        return {\"processed\": True, \"task_id\": task[\"id\"], \"status\": \"diagnostic_attention\", \"note\": note}\n\n    try:\n        run = subprocess.run(\n            [sys.executable, str(diagnostic)], cwd=ROOT, text=True,\n            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, check=False,\n        )\n        output = (run.stdout or \"\")[-5000:]\n        code = int(run.returncode)\n        status = \"diagnosed\" if code == 0 else \"diagnostic_attention\"\n        note = (\n            f\"READ-ONLY REPAIR DIAGNOSTIC for task #{task['id']}. Exit={code}. \"\n            f\"Diagnostic status={'passed' if code == 0 else 'needs attention'}. \"\n            \"No source patch was generated or applied. This task is NOT completed. \"\n            \"Review findings and approve any separate repair explicitly.\\n\" + output\n        )\n    except subprocess.TimeoutExpired:\n        code = 124\n        status = \"diagnostic_attention\"\n        note = f\"REPAIR DIAGNOSTIC TIMED OUT for task #{task['id']}. No patch was applied; owner review required.\"\n    except Exception as exc:\n        code = 1\n        status = \"diagnostic_attention\"\n        note = f\"REPAIR DIAGNOSTIC FAILED for task #{task['id']}: {type(exc).__name__}: {exc}. No patch was applied.\"\n\n    _finish(task[\"id\"], status, note)\n    return {\"processed\": True, \"task_id\": task[\"id\"], \"status\": status, \"exit_code\": code, \"note\": note}"
+        },
+        {
+          "name": "process",
+          "line_start": 204,
+          "line_end": 251,
+          "signature": "a",
+          "decorators": [],
+          "source": "def process(a) -> int:\n    results = []\n    for _ in range(max(1, min(int(a.limit), 25))):\n        result = process_one(\n            a.task_id if not results else None,\n            timeout=a.timeout,\n            repair_only=bool(a.repair_only),\n        )\n        if not result.get(\"processed\"):\n            if not results:\n                print(result[\"reason\"])\n            break\n        results.append(result)\n        print(f\"Task #{result['task_id']}: {result['status']}\")\n        if a.task_id is not None:\n            break\n    print(f\"Processed {len(results)} task(s). No task was marked completed by the dispatcher.\")\n    failures = []\n    for result in results:\n        status = result.get(\"status\")\n        exit_code = result.get(\"exit_code\")\n\n        failed = (\n            status == \"diagnostic_attention\"\n            or (exit_code is not None and exit_code != 0)\n        )\n\n        if a.repair_only:\n            failed = failed or (\n                status not in {\"diagnosed\", \"review_required\"}\n                or exit_code != 0\n            )\n\n        if failed:\n            failures.append({\n                \"task_id\": result.get(\"task_id\"),\n                \"status\": status,\n                \"exit_code\": exit_code,\n            })\n\n    if a.repair_only:\n        print(f\"COOP_REPAIR_ROUTING_COUNT={len(results)}\")\n\n    if failures:\n        print(f\"TASK_DISPATCH_FAILURES={failures}\", file=sys.stderr)\n        return 2\n\n    return 0"
+        },
+        {
+          "name": "main",
+          "line_start": 255,
+          "line_end": 266,
+          "signature": "",
+          "decorators": [],
+          "source": "def main() -> int:\n    p = argparse.ArgumentParser(description=__doc__)\n    p.add_argument(\"--task-id\", type=int, help=\"process this queued task only\")\n    p.add_argument(\"--repair-only\", action=\"store_true\", help=\"claim repair-intent tasks only; leave other queued tasks untouched\")\n    p.add_argument(\"--limit\", type=int, default=1, help=\"maximum queued tasks to process (1\u201325)\")\n    p.add_argument(\"--timeout\", type=int, default=180, help=\"diagnostic timeout in seconds\")\n    a = p.parse_args()\n    if a.limit < 1 or a.limit > 25:\n        p.error(\"--limit must be between 1 and 25\")\n    if a.timeout < 5 or a.timeout > 600:\n        p.error(\"--timeout must be between 5 and 600\")\n    return process(a)"
+        }
+      ]
+    },
+    {
+      "path": "/data/data/com.termux/files/home/coop/app/coop_dispatcher.py",
+      "sha256": "0a6f6a4d6c1288735f43fefa4c718fcebf9031692f3c3ffef0a224df53236781",
+      "size_bytes": 6540,
+      "syntax": "PASS",
+      "functions": [
+        {
+          "name": "run",
+          "line_start": 17,
+          "line_end": 31,
+          "signature": "argv: list[str]",
+          "decorators": [],
+          "source": "def run(argv: list[str]) -> int:\n    try:\n        result = subprocess.run(\n            [sys.executable, *argv], cwd=ROOT, text=True,\n            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=240,\n        )\n        if result.stdout:\n            print(result.stdout[-12000:], end=\"\" if result.stdout.endswith(\"\\n\") else \"\\n\")\n        return result.returncode\n    except subprocess.TimeoutExpired:\n        print(f\"DISPATCH_STEP_TIMEOUT: {' '.join(argv)}\", file=sys.stderr)\n        return 124\n    except Exception as exc:\n        print(f\"DISPATCH_STEP_ERROR: {type(exc).__name__}: {exc}\", file=sys.stderr)\n        return 1"
+        },
+        {
+          "name": "run_repair_router",
+          "line_start": 33,
+          "line_end": 53,
+          "signature": "",
+          "decorators": [],
+          "source": "def run_repair_router() -> tuple[int, int | None]:\n    \"\"\"Run one repair-only routing pass and parse its explicit count marker.\"\"\"\n    import re\n    argv = [sys.executable, str(ROOT / \"coop_task_dispatcher.py\"), \"--repair-only\", \"--limit\", \"1\", \"--timeout\", \"150\"]\n    try:\n        result = subprocess.run(\n            argv, cwd=ROOT, text=True, stdout=subprocess.PIPE,\n            stderr=subprocess.STDOUT, timeout=240,\n        )\n        output = result.stdout or \"\"\n        if output:\n            print(output[-12000:], end=\"\" if output.endswith(\"\\n\") else \"\\n\")\n        matches = re.findall(r\"^COOP_REPAIR_ROUTING_COUNT=(\\d+)\\s*$\", output, re.MULTILINE)\n        count = int(matches[-1]) if matches else None\n        return int(result.returncode), count\n    except subprocess.TimeoutExpired:\n        print(\"REPAIR_ROUTER_TIMEOUT\", file=sys.stderr)\n        return 124, None\n    except Exception as exc:\n        print(f\"REPAIR_ROUTER_ERROR: {type(exc).__name__}: {exc}\", file=sys.stderr)\n        return 1, None"
+        },
+        {
+          "name": "run_repair_review",
+          "line_start": 55,
+          "line_end": 76,
+          "signature": "",
+          "decorators": [],
+          "source": "def run_repair_review() -> int:\n    \"\"\"Print a read-only inventory of repair tasks in every status.\"\"\"\n    argv = [sys.executable, str(ROOT / \"coop_repair_routing.py\")]\n    try:\n        result = subprocess.run(\n            argv, cwd=ROOT, text=True, stdout=subprocess.PIPE,\n            stderr=subprocess.STDOUT, timeout=90, check=False,\n        )\n        output = result.stdout or \"\"\n        if output:\n            print(\"REPAIR_REVIEW_REPORT_BEGIN\")\n            print(output[-10000:], end=\"\" if output.endswith(\"\\n\") else \"\\n\")\n            print(\"REPAIR_REVIEW_REPORT_END\")\n        if result.returncode != 0:\n            print(f\"REPAIR_REVIEW_EXIT={result.returncode}\")\n        return int(result.returncode)\n    except subprocess.TimeoutExpired:\n        print(\"REPAIR_REVIEW_TIMEOUT\", file=sys.stderr)\n        return 124\n    except Exception as exc:\n        print(f\"REPAIR_REVIEW_ERROR: {type(exc).__name__}: {exc}\", file=sys.stderr)\n        return 1"
+        },
+        {
+          "name": "run_repair_bridge",
+          "line_start": 78,
+          "line_end": 92,
+          "signature": "",
+          "decorators": [],
+          "source": "def run_repair_bridge() -> int:\n    \"\"\"Publish a read-only queue-bridge inventory before task routing.\"\"\"\n    try:\n        from coop_repair_queue_bridge import dispatch_once\n        result = dispatch_once(ROOT)\n        print(\"REPAIR_QUEUE_BRIDGE_REPORT=\" + str(result.get(\"report\", \"\")))\n        print(\"REPAIR_QUEUE_BRIDGE_STATUS=\" + str(result.get(\"status\", \"bridge_unknown\")))\n        print(\"REPAIR_QUEUE_BRIDGE_COUNT=\" + str(result.get(\"queued_repair_count\", 0)))\n        if result.get(\"execution_allowed\") is not False or result.get(\"repairs_executed\") != 0:\n            print(\"REPAIR_QUEUE_BRIDGE_SAFETY_CONTRACT_FAILED\", file=sys.stderr)\n            return 2\n        return 0\n    except Exception as exc:\n        print(f\"REPAIR_QUEUE_BRIDGE_ERROR: {type(exc).__name__}: {exc}\", file=sys.stderr)\n        return 2"
+        },
+        {
+          "name": "once",
+          "line_start": 94,
+          "line_end": 139,
+          "signature": "",
+          "decorators": [],
+          "source": "def once() -> int:\n    # First publish the bridge's read-only view of queued repair requests.\n    # This is inventory only; routing and owner-approved execution remain separate.\n    bridge_code = run_repair_bridge()\n\n    # Review every repair task, including blocked/attention states, without changing them.\n    review_code = run_repair_review()\n    # Stop before every downstream handler if either read-only safety gate fails.\n    if bridge_code != 0 or review_code != 0:\n        print(\"DISPATCH_HALTED: bridge or repair review failed; no downstream handlers launched.\")\n        return 2\n\n    # The status worker claims only [COOP:STATUS] tasks and is safe to run first.\n    status_code = run([str(ROOT / \"coop_task_worker.py\"), \"once\"])\n\n    # Route one repair-intent task before the generic queue processor. If routing\n    # fails or processes a repair task, defer generic processing for this tick so\n    # it cannot steal a repair task or race the repair bridge.\n    repair_code, repair_count = run_repair_router()\n    if repair_code != 0 or repair_count is None:\n        queue_code = 0\n        print(\"GENERIC_QUEUE_DEFERRED: repair router did not confirm a clean empty result.\")\n    elif repair_count > 0:\n        queue_code = 0\n        print(\"GENERIC_QUEUE_DEFERRED: repair task routed first; remaining queue preserved for next cycle.\")\n    else:\n        queue_code = run([str(ROOT / \"coop_tasks.py\"), \"process\"])\n\n    # Never launch an approved repair after any earlier handler reports failure.\n    # A successful status, router, and generic-queue pass is required first.\n    if status_code != 0 or repair_code != 0 or queue_code != 0:\n        approved_repair_code = 0\n        print(\"APPROVED_REPAIR_QUEUE_DEFERRED: an earlier handler failed; approved repair was not launched.\")\n    else:\n        approved_repair_code = run([str(ROOT / \"coop_repair_queue.py\"), \"process-next\"])\n\n    if status_code != 0:\n        print(f\"STATUS_HANDLER_EXIT={status_code}\")\n    if repair_code != 0:\n        print(f\"REPAIR_ROUTER_EXIT={repair_code}\")\n    if queue_code != 0:\n        print(f\"QUEUE_HANDLER_EXIT={queue_code}\")\n    if approved_repair_code != 0:\n        print(f\"APPROVED_REPAIR_HANDLER_EXIT={approved_repair_code}\")\n\n    return 0 if all(code == 0 for code in (bridge_code, review_code, status_code, repair_code, queue_code, approved_repair_code)) else 2"
+        }
+      ]
+    },
+    {
+      "path": "/data/data/com.termux/files/home/coop/app/coop_worker.py",
+      "sha256": "458fa8c1f9c918ab872a2df6621467ffc39b0d7884495d33b79fcf5eab9cc607",
+      "size_bytes": 8598,
+      "syntax": "PASS",
+      "functions": [
+        {
+          "name": "connect",
+          "line_start": 22,
+          "line_end": 23,
+          "signature": "",
+          "decorators": [],
+          "source": "def connect():\n    c=sqlite3.connect(DB, factory=ClosingConnection); c.row_factory=sqlite3.Row; c.execute('PRAGMA foreign_keys=ON'); return c"
+        },
+        {
+          "name": "event",
+          "line_start": 52,
+          "line_end": 53,
+          "signature": "lead_id, name, detail=''",
+          "decorators": [],
+          "source": "def event(lead_id, name, detail=''):\n    with connect() as c: c.execute('INSERT INTO events(lead_id,event,detail,created_at) VALUES(?,?,?,?)',(lead_id,name,detail,now()))"
+        },
+        {
+          "name": "create_approval",
+          "line_start": 77,
+          "line_end": 87,
+          "signature": "a",
+          "decorators": [],
+          "source": "def create_approval(a):\n    with connect() as c:\n        lead=c.execute('SELECT id FROM leads WHERE id=?',(a.lead_id,)).fetchone()\n        if not lead: raise ValueError('lead id does not exist')\n        payload={'destination':a.destination,'subject':a.subject,'body':a.body}\n        raw=json.dumps(payload,sort_keys=True,separators=(',',':'),ensure_ascii=False)\n        digest=hashlib.sha256(raw.encode()).hexdigest()\n        cur=c.execute('INSERT INTO approvals(lead_id,action,destination,payload_json,payload_sha256,status,created_at) VALUES(?,?,?,?,?,?,?)',(a.lead_id,a.action,a.destination,raw,digest,'pending',now()))\n        rid=cur.lastrowid\n        c.execute('INSERT INTO events(lead_id,event,detail,created_at) VALUES(?,?,?,?)',(a.lead_id,'approval_requested',f'request_id={rid}; action={a.action}; sha256={digest}',now()))\n    print(f'Approval request #{rid} created (PENDING; not sent).'); print(f'Payload SHA-256: {digest}'); print('Review exact destination, subject, and body before approving.')"
+        },
+        {
+          "name": "list_approvals",
+          "line_start": 89,
+          "line_end": 93,
+          "signature": "_",
+          "decorators": [],
+          "source": "def list_approvals(_):\n    with connect() as c: rows=c.execute('SELECT * FROM approvals ORDER BY id').fetchall()\n    if not rows: print('No approval requests.'); return\n    for r in rows:\n        print(f\"#{r['id']} lead=#{r['lead_id']} action={r['action']} status={r['status']} execution={r['execution_status']}\\n  destination={r['destination']}\\n  sha256={r['payload_sha256']}\\n  payload={r['payload_json']}\")"
+        },
+        {
+          "name": "approve",
+          "line_start": 95,
+          "line_end": 103,
+          "signature": "a",
+          "decorators": [],
+          "source": "def approve(a):\n    with connect() as c:\n        r=c.execute('SELECT * FROM approvals WHERE id=?',(a.request_id,)).fetchone()\n        if not r: raise ValueError('request id not found')\n        if r['status']!='pending': raise ValueError('request is not pending; approval is one-time')\n        if r['payload_sha256'] != a.confirm_hash: raise ValueError('HASH MISMATCH: payload was not approved; request unchanged')\n        c.execute(\"UPDATE approvals SET status='approved',approved_at=? WHERE id=?\",(now(),a.request_id))\n        c.execute('INSERT INTO events(lead_id,event,detail,created_at) VALUES(?,?,?,?)',(r['lead_id'],'owner_approved',f\"request_id={a.request_id}; sha256={a.confirm_hash}\",now()))\n    print(f'Approval recorded for request #{a.request_id}. No message was sent; no external action was executed.')"
+        },
+        {
+          "name": "main",
+          "line_start": 111,
+          "line_end": 123,
+          "signature": "",
+          "decorators": [],
+          "source": "def main():\n    p=argparse.ArgumentParser(description='Coop local opportunity tracker (offline; no external actions)'); sub=p.add_subparsers(dest='cmd',required=True)\n    sub.add_parser('init').set_defaults(fn=lambda a:(init_db(),print(f'Database ready: {DB}')))\n    x=sub.add_parser('add-lead'); x.add_argument('--name',required=True); x.add_argument('--domain',default=''); x.add_argument('--source-url',required=True); x.add_argument('--checked',required=True); x.add_argument('--service',default=''); x.add_argument('--price-cents',type=int); x.add_argument('--status',default='researched'); x.add_argument('--contact',default=''); x.add_argument('--notes',default=''); x.set_defaults(fn=add_lead)\n    sub.add_parser('list').set_defaults(fn=list_leads)\n    x=sub.add_parser('approval-create'); x.add_argument('--lead-id',type=int,required=True); x.add_argument('--action',choices=sorted(ACTIONS),required=True); x.add_argument('--destination',required=True); x.add_argument('--subject',default=''); x.add_argument('--body',required=True); x.set_defaults(fn=create_approval)\n    sub.add_parser('approval-list').set_defaults(fn=list_approvals)\n    x=sub.add_parser('approval-approve'); x.add_argument('--request-id',type=int,required=True); x.add_argument('--confirm-hash',required=True); x.set_defaults(fn=approve)\n    sub.add_parser('seed-pilot').set_defaults(fn=seed_pilot)\n    a=p.parse_args();\n    if a.cmd!='init' and not os.path.exists(DB): init_db()\n    try: result=a.fn(a); sys.exit(result if isinstance(result,int) else 0)\n    except (ValueError,sqlite3.Error) as e: print(f'ERROR: {e}',file=sys.stderr); sys.exit(1)"
+        }
+      ]
+    },
+    {
+      "path": "/data/data/com.termux/files/home/coop/app/coop_work_driver.py",
+      "sha256": "837b0c13aa1b20a04253939fa37cd37026256813d3aa6cc2d4819ec62c903c62",
+      "size_bytes": 9896,
+      "syntax": "PASS",
+      "functions": [
+        {
+          "name": "validate_url",
+          "line_start": 17,
+          "line_end": 22,
+          "signature": "url",
+          "decorators": [],
+          "source": "def validate_url(url):\n    p=urlparse(url)\n    if p.scheme!='https' or not p.hostname: raise ValueError('Only HTTPS URLs are allowed.')\n    if p.hostname.lower() not in ALLOWED: raise ValueError('Site is not on Coop approved gig-platform allowlist.')\n    if p.username or p.password: raise ValueError('Credential-bearing URLs are forbidden.')\n    return url"
+        },
+        {
+          "name": "connect",
+          "line_start": 24,
+          "line_end": 34,
+          "signature": "",
+          "decorators": [],
+          "source": "def connect():\n    DB.parent.mkdir(parents=True,exist_ok=True)\n    c=sqlite3.connect(DB); c.row_factory=sqlite3.Row\n    c.execute(\"\"\"CREATE TABLE IF NOT EXISTS work_orders(\n      id INTEGER PRIMARY KEY, platform TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL,\n      details TEXT NOT NULL DEFAULT '', rate TEXT NOT NULL DEFAULT '', payout_method TEXT NOT NULL DEFAULT 'unknown',\n      payout_timing TEXT NOT NULL DEFAULT 'unknown', fees TEXT NOT NULL DEFAULT 'unknown',\n      eligibility TEXT NOT NULL DEFAULT 'unknown', terms_reviewed INTEGER NOT NULL DEFAULT 0,\n      status TEXT NOT NULL DEFAULT 'candidate', evidence TEXT NOT NULL DEFAULT '',\n      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)\"\"\")\n    c.commit(); return c"
+        },
+        {
+          "name": "add",
+          "line_start": 42,
+          "line_end": 53,
+          "signature": "a",
+          "decorators": [],
+          "source": "def add(a):\n    validate_url(a.url)\n    if not a.platform.strip() or not a.title.strip(): raise ValueError('Platform and title cannot be blank.')\n    c=connect()\n    try:\n        with c:\n            cur=c.execute('INSERT INTO work_orders(platform,title,url,details,rate,payout_method,payout_timing,fees,eligibility,terms_reviewed,status,evidence,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',\n                (a.platform.strip(),a.title.strip(),a.url,a.details or '',a.rate or '',a.payout_method,a.payout_timing,a.fees,a.eligibility,int(a.terms_reviewed),'candidate','',now(),now()))\n        log('candidate_added',cur.lastrowid,'Candidate only; availability/payment not independently verified')\n        print(f'Added candidate #{cur.lastrowid}. It is NOT approved or confirmed paid.')\n        return 0\n    finally: c.close()"
+        },
+        {
+          "name": "list_orders",
+          "line_start": 55,
+          "line_end": 65,
+          "signature": "a",
+          "decorators": [],
+          "source": "def list_orders(a):\n    c=connect()\n    try:\n        rows=c.execute('SELECT * FROM work_orders ORDER BY id DESC LIMIT ?', (a.limit,)).fetchall()\n        if not rows: print('No work orders yet. Use `coop-work add` after checking a real task.'); return 0\n        for r in rows:\n            print(f\"#{r['id']} | {r['status']} | {r['platform']} | {r['title']} | payout={r['payout_method']}/{r['payout_timing']} | rate={r['rate'] or 'unknown'}\")\n            print('  '+r['url'])\n            if r['evidence']: print('  evidence:',r['evidence'])\n        return 0\n    finally: c.close()"
+        },
+        {
+          "name": "approve",
+          "line_start": 67,
+          "line_end": 89,
+          "signature": "a",
+          "decorators": [],
+          "source": "def approve(a):\n    c=connect()\n    try:\n        r=c.execute('SELECT * FROM work_orders WHERE id=?',(a.id,)).fetchone()\n        if not r: print('ERROR: work order not found',file=sys.stderr); return 2\n        if r['status'] not in ('candidate','needs_review'): print('ERROR: only a candidate can be approved',file=sys.stderr); return 2\n        issues=[]\n        if a.payout_method not in PAYOUTS: issues.append('payout method must be PayPal, Cash App, or electronic check')\n        if a.payout_timing not in TIMINGS or a.payout_timing=='unknown': issues.append('payout timing must be confirmed')\n        if not a.rate.strip(): issues.append('compensation/rate must be stated')\n        if a.fees!='none': issues.append('fees must be explicitly confirmed as none')\n        if a.eligibility!='confirmed': issues.append('eligibility must be confirmed')\n        if not a.terms_reviewed: issues.append('platform/task terms must be reviewed')\n        if issues:\n            print('NOT APPROVED \u2014 resolve these gates:')\n            for issue in issues: print('- '+issue)\n            return 2\n        with c:\n            c.execute(\"UPDATE work_orders SET payout_method=?,payout_timing=?,rate=?,fees=?,eligibility=?,terms_reviewed=1,status='approved',updated_at=? WHERE id=?\",(a.payout_method,a.payout_timing,a.rate,a.fees,a.eligibility,now(),a.id))\n        log('owner_approved',a.id,'Owner confirmed payout, rate, no fees, eligibility, and terms')\n        print(f'Work order #{a.id} approved for browser launch. This does not mean a platform has assigned a task.')\n        return 0\n    finally: c.close()"
+        },
+        {
+          "name": "launch",
+          "line_start": 91,
+          "line_end": 113,
+          "signature": "a",
+          "decorators": [],
+          "source": "def launch(a):\n    c=connect()\n    try:\n        r=c.execute('SELECT * FROM work_orders WHERE id=?',(a.id,)).fetchone()\n        if not r: print('ERROR: work order not found',file=sys.stderr); return 2\n        if r['status'] not in ('approved','opened'): print('BLOCKED: order must pass payout/eligibility approval before launch',file=sys.stderr); return 2\n        validate_url(r['url'])\n        helper=APP/'coop_browser_control.py'\n        if helper.is_file(): cmd=[sys.executable,str(helper),'open',r['url']]\n        else:\n            import shutil as _sh\n            termux=_sh.which('termux-open-url'); am=_sh.which('am')\n            if termux: cmd=[termux,r['url']]\n            elif am: cmd=[am,'start','-a','android.intent.action.VIEW','-d',r['url']]\n            else: print('ERROR: no Android URL launcher found; run inside Termux on Android',file=sys.stderr); return 2\n        p=subprocess.run(cmd,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=25)\n        if p.returncode: print(p.stdout[-1200:],file=sys.stderr); return 2\n        with c: c.execute(\"UPDATE work_orders SET status='opened',updated_at=? WHERE id=?\",(now(),a.id))\n        log('approved_site_open_requested',a.id,'Android launcher accepted; page/task availability not verified')\n        print(f\"Coop opened the approved platform for work order #{a.id}.\")\n        print('This launch does not submit work or confirm earnings.')\n        return 0\n    finally: c.close()"
+        },
+        {
+          "name": "record",
+          "line_start": 115,
+          "line_end": 128,
+          "signature": "a, status",
+          "decorators": [],
+          "source": "def record(a, status):\n    c=connect()\n    try:\n        r=c.execute('SELECT status FROM work_orders WHERE id=?',(a.id,)).fetchone()\n        if not r: print('ERROR: work order not found',file=sys.stderr); return 2\n        allowed={'started':{'opened','started'},'submitted':{'started','opened'},'completed':{'submitted','completed'}}\n        if r['status'] not in allowed[status]: print(f\"BLOCKED: cannot record {status} from current status {r['status']}\",file=sys.stderr); return 2\n        note=a.evidence.strip()\n        if len(note)<8: print('ERROR: provide a meaningful evidence note (8+ characters)',file=sys.stderr); return 2\n        with c: c.execute('UPDATE work_orders SET status=?,evidence=?,updated_at=? WHERE id=?',(status,note,now(),a.id))\n        log('owner_recorded_'+status,a.id,note)\n        print(f'Work order #{a.id} recorded as {status} based on your evidence note. Coop has not independently verified the external action or payment.')\n        return 0\n    finally: c.close()"
+        },
+        {
+          "name": "main",
+          "line_start": 130,
+          "line_end": 141,
+          "signature": "",
+          "decorators": [],
+          "source": "def main():\n    p=argparse.ArgumentParser(description=__doc__); s=p.add_subparsers(dest='cmd',required=True)\n    x=s.add_parser('add'); x.add_argument('--platform',required=True); x.add_argument('--title',required=True); x.add_argument('--url',required=True); x.add_argument('--details',default=''); x.add_argument('--rate',default=''); x.add_argument('--payout-method',choices=sorted(PAYOUTS|{'unknown'}),default='unknown'); x.add_argument('--payout-timing',choices=sorted(TIMINGS),default='unknown'); x.add_argument('--fees',choices=['none','yes','unknown'],default='unknown'); x.add_argument('--eligibility',choices=['confirmed','unknown','not_eligible'],default='unknown'); x.add_argument('--terms-reviewed',action='store_true'); x.set_defaults(fn=add)\n    x=s.add_parser('list'); x.add_argument('--limit',type=int,default=20); x.set_defaults(fn=list_orders)\n    x=s.add_parser('approve'); x.add_argument('--id',type=int,required=True); x.add_argument('--payout-method',choices=sorted(PAYOUTS),required=True); x.add_argument('--payout-timing',choices=sorted(TIMINGS),required=True); x.add_argument('--rate',required=True); x.add_argument('--fees',choices=['none'],required=True); x.add_argument('--eligibility',choices=['confirmed'],required=True); x.add_argument('--terms-reviewed',action='store_true',required=True); x.set_defaults(fn=approve)\n    x=s.add_parser('launch'); x.add_argument('--id',type=int,required=True); x.set_defaults(fn=launch)\n    for cmd in ('started','submitted','completed'):\n        x=s.add_parser(cmd); x.add_argument('--id',type=int,required=True); x.add_argument('--evidence',required=True); x.set_defaults(fn=lambda a, status=cmd:record(a,status))\n    a=p.parse_args()\n    if getattr(a,'limit',1)<1 or getattr(a,'limit',1)>100: p.error('--limit must be 1..100')\n    try: return a.fn(a)\n    except Exception as e: print('ERROR:',e,file=sys.stderr); return 2"
+        }
+      ]
+    }
+  ],
+  "safety": {
+    "project_code_executed": false,
+    "modules_imported": false,
+    "database_opened": false,
+    "files_written_under_project": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "star_id": "ankaa",
+  "display_name": "Ankaa",
+  "identity_status": "REGISTERED_PRIVATE",
+  "business_function": "PENDING_OWNER_APPROVED_ROSTER",
+  "star_path": "ankaa/star/index.html",
+  "moon_path": "ankaa/moon/index.html",
+  "wireless_first": true,
+  "owner_approval_required": true,
+  "deployment": "PRIVATE_NOT_DEPLOYED"
+}

@@ -1,0 +1,23 @@
+COOP LAUNCH & CLIENT OUTREACH PACK
+===================================
+App Link: https://your-live-public-app-url-here
+Settlement: 100% direct to Cash App / PayPal / eCheck (0% middleman cut).
+Ledger Rule: Only cleared, verified funds count as settled earnings.
+
+1. SHORT MESSAGE / POST PITCH (COPY & SEND)
+-----------------------------------------
+Got messy spreadsheets, lists, or repetitive data tasks? I clean and normalize messy CSV/JSON/text data and deliver a working Python script + one round of sample adjustments for $50.00 (OFFER-001).
+- 100% direct payment via Cash App ($YOUR_REAL_CASHTAG), PayPal (Disabled (no PayPal)), or eCheck (0% middleman cut; cleared, verified funds only)
+- Coop app link: https://your-live-public-app-url-here
+Reply OFFER-001 with a small sample to get started.
+
+2. SAMPLE BEFORE -> AFTER PROOF
+-------------------------------
+Before:
+  "  alice smith , ALICE@EXAMPLE.COM , $50.00  "
+  "bob jones, bob.jones@example.com , 50"
+  "  alice smith , ALICE@EXAMPLE.COM , $50.00  " (duplicate)
+
+After:
+  Alice Smith | alice@example.com | $50.00
+  Bob Jones | bob.jones@example.com | $50.00

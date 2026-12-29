@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html data-division="casino" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Casino by AI — Free Retro Pixel Casino Games</title>
+  <meta name="description" content="Play a free open-source retro pixel casino in your browser: slots, blackjack, European roulette, and Plinko, built with vanilla JavaScript and Canvas." />
+  <meta name="keywords" content="retro casino, pixel art game, browser game, JavaScript game, HTML5 Canvas, slots, blackjack, roulette, Plinko, open source" />
+  <meta name="theme-color" content="#050309" />
+  <link rel="canonical" href="https://lemelson.github.io/casino-by-ai/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Casino by AI — Free Retro Pixel Casino Games" />
+  <meta property="og:description" content="Four playable casino games in a neon pixel-art arcade, built entirely with vanilla JavaScript and Canvas." />
+  <meta property="og:url" content="https://lemelson.github.io/casino-by-ai/" />
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #050309;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* лёгкое тёмное окружение вокруг экрана */
+      background:
+        radial-gradient(circle at 50% 40%, #15102a 0%, #070411 70%, #030208 100%);
+      font-family: monospace;
+    }
+    #screen {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      /* "корпус" аркадного автомата вокруг экрана */
+      box-shadow:
+        0 0 0 4px #1b1330,
+        0 0 0 8px #2a1b4d,
+        0 0 40px 10px rgba(123, 47, 247, 0.35);
+      background: #000;
+      cursor: pointer;
+    }
+  </style>
+<style id="coop-division-theme">
+  :root {
+    --bg: #070b14; --surface: #0e1626; --surface-2: #152036;
+    --text: #f3f7ff; --muted: #93a6c4; --border: rgba(255,255,255,0.14);
+    --accent: #e11d48; --accent-soft: rgba(225, 29, 72, 0.18); --radius: 14px;
+  }
+  .coop-mast {
+    display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 0 14px 0;
+    border:1px solid var(--border); border-radius:var(--radius);
+    background:linear-gradient(135deg, var(--surface-2), var(--surface));
+    color:var(--text); font-family:system-ui,-apple-system,sans-serif;
+  }
+  .coop-mast-badge {
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent);
+    font-weight:700; flex:0 0 auto;
+  }
+  .coop-mast-title { font-size:0.95rem; font-weight:700; letter-spacing:0.03em; }
+  .coop-mast-sub { font-size:0.75rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="coop-mast" data-brand="coop-lion-earth">
+  <div class="coop-mast-badge">🦁🌍</div>
+  <div><div class="coop-mast-title">VEGAS CASINO 01</div><div class="coop-mast-sub">Shared $1M+ Design Standard · Crimson Division</div></div>
+</div>
+
+  <canvas id="screen"></canvas>
+  <script type="module" src="./src/main.js"></script>
+  <!-- GoatCounter analytics -->
+  <script data-goatcounter="https://lemelson.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

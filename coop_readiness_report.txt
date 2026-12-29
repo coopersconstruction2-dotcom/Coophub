@@ -1,0 +1,133 @@
+COOP SYSTEM READINESS AUDIT
+Time UTC: 2026-12-24T03:18:55.365796+00:00
+Mode: READ-ONLY (report file is the only output)
+
+===== BUSINESSES =====
+Registered businesses: 11
+coop | Coop Public Deploy | Netlify | Self | 0.0
+coop-software | Coop Local-First Software & Automation Edge Systems | Edge | House | 0.0
+coop-sounds | Coop Sounds — All-Genre Studio & Hub | Studio | House | 0.0
+coopers-construction | Cooper's Construction (Dallas / DFW) | DFW | House | 0.0
+discounts | Discount Hub | Zone C | DiscountPartner | 1.0
+  NOT VERIFIED: partner field appears to be a placeholder
+games | Arcade & Games | Zone A | RealPartnerName | 0.5
+  NOT VERIFIED: partner field appears to be a placeholder
+movies | Watch Lounge | Zone B | PartnerNameHere | 0.5
+  NOT VERIFIED: partner field appears to be a placeholder
+on-site-experience | On-Site Experience & Booth/Activation | Events | PayPal | 0.0
+ongoing-repeat | Repeat Partners & Ongoing Agreements | Contracts | eCheck | 0.0
+views-media | Views & Featured Local Slots | Media | CashApp | 0.0
+wifi | Cable & Wi-Fi | Zone D | WifiPartner | 0.1
+visits rows: 1
+sign_ins rows: 1
+
+===== DATABASE INTEGRITY =====
+VERIFIED: app/coop.sqlite3 ok
+UNKNOWN: app/coop.sqlite3-shm file is not a database
+VERIFIED: app/coop.sqlite3-wal ok
+VERIFIED: app/coop_background.sqlite3 ok
+VERIFIED: app/coop_timeline_broadcaster.sqlite3 ok
+VERIFIED: app/coop_travel.sqlite3 ok
+VERIFIED: app/coop_worker.sqlite3 ok
+VERIFIED: bookings.sqlite3 ok
+VERIFIED: coop.db ok
+VERIFIED: coop.sqlite3 ok
+UNKNOWN: coop.sqlite3-shm file is not a database
+VERIFIED: coop.sqlite3-wal ok
+VERIFIED: coop_business.sqlite3 ok
+VERIFIED: coop_direct_publish/_archive/identity.sqlite3.0byte ok
+VERIFIED: coop_direct_publish/database/backups/before_destinations_20261223_165043.sqlite3 ok
+UNKNOWN: coop_direct_publish/database/backups/before_destinations_20261223_165043.sqlite3-shm file is not a database
+VERIFIED: coop_direct_publish/database/backups/before_destinations_20261223_165043.sqlite3-wal ok
+VERIFIED: coop_direct_publish/database/backups/coop_publishing_pre_stars_20261223_164917.sqlite3 ok
+UNKNOWN: coop_direct_publish/database/backups/coop_publishing_pre_stars_20261223_164917.sqlite3-shm file is not a database
+VERIFIED: coop_direct_publish/database/backups/coop_publishing_pre_stars_20261223_164917.sqlite3-wal ok
+VERIFIED: coop_direct_publish/database/coop_publishing.sqlite3 ok
+UNKNOWN: coop_direct_publish/database/coop_publishing.sqlite3-shm file is not a database
+VERIFIED: coop_direct_publish/database/coop_publishing.sqlite3-wal ok
+VERIFIED: coop_direct_publish/identity/identity.sqlite3 ok
+VERIFIED: coop_live_tracker.sqlite3 ok
+VERIFIED: coop_master_ops.sqlite3 ok
+VERIFIED: coop_state.db ok
+VERIFIED: coop_timeline_broadcaster.sqlite3 ok
+VERIFIED: data/coop.db ok
+VERIFIED: data/coop_governance.sqlite3 ok
+VERIFIED: game_rooms.sqlite ok
+VERIFIED: launch_registry.sqlite3 ok
+VERIFIED: live_qvc.db ok
+VERIFIED: office_ledger.sqlite3 ok
+VERIFIED: paid_work.db ok
+VERIFIED: real_earnings.sqlite3 ok
+VERIFIED: real_leads.db ok
+VERIFIED: watch_lounge/lounge.db ok
+Database files checked: 38
+
+===== DISPATCH QUEUE =====
+('dry_run_ok', 'dry_run_verified', 36)
+('dry_run_ok', 'gated_no_creds', 12)
+('queued_hourly', '(none)', 1104)
+Latest queue record:
+(1200, 'queued_hourly', 1797822002)
+
+===== SCHEDULED JOBS =====
+0 * * * * python3 /data/data/com.termux/files/home/coop/coop_hourly_campaign_coordinator.py
+# DISABLED 0 * * * * /data/data/com.termux/files/usr/bin/python /data/data/com.termux/files/home/coop/watch_lounge/rotate_catalog.py >> /data/data/com.termux/files/home/coop/watch_lounge/rotation_cron.log 2>&1
+0 * * * * /data/data/com.termux/files/home/coop/watch_lounge/launch_watch_lounge.sh
+0 * * * * /data/data/com.termux/files/home/coop/tower_hourly_tick.sh
+
+===== AUTOMATION SAFETY =====
+FOUND: tower_hourly_tick.sh
+FOUND: coop_hourly_campaign_coordinator.py
+FOUND: coop_launch.py
+FOUND: watch_lounge/launch_watch_lounge.sh
+Tower dispatch-hourly call: NOT FOUND
+Tower dry-run call: FOUND
+Explicit approval guard: FOUND
+
+===== WEBSITE FILE INVENTORY =====
+HTML entry points found: 30
+/data/data/com.termux/files/home/coop/_archive_scripts_20261222/www_8788/index.html
+/data/data/com.termux/files/home/coop/backups/game_room_full_fix_20261216_190114/index.html
+/data/data/com.termux/files/home/coop/backups/game_room_upgrade_20261216_184957/index.html
+/data/data/com.termux/files/home/coop/backups/github_pages_site_before_homepage_20261217_200230/index.html
+/data/data/com.termux/files/home/coop/backups/star_coop_header_20261223_101145/index.html
+/data/data/com.termux/files/home/coop/bundle/web/index.html
+/data/data/com.termux/files/home/coop/github_pages_site/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-01/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-02/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/baccarat/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/bigsix/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/blackjack/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/craps/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/fantan/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/holdem/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/keno/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/pegboard/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/reddog/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/roulette/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/sicbo/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/slot/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/threecard/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/games/videopoker/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-03/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-05/dist/index.html
+/data/data/com.termux/files/home/coop/incoming_game_batches/vegas-casino-05/index.html
+/data/data/com.termux/files/home/coop/index.html
+/data/data/com.termux/files/home/coop/out/index.html
+/data/data/com.termux/files/home/coop/outbox/launch_ready/index.html
+/data/data/com.termux/files/home/coop/public_office/index.html
+Distinct public websites: NOT VERIFIED - file count is not domain count
+
+===== PUBLIC CONNECTIVITY =====
+Homepage HTTP response: 200
+Final URL: https://coop-public-deploy.netlify.app
+
+===== OFFICE AND READINESS COMMAND =====
+FOUND: office.html
+FOUND: office_server.py
+FOUND: ops/coop_preflight.sh
+Full customer deduplication: NOT VERIFIED
+Verified real revenue and payments: NOT VERIFIED
+Backup restoration: NOT VERIFIED
+All 47 public websites: NOT VERIFIED
+Production launch readiness: NOT VERIFIED

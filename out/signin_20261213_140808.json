@@ -1,0 +1,16 @@
+{
+  "type": "coop_session_signin",
+  "signed_in_user": "Steven Cooper",
+  "role": "participant",
+  "coop_yes": true,
+  "counterparty_yes": false,
+  "settlement_rails": [
+    "Cash App",
+    "PayPal",
+    "eCheck"
+  ],
+  "settlement_status": "awaiting_verified_settlement",
+  "settled_at": null,
+  "settlement_rule": "Marked settled only upon verified receipt",
+  "created_at": "2026-12-13T20:08:08.062386+00:00"
+}

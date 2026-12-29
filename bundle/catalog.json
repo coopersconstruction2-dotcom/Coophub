@@ -1,0 +1,9 @@
+{
+  "brand": "Coop Connect",
+  "currency": "USD",
+  "plans": [
+    {"id": "internet-only", "name": "Edge Internet", "monthly": 55, "includes": ["latency-check", "status-portal", "feedback-api"]},
+    {"id": "triple-play", "name": "Cable + Wi-Fi + Internet", "monthly": 115, "includes": ["tv-guide", "watch-lounge", "wifi-portal", "latency-check"]},
+    {"id": "quad-bundle", "name": "Cable + Wi-Fi + Internet + Cell/VoIP", "monthly": 149, "includes": ["tv-guide", "watch-lounge", "wifi-portal", "webrtc-voice-video", "sms-hook-ready"]}
+  ]
+}

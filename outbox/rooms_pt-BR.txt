@@ -1,0 +1,5 @@
+SALAS AO VIVO COOP [pt-BR]
+word-stage: Desafios rápidos de palavras e rodadas ao vivo.
+domain-explorer: Explore e teste ideias de domínio em tempo real.
+cash-showdown: Confrontos diretos na sala ao vivo.
+quick-match: Entrada rápida nas salas abertas.

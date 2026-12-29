@@ -1,0 +1,9 @@
+{
+  "currency": "USD",
+  "payout_rails_preferred": ["cash_app", "paypal", "echeck"],
+  "lanes": {
+    "drift_watchtower": { "starter_mo": 49, "pro_mo": 199, "enterprise_mo": 750 },
+    "signed_receipts": { "starter_mo": 79, "pro_mo": 299, "enterprise_mo": 1500 },
+    "module_licensing": { "starter_once": 499, "revshare_setup": 2500, "revshare_pct": 10 }
+  }
+}

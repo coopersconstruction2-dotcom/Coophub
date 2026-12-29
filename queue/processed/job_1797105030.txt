@@ -1,0 +1,3 @@
+URL=https://www.usebraintrust.com
+TARGET_WORKER=superbuddy71
+ACTION=open_and_stage

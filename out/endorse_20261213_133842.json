@@ -1,0 +1,17 @@
+{
+  "type": "coop_endorsement_draft",
+  "brand": "Target Partner",
+  "coop_yes": true,
+  "counterparty_yes": false,
+  "agreement_status": "draft_awaiting_mutual_yes",
+  "terms_summary": "Active only when both Coop and an authorized brand representative explicitly agree (YES on both sides) to scope, compensation/percentage, and verification terms.",
+  "settlement_rails": [
+    "Cash App",
+    "PayPal",
+    "eCheck"
+  ],
+  "settlement_status": "awaiting_verified_settlement",
+  "settled_at": null,
+  "settlement_rule": "Marked settled only upon verified receipt",
+  "created_at": "2026-12-13T19:38:42.200214+00:00"
+}

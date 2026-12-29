@@ -1,0 +1,6 @@
+127.0.0.1 - - [19/Dec/2026 20:15:30] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 20:15:30] "GET /api/status HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 20:15:30] "GET /api/offers?vertical=hotels HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 20:15:30] "GET /api/ledger HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 20:16:02] "GET /api/offers?vertical=hotels HTTP/1.1" 200 -
+127.0.0.1 - - [20/Dec/2026 17:28:47] "GET /api/status HTTP/1.1" 200 -

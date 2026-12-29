@@ -1,0 +1,20 @@
+{
+  "type": "coop_spec_commercial",
+  "brand": "Target Brand",
+  "coop_yes": true,
+  "counterparty_yes": false,
+  "deliverables": [
+    "Commercial script & scene breakdown",
+    "Voiceover & storyboard plan",
+    "Sample reel & licensing terms (subject to mutual yes)"
+  ],
+  "settlement_rails": [
+    "Cash App",
+    "PayPal",
+    "eCheck"
+  ],
+  "settlement_status": "awaiting_verified_settlement",
+  "settled_at": null,
+  "settlement_rule": "Marked settled only upon verified receipt",
+  "created_at": "2026-12-13T19:38:42.022984+00:00"
+}

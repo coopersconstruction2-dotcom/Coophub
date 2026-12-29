@@ -1,0 +1,1135 @@
+
+===========================================================================
+FILE: hub_app.py
+EXISTS: True
+TOTAL LINES: 780
+
+--- INITIAL CONFIGURATION ---
+1: import os
+2: import sqlite3
+3: from datetime import datetime, timezone
+4: from flask import Flask, jsonify, render_template_string, request
+5: 
+6: DB_PATH = os.environ.get("BOOKING_DB_PATH", "/data/data/com.termux/files/home/coop/bookings.sqlite3")
+7: DEFAULT_PAYOUT_RAIL = os.environ.get("PAYOUT_RAIL", "cashapp")
+8: 
+9: HUB_LINKS = {
+10:     "coop_app": os.environ.get("COOP_APP_URL", "https://coop-public-deploy.netlify.app"),
+11:     "free_phone": os.environ.get("COOP_PHONE_URL", "/phone"),
+12:     "movies": os.environ.get("COOP_MOVIES_URL", "/movies"),
+13:     "casino_games": os.environ.get("COOP_GAMES_URL", "/casino"),
+14: }
+15: 
+16: app = Flask(__name__)
+17: 
+18: def get_conn():
+19:     conn = sqlite3.connect(DB_PATH)
+20:     conn.row_factory = sqlite3.Row
+21:     conn.execute("PRAGMA foreign_keys = ON;")
+22:     return conn
+23: 
+24: def init_db():
+25:     with get_conn() as conn:
+26:         conn.execute("""
+27:             CREATE TABLE IF NOT EXISTS slots (
+28:                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+29:                 lane_name TEXT NOT NULL,
+30:                 region TEXT NOT NULL,
+31:                 start_label TEXT NOT NULL,
+32:                 deposit_cents INTEGER NOT NULL CHECK (deposit_cents > 0),
+33:                 total_cents INTEGER NOT NULL CHECK (total_cents >= deposit_cents),
+34:                 status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'held', 'booked'))
+35:             );
+36:         """)
+37:         conn.execute("""
+38:             CREATE TABLE IF NOT EXISTS bookings (
+39:                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+40:                 slot_id INTEGER NOT NULL REFERENCES slots(id),
+41:                 client_name TEXT NOT NULL,
+42:                 client_contact TEXT NOT NULL,
+43:                 payout_rail TEXT NOT NULL,
+44:                 amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+45:                 status TEXT NOT NULL DEFAULT 'pending_payment'
+46:                     CHECK (status IN ('pending_payment', 'paid_deposit', 'cancelled')),
+47:                 tx_ref TEXT,
+48:                 created_at TEXT NOT NULL,
+49:                 paid_at TEXT
+50:             );
+51:         """)
+52:         conn.execute("""
+53:             CREATE TRIGGER IF NOT EXISTS trg_require_tx_ref_on_paid
+54:             BEFORE UPDATE OF status ON bookings
+55:             FOR EACH ROW
+56:             WHEN NEW.status = 'paid_deposit' AND (NEW.tx_ref IS NULL OR TRIM(NEW.tx_ref) = '')
+57:             BEGIN
+58:                 SELECT RAISE(ABORT, 'tx_ref is required to mark booking as paid_deposit');
+59:             END;
+60:         """)
+61:         if conn.execute("SELECT COUNT(*) AS cnt FROM slots;").fetchone()["cnt"] == 0:
+62:             conn.executemany(
+63:                 "INSERT INTO slots (lane_name, region, start_label, deposit_cents, total_cents, status) VALUES (?, ?, ?, ?, ?, 'open');",
+64:                 [
+65:                     ("Studio & Media Lane", "Global / Online", "Top of Next Hour", 5000, 15000),
+66:                     ("Workspace & Ops Lane", "Central / Remote", "Next Available Hour", 4000, 12000),
+67:                     ("Priority Sprint Lane", "Global / Remote", "Scheduled Block", 7500, 22500),
+68:                 ],
+69:             )
+70:         conn.commit()
+71: 
+72: @app.get("/health")
+73: def health():
+74:     return jsonify({"ok": True, "service": "coop-booking"})
+75: 
+76: @app.get("/slots")
+77: def list_slots():
+78:     with get_conn() as conn:
+79:         rows = conn.execute("SELECT * FROM slots ORDER BY id ASC;").fetchall()
+80:         return jsonify([dict(r) for r in rows])
+81: 
+82: @app.post("/bookings")
+83: def create_booking():
+84:     data = request.get_json(force=True) or {}
+85:     slot_id = data.get("slot_id")
+86:     client_name = (data.get("client_name") or "").strip()
+87:     client_contact = (data.get("client_contact") or "").strip()
+88:     payout_rail = (data.get("payout_rail") or DEFAULT_PAYOUT_RAIL).strip().lower()
+89:     if not slot_id or not client_name or not client_contact:
+90:         return jsonify({"error": "slot_id, client_name, and client_contact are required"}), 400
+91:     now = datetime.now(timezone.utc).isoformat()
+92:     with get_conn() as conn:
+93:         slot = conn.execute("SELECT * FROM slots WHERE id = ?;", (slot_id,)).fetchone()
+94:         if not slot:
+95:             return jsonify({"error": "slot not found"}), 404
+96:         if slot["status"] != "open":
+97:             return jsonify({"error": f"slot is currently {slot['status']}"}), 409
+98:         cur = conn.execute(
+99:             "INSERT INTO bookings (slot_id, client_name, client_contact, payout_rail, amount_cents, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending_payment', ?);",
+100:             (slot_id, client_name, client_contact, payout_rail, slot["deposit_cents"], now),
+101:         )
+102:         conn.execute("UPDATE slots SET status = 'held' WHERE id = ?;", (slot_id,))
+103:         conn.commit()
+104:         return jsonify(dict(conn.execute("SELECT * FROM bookings WHERE id = ?;", (cur.lastrowid,)).fetchone())), 201
+105: 
+106: @app.post("/bookings/<int:booking_id>/confirm-payment")
+107: def confirm_payment(booking_id: int):
+108:     data = request.get_json(force=True) or {}
+109:     tx_ref = (data.get("tx_ref") or "").strip()
+110:     if not tx_ref:
+
+--- ROUTES, DATABASES AND BUSINESS LOGIC ---
+
+--- LINES 16-22 ---
+16: app = Flask(__name__)
+17: 
+18: def get_conn():
+19:     conn = sqlite3.connect(DB_PATH)
+20:     conn.row_factory = sqlite3.Row
+21:     conn.execute("PRAGMA foreign_keys = ON;")
+22:     return conn
+
+--- LINES 41-47 ---
+41:                 client_name TEXT NOT NULL,
+42:                 client_contact TEXT NOT NULL,
+43:                 payout_rail TEXT NOT NULL,
+44:                 amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+45:                 status TEXT NOT NULL DEFAULT 'pending_payment'
+46:                     CHECK (status IN ('pending_payment', 'paid_deposit', 'cancelled')),
+47:                 tx_ref TEXT,
+
+--- LINES 70-76 ---
+70:         conn.commit()
+71: 
+72: @app.get("/health")
+73: def health():
+74:     return jsonify({"ok": True, "service": "coop-booking"})
+75: 
+76: @app.get("/slots")
+
+--- LINES 80-86 ---
+80:         return jsonify([dict(r) for r in rows])
+81: 
+82: @app.post("/bookings")
+83: def create_booking():
+84:     data = request.get_json(force=True) or {}
+85:     slot_id = data.get("slot_id")
+86:     client_name = (data.get("client_name") or "").strip()
+
+--- LINES 97-103 ---
+97:             return jsonify({"error": f"slot is currently {slot['status']}"}), 409
+98:         cur = conn.execute(
+99:             "INSERT INTO bookings (slot_id, client_name, client_contact, payout_rail, amount_cents, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending_payment', ?);",
+100:             (slot_id, client_name, client_contact, payout_rail, slot["deposit_cents"], now),
+101:         )
+102:         conn.execute("UPDATE slots SET status = 'held' WHERE id = ?;", (slot_id,))
+103:         conn.commit()
+
+--- LINES 104-110 ---
+104:         return jsonify(dict(conn.execute("SELECT * FROM bookings WHERE id = ?;", (cur.lastrowid,)).fetchone())), 201
+105: 
+106: @app.post("/bookings/<int:booking_id>/confirm-payment")
+107: def confirm_payment(booking_id: int):
+108:     data = request.get_json(force=True) or {}
+109:     tx_ref = (data.get("tx_ref") or "").strip()
+110:     if not tx_ref:
+
+--- LINES 117-123 ---
+117:         if not booking:
+118:             return jsonify({"error": "booking not found"}), 404
+119:         if booking["status"] != "pending_payment":
+120:             return jsonify({
+121:                 "error": "Booking is not awaiting payment",
+122:                 "status": booking["status"],
+123:             }), 409
+
+--- LINES 132-138 ---
+132:         ).fetchone())
+133:         return jsonify({
+134:             "message": "Reference received. Actual payment verification is still required.",
+135:             "payment_verified": False,
+136:             "booking": updated,
+137:         }), 202
+138: 
+
+--- LINES 141-147 ---
+141:     with get_conn() as conn:
+142:         paid = conn.execute(
+143:             "SELECT payout_rail, COUNT(*) AS paid_count, COALESCE(SUM(amount_cents), 0) AS paid_cents FROM bookings WHERE status = 'paid_deposit' AND tx_ref IS NOT NULL AND TRIM(tx_ref) != '' GROUP BY payout_rail;"
+144:         ).fetchall()
+145:         pending = conn.execute(
+146:             "SELECT COUNT(*) AS pending_count, COALESCE(SUM(amount_cents), 0) AS pending_cents FROM bookings WHERE status = 'pending_payment';"
+147:         ).fetchone()
+
+--- LINES 234-240 ---
+234:       <input id="clientName" type="text" placeholder="Your Name" required/>
+235:       <input id="clientContact" type="text" placeholder="Phone or Email" required/>
+236:       <select id="payoutRail">
+237:         <option value="cashapp">Cash App</option>
+238:         <option value="paypal">PayPal</option>
+239:         <option value="echeck">eCheck</option>
+240:       </select>
+
+--- LINES 264-270 ---
+264: }}
+265: async function loadRevenue() {{
+266:   const res = await fetch("/revenue-summary");
+267:   document.getElementById("out").textContent = JSON.stringify(await res.json(), null, 2);
+268: }}
+269: document.getElementById("bookForm").addEventListener("submit", async (e) => {{
+270:   e.preventDefault();
+
+--- LINES 273-279 ---
+273:     client_name: document.getElementById("clientName").value,
+274:     client_contact: document.getElementById("clientContact").value,
+275:     payout_rail: document.getElementById("payoutRail").value
+276:   }};
+277:   const res = await fetch("/bookings", {{
+278:     method: "POST", headers: {{"Content-Type": "application/json"}}, body: JSON.stringify(payload)
+279:   }});
+
+--- LINES 287-293 ---
+287:   const bId = Number(document.getElementById("bookingId").value);
+288:   const payload = {{ tx_ref: document.getElementById("txRef").value }};
+289:   const res = await fetch(`/bookings/${{bId}}/confirm-payment`, {{
+290:     method: "POST", headers: {{"Content-Type": "application/json"}}, body: JSON.stringify(payload)
+291:   }});
+292:   document.getElementById("out").textContent = JSON.stringify(await res.json(), null, 2);
+293:   loadSlots();
+
+--- LINES 296-302 ---
+296: </script></body></html>"""
+297: 
+298: @app.get("/")
+299: def home():
+300:     return render_template_string(HTML_HOME, links=HUB_LINKS)
+301: 
+302: HTML_PHONE = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"/>
+
+--- LINES 364-370 ---
+364: </script></body></html>"""
+365: 
+366: @app.get("/phone")
+367: def phone_view():
+368:     return render_template_string(HTML_PHONE, coop_app=HUB_LINKS["coop_app"])
+369: 
+370: @app.get("/movies")
+
+--- LINES 372-378 ---
+372:     return render_template_string(HTML_MOVIES)
+373: 
+374: @app.get("/casino")
+375: def casino_view():
+376:     return render_template_string(HTML_CASINO)
+377: 
+378: if __name__ == "__main__":
+
+--- LINES 482-488 ---
+482:   <section class="panel">
+483:     <h2 style="margin:0 0 8px;">Offices</h2>
+484:     <div id="officesList" class="grid">Loading offices...</div>
+485:     <form id="officeForm" class="row">
+486:       <input id="officeName" type="text" placeholder="New Office Name" required/>
+487:       <input id="officeLoc" type="text" placeholder="Location / Region" required/>
+488:       <input id="officeHours" type="text" placeholder="Hours (e.g. Flexible CST/CDT)"/>
+
+--- LINES 500-506 ---
+500:       <input id="clientName" type="text" placeholder="Client Name" required/>
+501:       <input id="clientContact" type="text" placeholder="Phone or Email" required/>
+502:       <select id="payoutRail">
+503:         <option value="cashapp">Cash App</option>
+504:         <option value="paypal">PayPal</option>
+505:         <option value="echeck">eCheck</option>
+506:       </select>
+
+--- LINES 523-529 ---
+523:     <div id="homeChatLog" class="chat-box">Loading chat...</div>
+524:     <form id="homeChatForm" class="row">
+525:       <input id="homeChatInput" type="text" placeholder="Ask about slots, offices, services, revenue, or draft a booking..." required/>
+526:       <button class="btn" type="submit">Send to AI</button>
+527:     </form>
+528:   </section>
+529: </div>
+
+--- LINES 543-549 ---
+543: }}
+544: async function loadOffices() {{
+545:   const res = await fetch("/offices");
+546:   const rows = await res.json();
+547:   document.getElementById("officesList").innerHTML = rows.map(o => `
+548:     <div class="office-card">
+549:       <h4>#${{o.id}} —${{o.office_name}}</h4>
+
+--- LINES 564-570 ---
+564: }}
+565: async function loadRevenue() {{
+566:   const res = await fetch("/revenue-summary");
+567:   document.getElementById("out").textContent = JSON.stringify(await res.json(), null, 2);
+568: }}
+569: async function releaseHold() {{
+570:   const bId = Number(document.getElementById("bookingId").value);
+
+--- LINES 603-609 ---
+603: document.getElementById("officeForm").addEventListener("submit", async (e) => {{
+604:   e.preventDefault();
+605:   const res = await fetch("/offices", {{
+606:     method: "POST", headers: {{"Content-Type": "application/json"}},
+607:     body: JSON.stringify({{
+608:       office_name: document.getElementById("officeName").value,
+609:       location: document.getElementById("officeLoc").value,
+
+--- LINES 624-630 ---
+624:       client_name: document.getElementById("clientName").value,
+625:       client_contact: document.getElementById("clientContact").value,
+626:       payout_rail: document.getElementById("payoutRail").value
+627:     }})
+628:   }});
+629:   const json = await res.json();
+630:   if (json.id) document.getElementById("bookingId").value = json.id;
+
+--- LINES 635-641 ---
+635:   e.preventDefault();
+636:   const bId = Number(document.getElementById("bookingId").value);
+637:   const res = await fetch(`/bookings/${{bId}}/confirm-payment`, {{
+638:     method: "POST", headers: {{"Content-Type": "application/json"}},
+639:     body: JSON.stringify({{ tx_ref: document.getElementById("txRef").value }})
+640:   }});
+641:   document.getElementById("out").textContent = JSON.stringify(await res.json(), null, 2);
+
+--- LINES 755-761 ---
+755: </script></body></html>"""
+756: 
+757: @app.get("/")
+758: def home():
+759:     return render_template_string(HTML_HOME, links=HUB_LINKS)
+760: 
+761: @app.get("/chat")
+
+--- LINES 763-769 ---
+763:     return render_template_string(HTML_CHAT)
+764: 
+765: @app.get("/phone")
+766: def phone_view():
+767:     return render_template_string(HTML_PHONE, coop_app=HUB_LINKS["coop_app"])
+768: 
+769: @app.get("/movies")
+
+--- LINES 771-777 ---
+771:     return render_template_string(HTML_MOVIES)
+772: 
+773: @app.get("/casino")
+774: def casino_view():
+775:     return render_template_string(HTML_CASINO)
+776: 
+777: if __name__ == "__main__":
+
+===========================================================================
+FILE: hub_app_repaired.pre_revenue_safety.py
+EXISTS: True
+TOTAL LINES: 766
+
+--- INITIAL CONFIGURATION ---
+1: import os
+2: import sqlite3
+3: from datetime import datetime, timezone
+4: from flask import Flask, jsonify, render_template_string, request
+5: 
+6: DB_PATH = os.environ.get("BOOKING_DB_PATH", "/data/data/com.termux/files/home/coop/bookings.sqlite3")
+7: DEFAULT_PAYOUT_RAIL = os.environ.get("PAYOUT_RAIL", "cashapp")
+8: 
+9: HUB_LINKS = {
+10:     "coop_app": os.environ.get("COOP_APP_URL", "https://coop-public-deploy.netlify.app"),
+11:     "free_phone": os.environ.get("COOP_PHONE_URL", "/phone"),
+12:     "movies": os.environ.get("COOP_MOVIES_URL", "/movies"),
+13:     "casino_games": os.environ.get("COOP_GAMES_URL", "/casino"),
+14: }
+15: 
+16: app = Flask(__name__)
+17: 
+18: def get_conn():
+19:     conn = sqlite3.connect(DB_PATH)
+20:     conn.row_factory = sqlite3.Row
+21:     conn.execute("PRAGMA foreign_keys = ON;")
+22:     return conn
+23: 
+24: def init_db():
+25:     with get_conn() as conn:
+26:         conn.execute("""
+27:             CREATE TABLE IF NOT EXISTS slots (
+28:                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+29:                 lane_name TEXT NOT NULL,
+30:                 region TEXT NOT NULL,
+31:                 start_label TEXT NOT NULL,
+32:                 deposit_cents INTEGER NOT NULL CHECK (deposit_cents > 0),
+33:                 total_cents INTEGER NOT NULL CHECK (total_cents >= deposit_cents),
+34:                 status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'held', 'booked'))
+35:             );
+36:         """)
+37:         conn.execute("""
+38:             CREATE TABLE IF NOT EXISTS bookings (
+39:                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+40:                 slot_id INTEGER NOT NULL REFERENCES slots(id),
+41:                 client_name TEXT NOT NULL,
+42:                 client_contact TEXT NOT NULL,
+43:                 payout_rail TEXT NOT NULL,
+44:                 amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+45:                 status TEXT NOT NULL DEFAULT 'pending_payment'
+46:                     CHECK (status IN ('pending_payment', 'paid_deposit', 'cancelled')),
+47:                 tx_ref TEXT,
+48:                 created_at TEXT NOT NULL,
+49:                 paid_at TEXT
+50:             );
+51:         """)
+52:         conn.execute("""
+53:             CREATE TRIGGER IF NOT EXISTS trg_require_tx_ref_on_paid
+54:             BEFORE UPDATE OF status ON bookings
+55:             FOR EACH ROW
+56:             WHEN NEW.status = 'paid_deposit' AND (NEW.tx_ref IS NULL OR TRIM(NEW.tx_ref) = '')
+57:             BEGIN
+58:                 SELECT RAISE(ABORT, 'tx_ref is required to mark booking as paid_deposit');
+59:             END;
+60:         """)
+61:         if conn.execute("SELECT COUNT(*) AS cnt FROM slots;").fetchone()["cnt"] == 0:
+62:             conn.executemany(
+63:                 "INSERT INTO slots (lane_name, region, start_label, deposit_cents, total_cents, status) VALUES (?, ?, ?, ?, ?, 'open');",
+64:                 [
+65:                     ("Studio & Media Lane", "Global / Online", "Top of Next Hour", 5000, 15000),
+66:                     ("Workspace & Ops Lane", "Central / Remote", "Next Available Hour", 4000, 12000),
+67:                     ("Priority Sprint Lane", "Global / Remote", "Scheduled Block", 7500, 22500),
+68:                 ],
+69:             )
+70:         conn.commit()
+71: 
+72: @app.get("/health")
+73: def health():
+74:     return jsonify({"ok": True, "service": "coop-booking"})
+75: 
+76: @app.get("/slots")
+77: def list_slots():
+78:     with get_conn() as conn:
+79:         rows = conn.execute("SELECT * FROM slots ORDER BY id ASC;").fetchall()
+80:         return jsonify([dict(r) for r in rows])
+81: 
+82: @app.post("/bookings")
+83: def create_booking():
+84:     data = request.get_json(force=True) or {}
+85:     slot_id = data.get("slot_id")
+86:     client_name = (data.get("client_name") or "").strip()
+87:     client_contact = (data.get("client_contact") or "").strip()
+88:     payout_rail = (data.get("payout_rail") or DEFAULT_PAYOUT_RAIL).strip().lower()
+89:     if not slot_id or not client_name or not client_contact:
+90:         return jsonify({"error": "slot_id, client_name, and client_contact are required"}), 400
+91:     now = datetime.now(timezone.utc).isoformat()
+92:     with get_conn() as conn:
+93:         slot = conn.execute("SELECT * FROM slots WHERE id = ?;", (slot_id,)).fetchone()
+94:         if not slot:
+95:             return jsonify({"error": "slot not found"}), 404
+96:         if slot["status"] != "open":
+97:             return jsonify({"error": f"slot is currently {slot['status']}"}), 409
+98:         cur = conn.execute(
+99:             "INSERT INTO bookings (slot_id, client_name, client_contact, payout_rail, amount_cents, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending_payment', ?);",
+100:             (slot_id, client_name, client_contact, payout_rail, slot["deposit_cents"], now),
+101:         )
+102:         conn.execute("UPDATE slots SET status = 'held' WHERE id = ?;", (slot_id,))
+103:         conn.commit()
+104:         return jsonify(dict(conn.execute("SELECT * FROM bookings WHERE id = ?;", (cur.lastrowid,)).fetchone())), 201
+105: 
+106: @app.post("/bookings/<int:booking_id>/confirm-payment")
+107: def confirm_payment(booking_id: int):
+108:     data = request.get_json(force=True) or {}
+109:     tx_ref = (data.get("tx_ref") or "").strip()
+110: 
+
+--- ROUTES, DATABASES AND BUSINESS LOGIC ---
+
+--- LINES 16-22 ---
+16: app = Flask(__name__)
+17: 
+18: def get_conn():
+19:     conn = sqlite3.connect(DB_PATH)
+20:     conn.row_factory = sqlite3.Row
+21:     conn.execute("PRAGMA foreign_keys = ON;")
+22:     return conn
+
+--- LINES 41-47 ---
+41:                 client_name TEXT NOT NULL,
+42:                 client_contact TEXT NOT NULL,
+43:                 payout_rail TEXT NOT NULL,
+44:                 amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+45:                 status TEXT NOT NULL DEFAULT 'pending_payment'
+46:                     CHECK (status IN ('pending_payment', 'paid_deposit', 'cancelled')),
+47:                 tx_ref TEXT,
+
+--- LINES 70-76 ---
+70:         conn.commit()
+71: 
+72: @app.get("/health")
+73: def health():
+74:     return jsonify({"ok": True, "service": "coop-booking"})
+75: 
+76: @app.get("/slots")
+
+--- LINES 80-86 ---
+80:         return jsonify([dict(r) for r in rows])
+81: 
+82: @app.post("/bookings")
+83: def create_booking():
+84:     data = request.get_json(force=True) or {}
+85:     slot_id = data.get("slot_id")
+86:     client_name = (data.get("client_name") or "").strip()
+
+--- LINES 97-103 ---
+97:             return jsonify({"error": f"slot is currently {slot['status']}"}), 409
+98:         cur = conn.execute(
+99:             "INSERT INTO bookings (slot_id, client_name, client_contact, payout_rail, amount_cents, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending_payment', ?);",
+100:             (slot_id, client_name, client_contact, payout_rail, slot["deposit_cents"], now),
+101:         )
+102:         conn.execute("UPDATE slots SET status = 'held' WHERE id = ?;", (slot_id,))
+103:         conn.commit()
+
+--- LINES 104-110 ---
+104:         return jsonify(dict(conn.execute("SELECT * FROM bookings WHERE id = ?;", (cur.lastrowid,)).fetchone())), 201
+105: 
+106: @app.post("/bookings/<int:booking_id>/confirm-payment")
+107: def confirm_payment(booking_id: int):
+108:     data = request.get_json(force=True) or {}
+109:     tx_ref = (data.get("tx_ref") or "").strip()
+110: 
+
+--- LINES 121-127 ---
+121:             return jsonify({"error": "booking not found"}), 404
+122: 
+123:         if booking["status"] != "pending_payment":
+124:             return jsonify({
+125:                 "error": "Booking is not awaiting payment",
+126:                 "status": booking["status"]
+127:             }), 409
+
+--- LINES 139-145 ---
+139: 
+140:     return jsonify({
+141:         "message": "Reference received. Actual payment verification is still required.",
+142:         "payment_verified": False,
+143:         "booking": updated
+144:     }), 202
+145: @app.get("/revenue-summary")
+
+--- LINES 147-153 ---
+147:     with get_conn() as conn:
+148:         paid = conn.execute(
+149:             "SELECT payout_rail, COUNT(*) AS paid_count, COALESCE(SUM(amount_cents), 0) AS paid_cents FROM bookings WHERE status = 'paid_deposit' AND tx_ref IS NOT NULL AND TRIM(tx_ref) != '' GROUP BY payout_rail;"
+150:         ).fetchall()
+151:         pending = conn.execute(
+152:             "SELECT COUNT(*) AS pending_count, COALESCE(SUM(amount_cents), 0) AS pending_cents FROM bookings WHERE status = 'pending_payment';"
+153:         ).fetchone()
+
+--- LINES 240-246 ---
+240:       <input id="clientName" type="text" placeholder="Your Name" required/>
+241:       <input id="clientContact" type="text" placeholder="Phone or Email" required/>
+242:       <select id="payoutRail">
+243:         <option value="cashapp">Cash App</option>
+244:         <option value="paypal">PayPal</option>
+245:         <option value="echeck">eCheck</option>
+246:       </select>
+
+--- LINES 270-276 ---
+270: }}
+271: async function loadRevenue() {{
+272:   const res = await fetch("/revenue-summary");
+273:   document.getElementById("out").textContent = JSON.stringify(await res.json(), null, 2);
+274: }}
+275: document.getElementById("bookForm").addEventListener("submit", async (e) => {{
+276:   e.preventDefault();
+
+--- LINES 279-285 ---
+279:     client_name: document.getElementById("clientName").value,
+280:     client_contact: document.getElementById("clientContact").value,
+281:     payout_rail: document.getElementById("payoutRail").value
+282:   }};
+283:   const res = await fetch("/bookings", {{
+284:     method: "POST", headers: {{"Content-Type": "application/json"}}, body: JSON.stringify(payload)
+285:   }});
+
+--- LINES 293-299 ---
+293:   const bId = Number(document.getElementById("bookingId").value);
+294:   const payload = {{ tx_ref: document.getElementById("txRef").value }};
+295:   const res = await fetch(`/bookings/${{bId}}/confirm-payment`, {{
+296:     method: "POST", headers: {{"Content-Type": "application/json"}}, body: JSON.stringify(payload)
+297:   }});
+298:   document.getElementById("out").textContent = JSON.stringify(await res.json(), null, 2);
+299:   loadSlots();
+
+--- LINES 468-474 ---
+468:   <section class="panel">
+469:     <h2 style="margin:0 0 8px;">Offices</h2>
+470:     <div id="officesList" class="grid">Loading offices...</div>
+471:     <form id="officeForm" class="row">
+472:       <input id="officeName" type="text" placeholder="New Office Name" required/>
+473:       <input id="officeLoc" type="text" placeholder="Location / Region" required/>
+474:       <input id="officeHours" type="text" placeholder="Hours (e.g. Flexible CST/CDT)"/>
+
+--- LINES 486-492 ---
+486:       <input id="clientName" type="text" placeholder="Client Name" required/>
+487:       <input id="clientContact" type="text" placeholder="Phone or Email" required/>
+488:       <select id="payoutRail">
+489:         <option value="cashapp">Cash App</option>
+490:         <option value="paypal">PayPal</option>
+491:         <option value="echeck">eCheck</option>
+492:       </select>
+
+--- LINES 509-515 ---
+509:     <div id="homeChatLog" class="chat-box">Loading chat...</div>
+510:     <form id="homeChatForm" class="row">
+511:       <input id="homeChatInput" type="text" placeholder="Ask about slots, offices, services, revenue, or draft a booking..." required/>
+512:       <button class="btn" type="submit">Send to AI</button>
+513:     </form>
+514:   </section>
+515: </div>
+
+--- LINES 529-535 ---
+529: }}
+530: async function loadOffices() {{
+531:   const res = await fetch("/offices");
+532:   const rows = await res.json();
+533:   document.getElementById("officesList").innerHTML = rows.map(o => `
+534:     <div class="office-card">
+535:       <h4>#${{o.id}} —${{o.office_name}}</h4>
+
+--- LINES 550-556 ---
+550: }}
+551: async function loadRevenue() {{
+552:   const res = await fetch("/revenue-summary");
+553:   document.getElementById("out").textContent = JSON.stringify(await res.json(), null, 2);
+554: }}
+555: async function releaseHold() {{
+556:   const bId = Number(document.getElementById("bookingId").value);
+
+--- LINES 589-595 ---
+589: document.getElementById("officeForm").addEventListener("submit", async (e) => {{
+590:   e.preventDefault();
+591:   const res = await fetch("/offices", {{
+592:     method: "POST", headers: {{"Content-Type": "application/json"}},
+593:     body: JSON.stringify({{
+594:       office_name: document.getElementById("officeName").value,
+595:       location: document.getElementById("officeLoc").value,
+
+--- LINES 610-616 ---
+610:       client_name: document.getElementById("clientName").value,
+611:       client_contact: document.getElementById("clientContact").value,
+612:       payout_rail: document.getElementById("payoutRail").value
+613:     }})
+614:   }});
+615:   const json = await res.json();
+616:   if (json.id) document.getElementById("bookingId").value = json.id;
+
+--- LINES 621-627 ---
+621:   e.preventDefault();
+622:   const bId = Number(document.getElementById("bookingId").value);
+623:   const res = await fetch(`/bookings/${{bId}}/confirm-payment`, {{
+624:     method: "POST", headers: {{"Content-Type": "application/json"}},
+625:     body: JSON.stringify({{ tx_ref: document.getElementById("txRef").value }})
+626:   }});
+627:   document.getElementById("out").textContent = JSON.stringify(await res.json(), null, 2);
+
+--- LINES 741-747 ---
+741: </script></body></html>"""
+742: 
+743: @app.get("/")
+744: def home():
+745:     return render_template_string(HTML_HOME, links=HUB_LINKS)
+746: 
+747: @app.get("/chat")
+
+--- LINES 749-755 ---
+749:     return render_template_string(HTML_CHAT)
+750: 
+751: @app.get("/phone")
+752: def phone_view():
+753:     return render_template_string(HTML_PHONE, coop_app=HUB_LINKS["coop_app"])
+754: 
+755: @app.get("/movies")
+
+--- LINES 757-763 ---
+757:     return render_template_string(HTML_MOVIES)
+758: 
+759: @app.get("/casino")
+760: def casino_view():
+761:     return render_template_string(HTML_CASINO)
+762: 
+763: if __name__ == "__main__":
+
+===========================================================================
+FILE: webhook_reconciler.py
+EXISTS: True
+TOTAL LINES: 227
+
+--- INITIAL CONFIGURATION ---
+1: import hashlib
+2: import hmac
+3: import json
+4: import os
+5: import sqlite3
+6: from flask import Flask, request, jsonify
+7: 
+8: app = Flask(__name__)
+9: DB_PATH = os.environ.get("COOP_DB_PATH", os.path.expanduser("~/coop/coop.sqlite3"))
+10: WEBHOOK_SECRET = os.environ.get("COOP_WEBHOOK_SECRET", "")
+11: 
+12: ALLOWED_STATUSES = {
+13:     "awaiting_rail",
+14:     "ready",
+15:     "settled",
+16:     "unverified_cashed_out",
+17:     "test_entry",
+18: }
+19: 
+20: def verify_signature(raw_body: bytes, sig_header: str) -> bool:
+21:     if not WEBHOOK_SECRET or not sig_header:
+22:         return False
+23:     expected = hmac.new(WEBHOOK_SECRET.encode(), raw_body, hashlib.sha256).hexdigest()
+24:     return hmac.compare_digest(expected, sig_header.strip())
+25: 
+26: def get_conn():
+27:     conn = sqlite3.connect(DB_PATH)
+28:     conn.row_factory = sqlite3.Row
+29:     conn.execute("PRAGMA journal_mode=WAL;")
+30:     return conn
+31: 
+32: def ensure_schema(conn: sqlite3.Connection) -> None:
+33:     conn.execute("""
+34:         CREATE TABLE IF NOT EXISTS webhook_events (
+35:             event_id TEXT PRIMARY KEY,
+36:             provider TEXT NOT NULL,
+37:             received_at TEXT NOT NULL DEFAULT (datetime('now')),
+38:             payload_sha256 TEXT NOT NULL,
+39:             status TEXT NOT NULL DEFAULT 'processed'
+40:         )
+41:     """)
+42:     conn.execute("""
+43:         CREATE TABLE IF NOT EXISTS payout_audit_log (
+44:             id INTEGER PRIMARY KEY AUTOINCREMENT,
+45:             payout_id TEXT NOT NULL,
+46:             from_status TEXT,
+47:             to_status TEXT NOT NULL,
+48:             cashout_ref TEXT,
+49:             reason TEXT,
+50:             changed_at TEXT NOT NULL DEFAULT (datetime('now'))
+51:         )
+52:     """)
+53:     conn.execute("""
+54:         CREATE UNIQUE INDEX IF NOT EXISTS idx_payout_idempotency
+55:         ON payout_queue(idempotency_key)
+56:     """)
+57:     conn.commit()
+58: 
+59: def can_mark_bank_disbursed(ref):
+60:     import os
+61:     if os.getenv("COOP_PAYOUT_RAIL_ENABLED", "0") != "1":
+62:         return False, "blocked:payout_rail_disabled"
+63:     r = (ref or "").strip()
+64:     if not r or r.upper().startswith(("TEST-", "GUARD-", "LEAD-OPP-")):
+65:         return False, "blocked:unverified_cashout_ref"
+66:     return True, "verified"
+67: 
+68: 
+69: def normalize_rail_event(payload: dict) -> dict:
+70:     provider = (payload.get("provider") or "local_test").strip().lower()
+71:     if provider == "stripe" and "type" in payload and "data" in payload:
+72:         ev_type = payload.get("type", "")
+73:         obj = (payload.get("data") or {}).get("object") or {}
+74:         meta = obj.get("metadata") or {}
+75:         status_map = {"payout.paid": "settled", "payout.failed": "failed", "payout.canceled": "cancelled"}
+76:         return {
+77:             "event_id": payload.get("id") or "",
+78:             "provider": "stripe",
+79:             "payout_id": str(meta.get("payout_id") or obj.get("id") or ""),
+80:             "status": status_map.get(ev_type, "pending"),
+81:             "cashout_ref": obj.get("id") or meta.get("cashout_ref") or "",
+82:             "is_test": not bool(payload.get("livemode", False)),
+83:         }
+84:     if provider == "paypal" and "event_type" in payload:
+85:         ev_type = payload.get("event_type", "")
+86:         res = payload.get("resource") or {}
+87:         item = res.get("payout_item") or {}
+88:         status_map = {
+89:             "PAYMENT.PAYOUTS-ITEM.SUCCEEDED": "settled",
+90:             "PAYMENT.PAYOUTS-ITEM.FAILED": "failed",
+91:             "PAYMENT.PAYOUTS-ITEM.UNCLAIMED": "pending",
+92:         }
+93:         return {
+94:             "event_id": payload.get("id") or "",
+95:             "provider": "paypal",
+96:             "payout_id": str(item.get("sender_item_id") or res.get("payout_batch_id") or ""),
+97:             "status": status_map.get(ev_type, "pending"),
+98:             "cashout_ref": res.get("payout_item_id") or res.get("payout_batch_id") or "",
+99:             "is_test": bool(payload.get("is_test", False)),
+100:         }
+101:     if provider in ("cashapp", "echeck", "bank_manual"):
+102:         return {
+103:             "event_id": payload.get("event_id") or "",
+104:             "provider": provider,
+105:             "payout_id": str(payload.get("payout_id") or ""),
+106:             "status": payload.get("status") or "pending",
+107:             "cashout_ref": (payload.get("cashout_ref") or "").strip(),
+108:             "is_test": bool(payload.get("is_test", False)),
+109:         }
+110:     return payload
+
+--- ROUTES, DATABASES AND BUSINESS LOGIC ---
+
+--- LINES 18-24 ---
+18: }
+19: 
+20: def verify_signature(raw_body: bytes, sig_header: str) -> bool:
+21:     if not WEBHOOK_SECRET or not sig_header:
+22:         return False
+23:     expected = hmac.new(WEBHOOK_SECRET.encode(), raw_body, hashlib.sha256).hexdigest()
+24:     return hmac.compare_digest(expected, sig_header.strip())
+
+--- LINES 25-31 ---
+25: 
+26: def get_conn():
+27:     conn = sqlite3.connect(DB_PATH)
+28:     conn.row_factory = sqlite3.Row
+29:     conn.execute("PRAGMA journal_mode=WAL;")
+30:     return conn
+31: 
+
+--- LINES 32-38 ---
+32: def ensure_schema(conn: sqlite3.Connection) -> None:
+33:     conn.execute("""
+34:         CREATE TABLE IF NOT EXISTS webhook_events (
+35:             event_id TEXT PRIMARY KEY,
+36:             provider TEXT NOT NULL,
+37:             received_at TEXT NOT NULL DEFAULT (datetime('now')),
+38:             payload_sha256 TEXT NOT NULL,
+
+--- LINES 41-47 ---
+41:     """)
+42:     conn.execute("""
+43:         CREATE TABLE IF NOT EXISTS payout_audit_log (
+44:             id INTEGER PRIMARY KEY AUTOINCREMENT,
+45:             payout_id TEXT NOT NULL,
+46:             from_status TEXT,
+47:             to_status TEXT NOT NULL,
+
+--- LINES 52-58 ---
+52:     """)
+53:     conn.execute("""
+54:         CREATE UNIQUE INDEX IF NOT EXISTS idx_payout_idempotency
+55:         ON payout_queue(idempotency_key)
+56:     """)
+57:     conn.commit()
+58: 
+
+--- LINES 60-66 ---
+60:     import os
+61:     if os.getenv("COOP_PAYOUT_RAIL_ENABLED", "0") != "1":
+62:         return False, "blocked:payout_rail_disabled"
+63:     r = (ref or "").strip()
+64:     if not r or r.upper().startswith(("TEST-", "GUARD-", "LEAD-OPP-")):
+65:         return False, "blocked:unverified_cashout_ref"
+66:     return True, "verified"
+
+--- LINES 67-73 ---
+67: 
+68: 
+69: def normalize_rail_event(payload: dict) -> dict:
+70:     provider = (payload.get("provider") or "local_test").strip().lower()
+71:     if provider == "stripe" and "type" in payload and "data" in payload:
+72:         ev_type = payload.get("type", "")
+73:         obj = (payload.get("data") or {}).get("object") or {}
+
+--- LINES 77-83 ---
+77:             "event_id": payload.get("id") or "",
+78:             "provider": "stripe",
+79:             "payout_id": str(meta.get("payout_id") or obj.get("id") or ""),
+80:             "status": status_map.get(ev_type, "pending"),
+81:             "cashout_ref": obj.get("id") or meta.get("cashout_ref") or "",
+82:             "is_test": not bool(payload.get("livemode", False)),
+83:         }
+
+--- LINES 85-91 ---
+85:         ev_type = payload.get("event_type", "")
+86:         res = payload.get("resource") or {}
+87:         item = res.get("payout_item") or {}
+88:         status_map = {
+89:             "PAYMENT.PAYOUTS-ITEM.SUCCEEDED": "settled",
+90:             "PAYMENT.PAYOUTS-ITEM.FAILED": "failed",
+91:             "PAYMENT.PAYOUTS-ITEM.UNCLAIMED": "pending",
+
+--- LINES 94-100 ---
+94:             "event_id": payload.get("id") or "",
+95:             "provider": "paypal",
+96:             "payout_id": str(item.get("sender_item_id") or res.get("payout_batch_id") or ""),
+97:             "status": status_map.get(ev_type, "pending"),
+98:             "cashout_ref": res.get("payout_item_id") or res.get("payout_batch_id") or "",
+99:             "is_test": bool(payload.get("is_test", False)),
+100:         }
+
+--- LINES 103-109 ---
+103:             "event_id": payload.get("event_id") or "",
+104:             "provider": provider,
+105:             "payout_id": str(payload.get("payout_id") or ""),
+106:             "status": payload.get("status") or "pending",
+107:             "cashout_ref": (payload.get("cashout_ref") or "").strip(),
+108:             "is_test": bool(payload.get("is_test", False)),
+109:         }
+
+--- LINES 110-116 ---
+110:     return payload
+111: 
+112: @app.post("/webhooks/payout-rail")
+113: def payout_webhook():
+114:     raw_body = request.get_data()
+115:     if not verify_signature(raw_body, request.headers.get("X-Coop-Signature", "")):
+116:         return jsonify({"error": "invalid_signature"}), 401
+
+--- LINES 125-131 ---
+125:     event_id = (data.get("event_id") or "").strip()
+126:     provider = (data.get("provider") or "unknown").strip()
+127:     payout_id = (data.get("payout_id") or "").strip()
+128:     target_status = (data.get("status") or "").strip()
+129:     cashout_ref = (data.get("cashout_ref") or "").strip()
+130:     is_test = bool(data.get("is_test", False))
+131: 
+
+--- LINES 139-145 ---
+139:             "ok": False,
+140:             "error": "test_mutation_blocked",
+141:             "reason": "blocked:test_event_cannot_mutate_payout_queue",
+142:         }), 409
+143: 
+144:     payload_hash = hashlib.sha256(raw_body).hexdigest()
+145: 
+
+--- LINES 148-154 ---
+148:         cur = conn.execute(
+149:             """
+150:             INSERT OR IGNORE INTO webhook_events (event_id, provider, payload_sha256)
+151:             VALUES (?, ?, ?)
+152:             """,
+153:             (event_id, provider, payload_hash),
+154:         )
+
+--- LINES 157-163 ---
+157: 
+158:         row = conn.execute(
+159:             "SELECT status, cashout_ref FROM payout_queue WHERE id = ?",
+160:             (payout_id,),
+161:         ).fetchone()
+162:         if not row:
+163:             return jsonify({"error": "payout_not_found"}), 404
+
+--- LINES 170-176 ---
+170:             conn.execute(
+171:                 """
+172:                 INSERT INTO payout_audit_log (payout_id, from_status, to_status, cashout_ref, reason)
+173:                 VALUES (?, ?, ?, ?, ?)
+174:                 """,
+175:                 (payout_id, prev_status, prev_status, final_ref or None, reason if str(reason).startswith("blocked:") else f"blocked:{reason}"),
+176:             )
+
+--- LINES 184-190 ---
+184:                 "ok": False,
+185:                 "error": "test_mutation_blocked",
+186:                 "payout_id": payout_id,
+187:                 "cashout_ref": final_ref or cashout_ref,
+188:                 "reason": "blocked:test_event_cannot_mutate_payout_queue",
+189:             }), 409
+190: 
+
+--- LINES 191-197 ---
+191:         conn.execute(
+192:             """
+193:             UPDATE payout_queue
+194:                SET status = ?, cashout_ref = ?
+195:              WHERE id = ?
+196:             """,
+197:             (target_status, final_ref, payout_id),
+
+--- LINES 199-205 ---
+199:         conn.execute(
+200:             """
+201:             INSERT INTO payout_audit_log (payout_id, from_status, to_status, cashout_ref, reason)
+202:             VALUES (?, ?, ?, ?, ?)
+203:             """,
+204:             (payout_id, prev_status, target_status, final_ref or None, f"webhook:{provider}:{event_id}"),
+205:         )
+
+--- LINES 208-214 ---
+208:     return jsonify({
+209:         "ok": True,
+210:         "payout_id": payout_id,
+211:         "from_status": prev_status,
+212:         "to_status": target_status,
+213:         "cashout_ref": final_ref or None,
+214:     }), 200
+
+--- LINES 220-226 ---
+220: PAYOUT_RAIL_ENABLED = os.getenv("COOP_PAYOUT_RAIL_ENABLED", "0") == "1"
+221: 
+222: def can_mark_bank_disbursed(external_ref: str | None) -> tuple[bool, str]:
+223:     if not PAYOUT_RAIL_ENABLED:
+224:         return False, "No external bank/processor payout rail is configured."
+225:     if not external_ref or not external_ref.strip():
+226:         return False, "Missing external processor settlement reference."
+
+===========================================================================
+FILE: patch_hub_app_202.py
+EXISTS: True
+TOTAL LINES: 74
+
+--- INITIAL CONFIGURATION ---
+1: #!/usr/bin/env python3
+2: import shutil
+3: import sys
+4: from datetime import datetime, timezone
+5: from pathlib import Path
+6: 
+7: hub_path = Path.home() / "coop" / "hub_app.py"
+8: src = hub_path.read_text(encoding="utf-8")
+9: 
+10: old_block = """@app.post("/bookings/<int:booking_id>/confirm-payment")
+11: def confirm_payment(booking_id: int):
+12:     data = request.get_json(force=True) or {}
+13:     tx_ref = (data.get("tx_ref") or "").strip()
+14:     if not tx_ref:
+15:         return jsonify({"error": "tx_ref is required"}), 400
+16:     now = datetime.now(timezone.utc).isoformat()
+17:     with get_conn() as conn:
+18:         booking = conn.execute("SELECT * FROM bookings WHERE id = ?;", (booking_id,)).fetchone()
+19:         if not booking:
+20:             return jsonify({"error": "booking not found"}), 404
+21:         try:
+22:             conn.execute(
+23:                 "UPDATE bookings SET status = 'paid_deposit', tx_ref = ?, paid_at = ? WHERE id = ?;",
+24:                 (tx_ref, now, booking_id),
+25:             )
+26:             conn.execute("UPDATE slots SET status = 'booked' WHERE id = ?;", (booking["slot_id"],))
+27:             conn.commit()
+28:         except sqlite3.IntegrityError as exc:
+29:             return jsonify({"error": str(exc)}), 400
+30:         return jsonify(dict(conn.execute("SELECT * FROM bookings WHERE id = ?;", (booking_id,)).fetchone()))"""
+31: 
+32: new_block = """@app.post("/bookings/<int:booking_id>/confirm-payment")
+33: def confirm_payment(booking_id: int):
+34:     data = request.get_json(force=True) or {}
+35:     tx_ref = (data.get("tx_ref") or "").strip()
+36:     if not tx_ref:
+37:         return jsonify({"error": "tx_ref is required"}), 400
+38:     with get_conn() as conn:
+39:         booking = conn.execute(
+40:             "SELECT * FROM bookings WHERE id = ?;",
+41:             (booking_id,),
+42:         ).fetchone()
+43:         if not booking:
+44:             return jsonify({"error": "booking not found"}), 404
+45:         if booking["status"] != "pending_payment":
+46:             return jsonify({
+47:                 "error": "Booking is not awaiting payment",
+48:                 "status": booking["status"],
+49:             }), 409
+50:         conn.execute(
+51:             "UPDATE bookings SET tx_ref = ? WHERE id = ?;",
+52:             (tx_ref, booking_id),
+53:         )
+54:         conn.commit()
+55:         updated = dict(conn.execute(
+56:             "SELECT * FROM bookings WHERE id = ?;",
+57:             (booking_id,),
+58:         ).fetchone())
+59:         return jsonify({
+60:             "message": "Reference received. Actual payment verification is still required.",
+61:             "payment_verified": False,
+62:             "booking": updated,
+63:         }), 202"""
+64: 
+65: if old_block not in src:
+66:     print("ERROR: Could not find expected confirm_payment block in hub_app.py", file=sys.stderr)
+67:     sys.exit(1)
+68: 
+69: stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+70: backup_path = Path.home() / "coop" / "repair_backups" / f"hub_app.py.{stamp}.bak"
+71: shutil.copy2(hub_path, backup_path)
+72: hub_path.write_text(src.replace(old_block, new_block, 1), encoding="utf-8")
+73: print(f"Backed up to {backup_path}")
+74: print(f"Patched {hub_path} successfully.")
+
+--- ROUTES, DATABASES AND BUSINESS LOGIC ---
+
+--- LINES 8-14 ---
+8: src = hub_path.read_text(encoding="utf-8")
+9: 
+10: old_block = """@app.post("/bookings/<int:booking_id>/confirm-payment")
+11: def confirm_payment(booking_id: int):
+12:     data = request.get_json(force=True) or {}
+13:     tx_ref = (data.get("tx_ref") or "").strip()
+14:     if not tx_ref:
+
+--- LINES 30-36 ---
+30:         return jsonify(dict(conn.execute("SELECT * FROM bookings WHERE id = ?;", (booking_id,)).fetchone()))"""
+31: 
+32: new_block = """@app.post("/bookings/<int:booking_id>/confirm-payment")
+33: def confirm_payment(booking_id: int):
+34:     data = request.get_json(force=True) or {}
+35:     tx_ref = (data.get("tx_ref") or "").strip()
+36:     if not tx_ref:
+
+--- LINES 43-49 ---
+43:         if not booking:
+44:             return jsonify({"error": "booking not found"}), 404
+45:         if booking["status"] != "pending_payment":
+46:             return jsonify({
+47:                 "error": "Booking is not awaiting payment",
+48:                 "status": booking["status"],
+49:             }), 409
+
+--- LINES 58-64 ---
+58:         ).fetchone())
+59:         return jsonify({
+60:             "message": "Reference received. Actual payment verification is still required.",
+61:             "payment_verified": False,
+62:             "booking": updated,
+63:         }), 202"""
+64: 
+
+===== INSPECTION COMPLETE =====

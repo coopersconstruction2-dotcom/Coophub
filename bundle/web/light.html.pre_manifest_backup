@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251d">
+  <title>Coop Light — Energy Portal</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #123b2b;
+      --green2: #1e6545;
+      --bg: #f3f7f3;
+      --card: #fff;
+      --text: #17251d;
+      --muted: #607066;
+      --border: #dce6de;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    header {
+      background: linear-gradient(135deg, #10251d, #236747);
+      color: white;
+      padding: 28px 18px 34px;
+    }
+    .wrap { width: min(760px, 100% - 28px); margin: auto; }
+    header a { color: #d8f4df; }
+    h1 { margin: 18px 0 8px; font-size: clamp(2rem, 8vw, 3rem); }
+    header p { max-width: 600px; color: #e1eee5; }
+    main { padding: 22px 0 50px; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin: 0 0 18px;
+      box-shadow: 0 5px 20px #163b2410;
+    }
+    h2 { margin: 0 0 8px; color: var(--green); }
+    .intro, .muted { color: var(--muted); }
+    label { display: block; font-weight: 650; margin: 13px 0 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #bdcfc2;
+      border-radius: 10px;
+      background: white;
+      color: var(--text);
+      font: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #62a982;
+      border-color: var(--green2);
+    }
+    button {
+      border: 0;
+      border-radius: 11px;
+      background: var(--green2);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      padding: 13px 18px;
+      margin-top: 16px;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    .hero-button { background: #e4f5e8; color: #123b2b; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .checkline { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; }
+    .checkline input { width: auto; margin-top: 5px; }
+    .checkline label { margin: 0; font-weight: 400; }
+    .result {
+      background: #edf6ef;
+      border-radius: 10px;
+      padding: 13px;
+      margin-top: 12px;
+      min-height: 44px;
+    }
+    .notice {
+      background: #fff8e7;
+      border: 1px solid #ead9a8;
+      border-radius: 12px;
+      padding: 13px;
+      color: #59491d;
+      font-size: .94rem;
+    }
+    footer { text-align: center; color: var(--muted); padding: 20px; }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+      section { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="./index.html">← Coop home</a>
+    <h1>Coop Light</h1>
+    <p>Explore energy options for homes, businesses, and communities.</p>
+    <a href="#connect"><button class="hero-button" type="button">
+      Get connected with the new Coop Light company!
+    </button></a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="connect">
+    <h2>Get connected with Coop Light</h2>
+    <p class="intro">
+      Tell us where you need service and what energy solutions interest you.
+      This helps Coop understand customer demand and service needs.
+    </p>
+
+    <form id="interestForm">
+      <div class="grid">
+        <div>
+          <label for="customerName">Your name</label>
+          <input id="customerName" maxlength="100" required autocomplete="name">
+        </div>
+        <div>
+          <label for="zip">ZIP code</label>
+          <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5"
+                 placeholder="5-digit ZIP" required autocomplete="postal-code">
+        </div>
+      </div>
+
+      <label for="contact">Phone number or email</label>
+      <input id="contact" maxlength="160" required
+             placeholder="How should Coop contact you?"
+             autocomplete="email">
+
+      <label for="customerType">What type of customer are you?</label>
+      <select id="customerType" required>
+        <option value="">Choose one</option>
+        <option>Home / residential</option>
+        <option>Business</option>
+        <option>Community / organization</option>
+        <option>Other</option>
+      </select>
+
+      <label for="energyInterest">What interests you?</label>
+      <select id="energyInterest" required>
+        <option value="">Choose an energy option</option>
+        <option>Electricity supply options</option>
+        <option>Solar power</option>
+        <option>Battery storage</option>
+        <option>Solar and battery combination</option>
+        <option>Lower-cost energy options</option>
+        <option>Not sure yet — help me explore</option>
+      </select>
+
+      <label for="usage">Approximate monthly electricity use (kWh)</label>
+      <input id="usage" type="number" min="0" max="1000000"
+             placeholder="Optional">
+
+      <div class="checkline">
+        <input id="consent" type="checkbox" required>
+        <label for="consent">
+          I agree that Coop may contact me about this inquiry using the
+          contact information I provided.
+        </label>
+      </div>
+
+      <button id="interestButton" type="submit">Send my interest to Coop</button>
+      <div id="interestStatus" class="result" role="status" aria-live="polite">
+        Your information will only be submitted when you press the button.
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Energy usage calculator</h2>
+    <p class="intro">Estimate energy consumption and an illustrative monthly cost.</p>
+    <div class="grid">
+      <div>
+        <label for="watts">Device power (watts)</label>
+        <input id="watts" type="number" min="0" max="1000000" value="1200">
+      </div>
+      <div>
+        <label for="hours">Hours used per day</label>
+        <input id="hours" type="number" min="0" max="24" step=".1" value="4">
+      </div>
+    </div>
+    <label for="rate">Illustrative energy rate ($ per kWh)</label>
+    <input id="rate" type="number" min="0" max="100" step=".001" value=".15">
+    <button id="calc" type="button">Calculate estimated usage</button>
+    <div id="calcResult" class="result" aria-live="polite">
+      Enter your values and calculate an estimate.
+    </div>
+    <p class="muted">
+      This is an estimate, not a utility quote. Actual bills can include
+      delivery charges, taxes, fees, and plan-specific conditions.
+    </p>
+  </section>
+
+  <section>
+    <h2>Outage report or service question</h2>
+    <p class="intro">Use this form to report a power issue or ask a question.</p>
+    <form id="alertForm">
+      <label for="kind">What do you need?</label>
+      <select id="kind">
+        <option value="complaint">Outage / flicker / power issue</option>
+        <option value="idea">Peak / rate question or suggestion</option>
+      </select>
+      <label for="alertContact">Contact information (optional)</label>
+      <input id="alertContact" maxlength="160" placeholder="Phone or email">
+      <label for="msg">ZIP code and details</label>
+      <textarea id="msg" rows="4" maxlength="3500" required
+                placeholder="Describe the issue or question..."></textarea>
+      <button id="alertButton" type="submit">Send to Coop</button>
+      <div id="out" class="result" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="notice">
+    <strong>Important:</strong> This page collects expressions of interest and
+    service questions. Submitting a form does not establish electricity
+    service, enroll you in a plan, guarantee savings, or create an energy
+    supply contract. Availability and any future offers depend on location,
+    applicable authorizations, and confirmed provider arrangements.
+    For an active electrical emergency, contact your utility or emergency
+    services as appropriate.
+  </section>
+</main>
+
+<footer>Coop Light · A Coop energy initiative</footer>
+
+<script type="module">
+  import { FEEDBACK_ENDPOINT } from "./feedback-config.js";
+
+  async function sendRecord(payload, statusElement, button) {
+    statusElement.textContent = "Sending your message securely...";
+    button.disabled = true;
+    try {
+      const response = await fetch(FEEDBACK_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.ok !== true) {
+        throw new Error(result.error || `Request failed (${response.status})`);
+      }
+      statusElement.textContent =
+        `Thank you. Coop received your submission. Reference #${result.id}.`;
+      return true;
+    } catch (error) {
+      statusElement.textContent =
+        "We could not send your submission. Please try again later. " +
+        (error.message || "");
+      return false;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.getElementById("interestForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("customerName").value.trim();
+    const zip = document.getElementById("zip").value.trim();
+    const contact = document.getElementById("contact").value.trim();
+    const customerType = document.getElementById("customerType").value;
+    const energyInterest = document.getElementById("energyInterest").value;
+    const usage = document.getElementById("usage").value.trim();
+
+    if (!/^\d{5}$/.test(zip)) {
+      document.getElementById("interestStatus").textContent =
+        "Please enter a valid five-digit ZIP code.";
+      return;
+    }
+
+    const details = {
+      form: "coop_light_customer_interest",
+      name,
+      zip,
+      customer_type: customerType,
+      energy_interest: energyInterest,
+      monthly_kwh: usage || "not provided",
+      contact_consent: true
+    };
+
+    const button = document.getElementById("interestButton");
+    const success = await sendRecord({
+      kind: "idea",
+      contact,
+      room_or_service: "light_power_interest",
+      message: JSON.stringify(details)
+    }, document.getElementById("interestStatus"), button);
+
+    if (success) e.target.reset();
+  });
+
+  document.getElementById("alertForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const button = document.getElementById("alertButton");
+    const success = await sendRecord({
+      kind: document.getElementById("kind").value,
+      contact: document.getElementById("alertContact").value.trim(),
+      room_or_service: "light_power",
+      message: document.getElementById("msg").value.trim()
+    }, document.getElementById("out"), button);
+
+    if (success) e.target.reset();
+  });
+
+  document.getElementById("calc").addEventListener("click", () => {
+    const watts = Number(document.getElementById("watts").value);
+    const hours = Number(document.getElementById("hours").value);
+    const rate = Number(document.getElementById("rate").value);
+    const result = document.getElementById("calcResult");
+
+    if (![watts, hours, rate].every(Number.isFinite) ||
+        watts < 0 || hours < 0 || hours > 24 || rate < 0) {
+      result.textContent = "Please enter valid non-negative values; hours must be 0–24.";
+      return;
+    }
+
+    const kwh = watts * hours * 30 / 1000;
+    const cost = kwh * rate;
+    result.textContent =
+      `${kwh.toFixed(2)} kWh per 30-day month · ` +
+      `$${cost.toFixed(2)} estimated energy cost per month`;
+  });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+</script>
+</body>
+</html>

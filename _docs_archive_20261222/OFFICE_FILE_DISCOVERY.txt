@@ -1,0 +1,254 @@
+===== COOP OFFICE FILE DISCOVERY =====
+Sun Dec 20 17:57:19 CST 2026
+
+===== OFFICE-RELATED PYTHON FILES =====
+./coop_business_platform.py
+./coop_office_phone_hub.py
+./coop_platform.py
+./full_app_hub.py
+./hub_app.py
+./hub_app_repaired.pre_revenue_safety.py
+./hub_app_repaired.py
+./hub_menu.py
+./office_closeout.py
+./patch_hub_app_202.py
+./phone_video/server.py
+./scripts/make_coop_office.py
+./scripts/patch_server_travel.py
+./scripts/setup_hubs_and_feed.py
+./scripts/travel_hub.py
+./server.py
+
+===== EXACT EXPECTED FILES =====
+./coop_business_platform.py
+./server.py
+./coop_office_phone_hub.py
+./phone_video/server.py
+
+===== OFFICE API AND ROUTE REFERENCES =====
+./backups/watch_lounge_app_20261215_083253.py:99:@app.route("/")
+./backups/watch_lounge_app_20261215_083253.py:105:@app.route("/api/messages")
+./backups/watch_lounge_app_20261215_083253.py:112:@app.route("/api/messages", methods=["POST"])
+./backups/watch_lounge_app_20261215_083253.py:121:@app.route("/api/ledger", methods=["GET", "POST"])
+./backups/watch_lounge_app_20261215_083253.py:141:@app.route("/subtitles/sample-en.vtt")
+./backups/watch_lounge_app_20261215_083253.py:146:@app.route("/chat")
+./backups/app_before_reorder_20261215_084330.py:99:@app.route("/")
+./backups/app_before_reorder_20261215_084330.py:105:@app.route("/api/messages")
+./backups/app_before_reorder_20261215_084330.py:112:@app.route("/api/messages", methods=["POST"])
+./backups/app_before_reorder_20261215_084330.py:121:@app.route("/api/ledger", methods=["GET", "POST"])
+./backups/app_before_reorder_20261215_084330.py:141:@app.route("/subtitles/sample-en.vtt")
+./backups/app_before_reorder_20261215_084330.py:146:@app.route("/chat")
+./backups/app_before_reorder_20261215_084330.py:221:@app.route("/api/titles")
+./backups/app_before_fix_20261215_084935.py:99:@app.route("/")
+./backups/app_before_fix_20261215_084935.py:105:@app.route("/api/messages")
+./backups/app_before_fix_20261215_084935.py:112:@app.route("/api/messages", methods=["POST"])
+./backups/app_before_fix_20261215_084935.py:121:@app.route("/api/ledger", methods=["GET", "POST"])
+./backups/app_before_fix_20261215_084935.py:141:@app.route("/subtitles/sample-en.vtt")
+./backups/app_before_fix_20261215_084935.py:146:@app.route("/chat")
+./backups/app_before_fix_20261215_084935.py:217:@app.route("/api/titles")
+./scripts/make_coop_office.py:7:OFFICE_DIR = BASE / "office"
+./scripts/make_coop_office.py:8:OFFICE_DL = Path("/sdcard/Download/coop_office_pack.html")
+./scripts/make_coop_office.py:14:CREATE TABLE IF NOT EXISTS office_records (
+./scripts/make_coop_office.py:25:if conn.execute("SELECT COUNT(*) FROM office_records").fetchone()[0] == 0:
+./scripts/make_coop_office.py:32:        "INSERT INTO office_records (doc_type, title, counterparty, rail, status, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+./scripts/make_coop_office.py:87:(OFFICE_DIR / "coop_office_pack.html").write_text(page, encoding="utf-8")
+./scripts/make_coop_office.py:90:    print("Built office pack and copied to /sdcard/Download/coop_office_pack.html")
+./scripts/make_coop_office.py:92:    print(f"Built office pack (Download copy note: {e})")
+./office_closeout.py:8:CSV_PATH = Path(__file__).resolve().parent / "office_bank_batch.csv"
+./office_closeout.py:83:        print("Usage: python office_closeout.py export | stamp <BATCH_REF>", file=sys.stderr)
+./office_closeout.py:89:        print("Usage: python office_closeout.py stamp <BATCH_REF>", file=sys.stderr)
+./add_dallas_slot.py:42:      space_key="studio",  # 'cook_kitchen', 'studio', or 'offices'
+./add_dallas_slot.py:44:      lane="music_studio",  # cook_kitchen, music_studio, podcast, or office
+./full_app_hub.py:44:    print("B. Slots & Booking Lanes — Studio, kitchen, office, and service slot management")
+./coop_office_phone_hub.py:58:        CREATE TABLE IF NOT EXISTS office_leads (
+./coop_office_phone_hub.py:98:    existing_cols = {row[1] for row in cur.execute("PRAGMA table_info(office_leads)").fetchall()}
+./coop_office_phone_hub.py:100:        cur.execute("ALTER TABLE office_leads ADD COLUMN free_tier_cpa_rev REAL DEFAULT 25.0")
+./coop_office_phone_hub.py:102:        cur.execute("ALTER TABLE office_leads ADD COLUMN free_tier_ad_mrr REAL DEFAULT 4.5")
+./coop_office_phone_hub.py:104:        cur.execute("ALTER TABLE office_leads ADD COLUMN service_lane TEXT DEFAULT 'Free Phone Service'")
+./coop_office_phone_hub.py:106:        cur.execute("ALTER TABLE office_leads ADD COLUMN member_id INTEGER DEFAULT NULL")
+./coop_office_phone_hub.py:227:            "SELECT * FROM office_leads WHERE member_id = ? OR contact_info = ? ORDER BY id DESC",
+./coop_office_phone_hub.py:235:        leads = conn.execute("SELECT * FROM office_leads ORDER BY id DESC LIMIT 50").fetchall()
+./coop_office_phone_hub.py:243:            FROM office_leads
+./coop_office_phone_hub.py:516:      <p>Group kitchen/prep slots, independent office spaces &amp; custom local-first Python/SQLite automation builds.</p>
+./coop_office_phone_hub.py:921:            """INSERT INTO office_leads
+./watch_lounge/app.py:191:@app.route("/")
+./watch_lounge/app.py:197:@app.route("/api/messages")
+./watch_lounge/app.py:204:@app.route("/api/messages", methods=["POST"])
+./watch_lounge/app.py:218:@app.route("/api/ledger", methods=["GET", "POST"])
+./watch_lounge/app.py:235:@app.route("/subtitles/sample-en.vtt")
+./watch_lounge/app.py:240:@app.route("/chat")
+./watch_lounge/app.py:311:@app.route("/api/titles")
+./watch_lounge/app.py:337:@app.route("/api/catalog.json")
+./watch_lounge/patch_ledger.py:21:    '\n@app.route("/api/ledger", methods=["GET", "POST"])\n'
+./watch_lounge/patch_chat_vtt.py:7:@app.route("/subtitles/sample-en.vtt")
+./watch_lounge/patch_chat_vtt.py:19:@app.route("/chat")
+./watch_lounge/fix_routes.py:7:    if '@app.route("/subtitles/sample-en.vtt")' in line or '@app.route("/chat")' in line:
+./watch_lounge/fix_routes.py:12:@app.route("/subtitles/sample-en.vtt")
+./watch_lounge/fix_routes.py:17:@app.route("/chat")
+./watch_lounge/update_app.py:6:marker = '@app.route("/subtitles/sample-en.vtt")'
+./watch_lounge/update_app.py:12:@app.route("/subtitles/sample-en.vtt")
+./watch_lounge/update_app.py:17:@app.route("/chat")
+./watch_lounge/watchlist_routes.py:24:    @app.route("/api/watchlist", methods=["GET", "POST"])
+./watch_lounge/backups/step2_precheck/app.py:191:@app.route("/")
+./watch_lounge/backups/step2_precheck/app.py:197:@app.route("/api/messages")
+./watch_lounge/backups/step2_precheck/app.py:204:@app.route("/api/messages", methods=["POST"])
+./watch_lounge/backups/step2_precheck/app.py:213:@app.route("/api/ledger", methods=["GET", "POST"])
+./watch_lounge/backups/step2_precheck/app.py:230:@app.route("/subtitles/sample-en.vtt")
+./watch_lounge/backups/step2_precheck/app.py:235:@app.route("/chat")
+./watch_lounge/backups/step2_precheck/app.py:306:@app.route("/api/titles")
+./watch_lounge/backups/step2_precheck/app.py:332:@app.route("/api/catalog.json")
+./watch_lounge/backups/step2_precheck/watchlist_routes.py:24:    @app.route("/api/watchlist", methods=["GET", "POST"])
+./watch_lounge/backups/step2_precheck/patch_chat_vtt.py:7:@app.route("/subtitles/sample-en.vtt")
+./watch_lounge/backups/step2_precheck/patch_chat_vtt.py:19:@app.route("/chat")
+./patch_reconciler.py:17:target = '@app.post("/webhooks/payout-rail")'
+./booking_pay_app.py:76:@app.get("/health")
+./booking_pay_app.py:81:@app.get("/slots")
+./booking_pay_app.py:88:@app.post("/bookings")
+./booking_pay_app.py:120:@app.post("/bookings/<int:booking_id>/confirm-payment")
+./hub_app_repaired.py:72:@app.get("/health")
+./hub_app_repaired.py:76:@app.get("/slots")
+./hub_app_repaired.py:82:@app.post("/bookings")
+./hub_app_repaired.py:106:@app.post("/bookings/<int:booking_id>/confirm-payment")
+./hub_app_repaired.py:145:@app.get("/revenue-summary")
+./hub_app_repaired.py:398:  .mod-card, .slot, .office-card {
+./hub_app_repaired.py:403:  .mod-card h3, .slot h4, .office-card h4 { margin: 0 0 6px; }
+./hub_app_repaired.py:470:    <div id="officesList" class="grid">Loading offices...</div>
+./hub_app_repaired.py:471:    <form id="officeForm" class="row">
+./hub_app_repaired.py:472:      <input id="officeName" type="text" placeholder="New Office Name" required/>
+./hub_app_repaired.py:473:      <input id="officeLoc" type="text" placeholder="Location / Region" required/>
+./hub_app_repaired.py:474:      <input id="officeHours" type="text" placeholder="Hours (e.g. Flexible CST/CDT)"/>
+./hub_app_repaired.py:475:      <input id="officeServices" type="text" placeholder="Services (e.g. All Services, Studio)"/>
+./hub_app_repaired.py:511:      <input id="homeChatInput" type="text" placeholder="Ask about slots, offices, services, revenue, or draft a booking..." required/>
+./hub_app_repaired.py:531:  const res = await fetch("/offices");
+./hub_app_repaired.py:533:  document.getElementById("officesList").innerHTML = rows.map(o => `
+./hub_app_repaired.py:534:    <div class="office-card">
+./hub_app_repaired.py:535:      <h4>#${{o.id}} —${{o.office_name}}</h4>
+./hub_app_repaired.py:589:document.getElementById("officeForm").addEventListener("submit", async (e) => {{
+./hub_app_repaired.py:591:  const res = await fetch("/offices", {{
+./hub_app_repaired.py:594:      office_name: document.getElementById("officeName").value,
+./hub_app_repaired.py:595:      location: document.getElementById("officeLoc").value,
+./hub_app_repaired.py:596:      hours_label: document.getElementById("officeHours").value,
+./hub_app_repaired.py:597:      services_summary: document.getElementById("officeServices").value
+./hub_app_repaired.py:743:@app.get("/")
+./hub_app_repaired.py:747:@app.get("/chat")
+./hub_app_repaired.py:751:@app.get("/phone")
+./hub_app_repaired.py:755:@app.get("/movies")
+./hub_app_repaired.py:759:@app.get("/casino")
+./app.py:54:            office_id INTEGER NOT NULL DEFAULT 1,
+./app.py:90:            "INSERT INTO slots (office_id, label, price_cents, is_available) VALUES (?, ?, ?, ?)",
+./app.py:110:@app.get("/api/me")
+./app.py:118:@app.post("/api/login")
+./app.py:129:@app.post("/api/logout")
+./app.py:139:@app.get("/offices")
+./app.py:140:def get_offices():
+./app.py:141:    return jsonify({"offices": OFFICES}), 200
+./app.py:144:@app.get("/slots")
+./app.py:147:    office_id = request.args.get("office_id", type=int)
+./app.py:148:    if office_id is not None:
+./app.py:149:        rows = db.execute("SELECT * FROM slots WHERE office_id = ? ORDER BY id", (office_id,)).fetchall()
+./app.py:155:@app.post("/bookings")
+./app.py:193:@app.post("/bookings/<int:booking_id>/confirm-payment")
+./app.py:209:@app.post("/bookings/<int:booking_id>/release")
+./app.py:229:@app.get("/revenue-summary")
+./app.py:253:@app.get("/api/chat")
+./app.py:262:@app.post("/api/chat")
+./app.py:301:@app.get("/")
+./app.py:306:@app.get("/chat")
+./app.py:311:@app.get("/phone")
+./app.py:316:@app.get("/movies")
+./app.py:321:@app.get("/casino")
+./hub_app_repaired.pre_revenue_safety.py:72:@app.get("/health")
+./hub_app_repaired.pre_revenue_safety.py:76:@app.get("/slots")
+./hub_app_repaired.pre_revenue_safety.py:82:@app.post("/bookings")
+./hub_app_repaired.pre_revenue_safety.py:106:@app.post("/bookings/<int:booking_id>/confirm-payment")
+./hub_app_repaired.pre_revenue_safety.py:145:@app.get("/revenue-summary")
+./hub_app_repaired.pre_revenue_safety.py:398:  .mod-card, .slot, .office-card {
+./hub_app_repaired.pre_revenue_safety.py:403:  .mod-card h3, .slot h4, .office-card h4 { margin: 0 0 6px; }
+./hub_app_repaired.pre_revenue_safety.py:470:    <div id="officesList" class="grid">Loading offices...</div>
+./hub_app_repaired.pre_revenue_safety.py:471:    <form id="officeForm" class="row">
+./hub_app_repaired.pre_revenue_safety.py:472:      <input id="officeName" type="text" placeholder="New Office Name" required/>
+./hub_app_repaired.pre_revenue_safety.py:473:      <input id="officeLoc" type="text" placeholder="Location / Region" required/>
+./hub_app_repaired.pre_revenue_safety.py:474:      <input id="officeHours" type="text" placeholder="Hours (e.g. Flexible CST/CDT)"/>
+./hub_app_repaired.pre_revenue_safety.py:475:      <input id="officeServices" type="text" placeholder="Services (e.g. All Services, Studio)"/>
+./hub_app_repaired.pre_revenue_safety.py:511:      <input id="homeChatInput" type="text" placeholder="Ask about slots, offices, services, revenue, or draft a booking..." required/>
+./hub_app_repaired.pre_revenue_safety.py:531:  const res = await fetch("/offices");
+./hub_app_repaired.pre_revenue_safety.py:533:  document.getElementById("officesList").innerHTML = rows.map(o => `
+./hub_app_repaired.pre_revenue_safety.py:534:    <div class="office-card">
+./hub_app_repaired.pre_revenue_safety.py:535:      <h4>#${{o.id}} —${{o.office_name}}</h4>
+./hub_app_repaired.pre_revenue_safety.py:589:document.getElementById("officeForm").addEventListener("submit", async (e) => {{
+./hub_app_repaired.pre_revenue_safety.py:591:  const res = await fetch("/offices", {{
+./hub_app_repaired.pre_revenue_safety.py:594:      office_name: document.getElementById("officeName").value,
+./hub_app_repaired.pre_revenue_safety.py:595:      location: document.getElementById("officeLoc").value,
+./hub_app_repaired.pre_revenue_safety.py:596:      hours_label: document.getElementById("officeHours").value,
+./hub_app_repaired.pre_revenue_safety.py:597:      services_summary: document.getElementById("officeServices").value
+./hub_app_repaired.pre_revenue_safety.py:743:@app.get("/")
+./hub_app_repaired.pre_revenue_safety.py:747:@app.get("/chat")
+./hub_app_repaired.pre_revenue_safety.py:751:@app.get("/phone")
+./hub_app_repaired.pre_revenue_safety.py:755:@app.get("/movies")
+./hub_app_repaired.pre_revenue_safety.py:759:@app.get("/casino")
+./patch_hub_app_202.py:10:old_block = """@app.post("/bookings/<int:booking_id>/confirm-payment")
+./patch_hub_app_202.py:32:new_block = """@app.post("/bookings/<int:booking_id>/confirm-payment")
+./setup_dallas_slots.py:54:          "offices",
+./seed_dallas_lanes.py:34:      "offices",
+./seed_dallas_lanes.py:36:      "office",
+./webhook_reconciler.py:112:@app.post("/webhooks/payout-rail")
+./hub_app.py:72:@app.get("/health")
+./hub_app.py:76:@app.get("/slots")
+./hub_app.py:82:@app.post("/bookings")
+./hub_app.py:106:@app.post("/bookings/<int:booking_id>/confirm-payment")
+./hub_app.py:139:@app.get("/revenue-summary")
+./hub_app.py:298:@app.get("/")
+./hub_app.py:366:@app.get("/phone")
+./hub_app.py:370:@app.get("/movies")
+./hub_app.py:374:@app.get("/casino")
+./hub_app.py:412:  .mod-card, .slot, .office-card {
+./hub_app.py:417:  .mod-card h3, .slot h4, .office-card h4 { margin: 0 0 6px; }
+./hub_app.py:484:    <div id="officesList" class="grid">Loading offices...</div>
+./hub_app.py:485:    <form id="officeForm" class="row">
+./hub_app.py:486:      <input id="officeName" type="text" placeholder="New Office Name" required/>
+./hub_app.py:487:      <input id="officeLoc" type="text" placeholder="Location / Region" required/>
+./hub_app.py:488:      <input id="officeHours" type="text" placeholder="Hours (e.g. Flexible CST/CDT)"/>
+./hub_app.py:489:      <input id="officeServices" type="text" placeholder="Services (e.g. All Services, Studio)"/>
+./hub_app.py:525:      <input id="homeChatInput" type="text" placeholder="Ask about slots, offices, services, revenue, or draft a booking..." required/>
+./hub_app.py:545:  const res = await fetch("/offices");
+./hub_app.py:547:  document.getElementById("officesList").innerHTML = rows.map(o => `
+./hub_app.py:548:    <div class="office-card">
+./hub_app.py:549:      <h4>#${{o.id}} —${{o.office_name}}</h4>
+./hub_app.py:603:document.getElementById("officeForm").addEventListener("submit", async (e) => {{
+./hub_app.py:605:  const res = await fetch("/offices", {{
+./hub_app.py:608:      office_name: document.getElementById("officeName").value,
+./hub_app.py:609:      location: document.getElementById("officeLoc").value,
+./hub_app.py:610:      hours_label: document.getElementById("officeHours").value,
+./hub_app.py:611:      services_summary: document.getElementById("officeServices").value
+./hub_app.py:757:@app.get("/")
+./hub_app.py:761:@app.get("/chat")
+./hub_app.py:765:@app.get("/phone")
+./hub_app.py:769:@app.get("/movies")
+./hub_app.py:773:@app.get("/casino")
+./feedback_api.py:53:@app.post("/api/feedback")
+./feedback_api.py:87:@app.get("/api/feedback")
+
+===== OFFICE HTML STRUCTURE =====
+office/coop_office_pack.html:6:<title>COOP - Office &amp; Paperwork</title>
+office/coop_office_pack.html:43:    <h1>COOP Office, Paperwork &amp; Earning Rules</h1>
+office/coop_office_pack.html:47:    <h2>Ways People Can Earn &amp; Plug In</h2>
+public_office/index.html:7:  <title>Coop's Free Phone & HD Video Call — Real $0 Wireless + Video</title>
+public_office/index.html:363:      <h1>Coop's <span>Free Phone</span> &amp; <span>HD Video Call</span></h1>
+public_office/index.html:375:    <section class="plans-row">
+public_office/index.html:411:    <section id="signupTab" class="card">
+public_office/index.html:412:      <h2>Claim Coop's Free Phone &amp; HD Video Access ($0.00)</h2>
+public_office/index.html:501:    <section id="videoTab" class="card hidden">
+public_office/index.html:502:      <h2>Coop HD Video Call — Crystal-Clear Room ($0.00)</h2>
+public_office/index.html:550:    <section id="signinTab" class="card hidden">
+public_office/index.html:552:        <h2>Coop Member Sign In</h2>
+public_office/index.html:568:        <h2>Welcome to Coop, <span id="mName">Member</span></h2>
+public_office/index.html:589:    <section id="ownerTab" class="card hidden">
+public_office/index.html:591:        <h2>Coop Owner Desk Sign In</h2>
+public_office/index.html:603:        <h2>Coop's Free Phone &amp; HD Video — Owner Revenue Desk</h2>
+public_office/index.html:678:      webhookUrl: ""
+public_office/index.html:859:      if (cfg.webhookUrl) {
+public_office/index.html:861:          await fetch(cfg.webhookUrl, {
+public_office/index.html:996:      document.getElementById("cfgWebhook").value = cfg.webhookUrl;
+public_office/index.html:1031:        webhookUrl: document.getElementById("cfgWebhook").value.trim()
+
+===== DISCOVERY COMPLETE =====

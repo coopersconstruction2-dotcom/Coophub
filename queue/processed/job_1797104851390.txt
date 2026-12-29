@@ -1,0 +1,3 @@
+TARGET_WORKER=superbuddy71
+ACTION=open_and_stage
+URL=https://www.opentrain.ai

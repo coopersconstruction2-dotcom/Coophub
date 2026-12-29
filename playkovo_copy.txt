@@ -1,0 +1,5 @@
+Title: Discount App Hub
+Short: Browse curated deals, compare quick promo picks, and play fast mini-rounds between savings checks. Built for quick mobile or desktop sessions with clear controls.
+Full: Discount App Hub pairs lightweight browser mini-games with a simple deal-discovery layout. Players can jump into short rounds, track high scores, and explore featured discount categories without heavy menus or long load times. Designed for both quick breaks and repeat visits, with responsive controls that adapt smoothly to touchscreens and keyboards.
+Instructions: Select a mode to start, follow on-screen prompts to clear each round, and earn points before the timer runs out.
+Controls: Mouse, touch, keyboard

@@ -1,0 +1,495 @@
+
+========================= shared_engine =========================
+
+document.querySelectorAll("[data-theme-toggle]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.body.classList.toggle("high-contrast");
+  });
+});
+
+========================= office_server =========================
+import os
+import sqlite3
+import socket
+from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+BASE = os.path.expanduser("~/coop")
+DB_PATH = os.path.join(BASE, "coop.sqlite3")
+LEDGER_PATH = os.path.join(BASE, "office_ledger.sqlite3")
+
+
+def connect_readonly(path):
+    if not os.path.exists(path):
+        return None
+    return sqlite3.connect(
+        "file:" + path + "?mode=ro", uri=True
+    )
+
+
+def cols(cur, table):
+    exists = cur.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+        (table,)
+    ).fetchone()
+    if not exists:
+        return set()
+    return {
+        r[1] for r in
+        cur.execute(f'PRAGMA table_info("{table}")').fetchall()
+    }
+
+
+def table_count(cur, table):
+    if not cols(cur, table):
+        return None
+    return cur.execute(
+        f'SELECT COUNT(*) FROM "{table}"'
+    ).fetchone()[0]
+
+
+def tcp_status(port):
+    return 'disabled_wireless'
+
+
+@app.get("/api/office-stats")
+def office_stats():
+    result = {
+        "active_in_app": 0,
+        "total_owners": 0,
+        "settled_purchases": 0,
+        "settled_revenue": 0,
+        "businesses": [],
+        "divisions": [],
+        "visitors": {},
+        "signins": {},
+        "system_health": {}
+    }
+
+    result["service_health"] = {
+        "watch_lounge_8772": tcp_status(8772),
+        "watch_lounge_secondary_8770": tcp_status(8770),
+        "phone_hub_8788": tcp_status(8788),
+        "phone_video_8790": tcp_status(8790),
+        "booking_8085": tcp_status(8085),
+        "static_web_8787": tcp_status(8787),
+        "webhook_reconciler_5055": tcp_status(5055)
+    }
+
+    business_status_by_slug = {}
+
+    con = connect_readonly(DB_PATH)
+    if con:
+        try:
+            cur = con.cursor()
+
+            s = cols(cur, "sessions")
+            if {"session_id", "last_seen"} <= s:
+                result["active_in_app"] = cur.execute(
+                    """SELECT COUNT(DISTINCT session_id)
+                    FROM sessions
+                    WHERE last_seen >= datetime('now','-5 minutes')"""
+                ).fetchone()[0]
+
+            i = cols(cur, "app_installs")
+            if "user_id" in i:
+                result["total_owners"] = cur.execute(
+                    """SELECT COUNT(DISTINCT user_id)
+                    FROM app_installs"""
+                ).fetchone()[0]
+
+            p = cols(cur, "payout_queue")
+            if {"status", "amount"} <= p:
+                r = cur.execute(
+                    """SELECT COUNT(*), COALESCE(SUM(amount),0)
+                    FROM payout_queue WHERE status='settled'"""
+                ).fetchone()
+                result["settled_purchases"] = r[0]
+                result["settled_revenue"] = r[1]
+
+            result["system_health"]["company_database"] = "AVAILABLE"
+        finally:
+            con.close()
+    else:
+        result["system_health"]["company_database"] = "UNAVAILABLE"
+
+    con = connect_readonly(LEDGER_PATH)
+    if con:
+        try:
+            cur = con.cursor()
+
+            if cols(cur, "businesses"):
+                fields = cols(cur, "businesses")
+                rows = cur.execute(
+                    "SELECT * FROM businesses"
+                ).fetchall()
+                names = [
+                    x[0] for x in cur.description
+                ]
+                for row in rows:
+                    item = dict(zip(names, row))
+                    slug = item.get("slug")
+
+                    # Only verified registry-to-service mapping.
+                    port = {"movies": 8772}.get(slug)
+                    status = (
+                        tcp_status(port)
+                        if port is not None
+                        else "UNKNOWN"
+                    )
+
+                    business_status_by_slug[slug] = status
+
+                    result["businesses"].append({
+                        "slug": slug,
+                        "name": item.get("name"),
+                        "zone": item.get("zone"),
+                        "registered": True,
+                        "operational_status": status,
+                        "status_note": (
+                            "Service responding"
+                            if status == "ACTIVE"
+                            else "Service not responding"
+                            if status == "INACTIVE"
+                            else "Live operation not verified"
+                        )
+                    })
+
+            if cols(cur, "visits"):
+                v = cols(cur, "visits")
+                if {"slug", "visitor_ref", "is_test"} <= v:
+                    rows = cur.execute("""
+                        SELECT slug,
+                        COUNT(*) AS visits,
+                        COUNT(DISTINCT NULLIF(visitor_ref,'')) AS visitors
+                        FROM visits
+                        WHERE COALESCE(is_test,0)=0
+                        GROUP BY slug
+                    """).fetchall()
+                    result["visitors"] = {
+                        r[0]: {"visits": r[1], "visitors": r[2]}
+                        for r in rows
+                    }
+
+            if cols(cur, "sign_ins"):
+                s = cols(cur, "sign_ins")
+                if "status" in s:
+                    rows = cur.execute("""
+                        SELECT status, COUNT(*)
+                        FROM sign_ins GROUP BY status
+                    """).fetchall()
+                    result["signins"] = {
+                        str(r[0]): r[1] for r in rows
+                    }
+
+            result["system_health"]["office_database"] = "AVAILABLE"
+        finally:
+            con.close()
+    else:
+        result["system_health"]["office_database"] = "UNAVAILABLE"
+
+    # Divisions reuse existing registry entries.
+    result["divisions"] = [
+        {
+            "parent": "Coop Cable & Internet",
+            "division": "Cable",
+            "registry_slug": "wifi"
+        },
+        {
+            "parent": "Coop Cable & Internet",
+            "division": "Wi-Fi",
+            "registry_slug": "wifi"
+        },
+        {
+            "parent": "Coop Cable & Internet",
+            "division": "Internet",
+            "registry_slug": "wifi"
+        },
+        {
+            "parent": "Coop Studio",
+            "division": "Studio",
+            "registry_slug": "coop-sounds"
+        }
+    ]
+
+    for division in result["divisions"]:
+        status = business_status_by_slug.get(
+            division["registry_slug"], "UNKNOWN"
+        )
+        division["operational_status"] = status
+        division["status_note"] = (
+            "Inherited from registered parent; "
+            "not independently monitored"
+        )
+
+    # Additional read-only reporting from existing company database.
+    extra = connect_readonly(DB_PATH)
+    if extra:
+        try:
+            xcur = extra.cursor()
+
+            def status_summary(table):
+                if {"status"} <= cols(xcur, table):
+                    return {
+                        str(r[0] or "UNKNOWN"): r[1]
+                        for r in xcur.execute(
+                            f'SELECT status, COUNT(*) FROM "{table}" GROUP BY status'
+                        )
+                    }
+                return {}
+
+            # Existing Studio records: stored status is not proof of live operation.
+            result["studio"] = {}
+            for table in ("studio_sessions", "studio_platforms", "profit_streams"):
+                if cols(xcur, table):
+                    result["studio"][table] = {
+                        "records": table_count(xcur, table),
+                        "by_status": status_summary(table)
+                    }
+
+            # Lead pipeline: quoted amounts are not earned revenue.
+            if {"status", "quoted_amount"} <= cols(xcur, "real_leads"):
+                r = xcur.execute("""
+                    SELECT COUNT(*), COALESCE(SUM(quoted_amount), 0)
+                    FROM real_leads
+                """).fetchone()
+                result["lead_pipeline"] = {
+                    "records": r[0],
+                    "quoted_amount": float(r[1] or 0),
+                    "by_status": status_summary("real_leads"),
+                    "financial_classification": "QUOTED_NOT_EARNED"
+                }
+
+            # Payment and payout counts are reported separately from verified receipts.
+            result["payment_reporting"] = {}
+            for table in (
+                "payment_requests", "payout_queue",
+                "payment_receipts", "verified_receipts", "settlements"
+            ):
+                if cols(xcur, table):
+                    result["payment_reporting"][table] = {
+                        "records": table_count(xcur, table),
+                        "by_status": status_summary(table)
+                    }
+
+        finally:
+            extra.close()
+    else:
+        result["system_health"]["company_reporting"] = "UNAVAILABLE"
+
+    result["system_health"]["api"] = "AVAILABLE"
+    result["financial_note"] = (
+        "Settled database records are reported separately; "
+        "settled status alone does not independently verify receipt."
+    )
+
+    result["settled_revenue_classification"] = (
+        "SETTLED_STATUS_NOT_INDEPENDENTLY_RECEIPT_VERIFIED"
+    )
+
+    return jsonify(result)
+
+
+@app.get("/office")
+def office_page():
+    with open(os.path.join(BASE, "office.html"), encoding="utf-8") as f:
+        return f.read(), 200, {
+            "Content-Type": "text/html; charset=utf-8"
+        }
+
+
+from flask import Blueprint as _Blueprint
+import coop_self_host as _coop_sh
+
+_self_host_bp = _Blueprint("coop_self_host", __name__)
+
+@_self_host_bp.get("/api/governance")
+def _api_governance():
+    return jsonify(_coop_sh.governance_status())
+
+@_self_host_bp.post("/api/governance/flag")
+def _api_governance_flag():
+    payload = request.get_json(silent=True) or {}
+    res = _coop_sh.set_governance_flag(
+        key=str(payload.get("key", "")),
+        value=str(payload.get("value", "")),
+        confirm_phrase=str(payload.get("confirm_phrase", "")),
+        actor=str(payload.get("actor", "owner")),
+    )
+    return jsonify(res), (200 if res.get("ok") else 400)
+
+@_self_host_bp.get("/api/snapshots")
+def _api_snapshots():
+    return jsonify({"snapshots": _coop_sh.list_snapshots()})
+
+@_self_host_bp.post("/api/snapshots/create")
+def _api_snapshots_create():
+    return jsonify(_coop_sh.create_snapshot())
+
+@_self_host_bp.get("/api/snapshots/<name>/verify")
+def _api_snapshots_verify(name):
+    return jsonify(_coop_sh.verify_snapshot(name))
+
+app.register_blueprint(_self_host_bp)
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=8765)
+
+========================= office_page =========================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Coop</title>
+<style>
+body{font-family:Arial,sans-serif;background:#101827;color:#f5f7fb;
+margin:0;padding:18px}
+h1,h2{margin-bottom:12px}
+small,.muted{color:#aebbd0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card{background:#1d2b40;border:1px solid #35445b;border-radius:12px;padding:16px}
+.number{font-size:27px;font-weight:bold;margin-top:8px}
+section{margin-top:25px}
+table{width:100%;border-collapse:collapse;background:#1d2b40}
+td,th{text-align:left;padding:11px;border-bottom:1px solid #35445b}
+.wrap{overflow-x:auto}
+button{padding:11px 17px;border:0;border-radius:8px;cursor:pointer}
+.good{color:#75dfa4}.unknown{color:#ffd479}
+</style>
+</head>
+<body>
+<h1>Star Coop</h1>
+<p class="muted">Company operations and read-only reporting</p>
+<div id="coop-star-roster" style="margin:12px 0 18px;padding:12px;border:1px solid var(--border);border-radius:12px;font-weight:700;line-height:1.8;text-align:center">Sirius · Vega · Polaris · Rigel · Antares · Canopus · Altair · Arcturus · Deneb · Spica · Capella</div>
+
+<div class="grid">
+<div class="card">Active app sessions<div class="number" id="active">—</div></div>
+<div class="card">Registered owners<div class="number" id="owners">—</div></div>
+<div class="card">Settled purchases<div class="number" id="purchases">—</div></div>
+<div class="card">Reported settled revenue<div class="number" id="revenue">—</div></div>
+<div class="card">Registered businesses<div class="number" id="businessCount">—</div></div>
+<div class="card">Verified non-test visits<div class="number" id="visits">—</div></div>
+<div class="card">Distinct recorded visitors<div class="number" id="visitors">—</div></div>
+<div class="card">Currently signed in<div class="number" id="signedIn">—</div></div>
+</div>
+
+<section>
+<h2>Business inventory</h2>
+<div class="wrap">
+<table>
+<thead><tr><th>Business</th><th>Zone</th><th>Registration</th><th>Operation</th><th>Visits</th><th>Visitors</th></tr></thead>
+<tbody id="businessRows"></tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Coop Cable & Internet</h2>
+<div class="grid" id="divisions"></div>
+</section>
+
+<section>
+<h2>Coop Studio</h2>
+<div class="card">
+<strong>Coop Studio — All-Genre Creative Studio</strong>
+<p>Explore music and audio creation, develop creative projects,
+work with different musical genres, and use available studio
+and media services.</p>
+<p><strong>First 15 minutes: $10</strong></p>
+<p><strong>Each additional 15 minutes: $15</strong></p>
+<p>Pricing is displayed before a customer commits to a session.</p>
+<p class="unknown">Operational status: NOT YET VERIFIED</p>
+</div>
+</section>
+
+<section>
+<h2>System health</h2>
+<div class="grid" id="health"></div>
+</section>
+
+<section>
+<p id="financialNote" class="muted"></p>
+<p id="status" class="muted">Waiting for data…</p>
+<button id="refresh">Refresh now</button>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+
+async function loadStats(){
+  $("status").textContent="Loading…";
+  try{
+    const response=await fetch("/api/office-stats",{cache:"no-store"});
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    const d=await response.json();
+
+    $("active").textContent=d.active_in_app ?? 0;
+    $("owners").textContent=d.total_owners ?? 0;
+    $("purchases").textContent=d.settled_purchases ?? 0;
+    $("revenue").textContent="$"+Number(d.settled_revenue ?? 0).toFixed(2);
+    $("businessCount").textContent=d.businesses.length;
+
+    let totalVisits=0,totalVisitors=0;
+    for(const v of Object.values(d.visitors)){
+      totalVisits+=v.visits;
+      totalVisitors+=v.visitors;
+    }
+    $("visits").textContent=totalVisits;
+    $("visitors").textContent=totalVisitors;
+
+    let signedIn=0;
+    for(const [status,count] of Object.entries(d.signins)){
+      if(["signed_in","active","in"].includes(status.toLowerCase()))
+        signedIn+=count;
+    }
+    $("signedIn").textContent=signedIn;
+
+    $("businessRows").replaceChildren();
+    for(const b of d.businesses){
+      const v=d.visitors[b.slug]||{visits:0,visitors:0};
+      const tr=document.createElement("tr");
+      [b.name,b.zone||"—","REGISTERED",b.operational_status,
+       v.visits,v.visitors].forEach(value=>{
+        const td=document.createElement("td");
+        td.textContent=value??"—";
+        if(value==="UNKNOWN") td.className="unknown";
+        tr.appendChild(td);
+      });
+      $("businessRows").appendChild(tr);
+    }
+
+    $("divisions").replaceChildren();
+    for(const item of d.divisions){
+      const card=document.createElement("div");
+      card.className="card";
+      const name=document.createElement("strong");
+      name.textContent=item.division;
+      const state=document.createElement("p");
+      state.className="unknown";
+      state.textContent="Operation: "+(item.operational_status||"UNKNOWN");
+      card.append(name,state);
+      $("divisions").appendChild(card);
+    }
+
+    $("health").replaceChildren();
+    for(const [name,value] of Object.entries(d.system_health)){
+      const card=document.createElement("div");
+      card.className="card";
+      card.textContent=name.replaceAll("_"," ")+": "+value;
+      $("health").appendChild(card);
+    }
+
+    $("financialNote").textContent=d.financial_note;
+    $("status").textContent="Updated: "+new Date().toLocaleTimeString();
+  }catch(e){
+    $("status").textContent="Update error: "+e.message;
+  }
+}
+$("refresh").addEventListener("click",loadStats);
+loadStats();
+setInterval(loadStats,15000);
+</script>
+</body>
+</html>

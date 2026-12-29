@@ -1,0 +1,78 @@
+COOP + SUPER BUDDY 71
+WHOLE SYSTEM INSPECTION AND REPAIR PLAN
+OWNER AUTHORIZATION: READ-ONLY INSPECTION ONLY
+
+MISSION:
+Inspect the entire existing Coop and Super Buddy 71 system.
+Determine exactly what is broken, disconnected, incomplete,
+missing, incompatible, or not operational.
+
+The objective is to make the existing system recognize,
+route, execute, track, and complete all jobs its existing
+capabilities can legitimately handle.
+
+INSPECTION REQUIREMENTS:
+
+1. Inspect all existing application files and modules.
+2. Inspect all job handlers, task processors, dispatchers,
+   workers, and task-routing rules.
+3. Inspect all Brain connections and all 71 associates.
+4. Inspect opportunity discovery and prospect synchronization.
+5. Inspect browser handoffs and existing execution capabilities.
+6. Inspect scheduler and background operation.
+7. Trace actual jobs from assignment through routing,
+   execution, result recording, and completion.
+8. Identify missing modules, broken imports, incompatible
+   interfaces, disconnected components, and duplicate risks.
+9. Inspect existing databases and task records READ ONLY.
+10. Compare current source files against saved repair packages
+    and previously completed work.
+11. Identify which capabilities actually work, which are
+    incomplete, and which cannot be verified.
+12. Identify why paid-work jobs are being routed to diagnostics.
+13. Identify every missing connection needed for the complete
+    existing job workflow.
+14. Produce ONE consolidated repair plan.
+
+PRESERVATION REQUIREMENTS:
+
+Preserve Coop, Super Buddy 71, all 71 associates, Brain,
+all existing databases, task records, keys, history,
+scheduler, background services, and working functionality.
+
+Do not create another task queue or database.
+
+STRICT OWNER AUTHORIZATION:
+
+THIS IS A READ-ONLY INSPECTION.
+
+Do not edit, install, overwrite, delete, migrate, or repair
+any live files.
+
+Do not execute external work, contact employers, submit
+applications, accept assignments, make purchases, or make
+payments.
+
+Do not change permissions, credentials, or approval rules.
+
+Do not mark jobs completed without verified evidence.
+
+Do not repeat previously completed work.
+
+FINAL REPORT REQUIRED:
+
+A. Existing working capabilities.
+B. Confirmed failures.
+C. Missing or disconnected components.
+D. Complete job-routing map.
+E. Previously completed repairs that must be preserved.
+F. Exact files and interfaces requiring repair.
+G. Risks and dependencies.
+H. One coordinated repair sequence.
+I. Tests required to verify the repairs.
+J. Anything that cannot be verified.
+
+STOP AFTER PRODUCING THE REPORT.
+
+WAIT FOR EXPLICIT OWNER AUTHORIZATION BEFORE MAKING
+ANY CHANGES.

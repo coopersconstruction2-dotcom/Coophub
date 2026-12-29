@@ -1,0 +1,8 @@
+TARGET: Global Logistics Corp
+ROLE_OR_OFFER: Strategic Technology Licensing & Edge Integration
+RATE_OR_TERMS: 5,000 30-day pilot / 25,000 yr licensing
+CREATED_UTC: 2026-12-10T18:50:56.584879+00:00
+STATUS: READY_FOR_OWNER_REVIEW
+----------------------------------------
+SUMMARY / PITCH / ANSWERS:
+Local-first Python/SQLite edge runtime, TX-RAMP Level 2 alignment, DLQ resilience, owner approval gate.

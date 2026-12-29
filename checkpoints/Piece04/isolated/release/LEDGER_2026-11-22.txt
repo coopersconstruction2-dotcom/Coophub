@@ -1,0 +1,6 @@
+2026-11-22
+- Recovered existing pinned source-contract and candidate archives.
+- Independently reran transaction-fix candidate suite: 15/15 PASS.
+- Verified candidate ZIP CRC and all embedded payload hashes.
+- Authored source/schema-gated installer and hash-gated rollback utility in isolated staging.
+- Next: run installer unit tests; verify package manifest/ZIP; no live install in this session.

@@ -1,0 +1,14 @@
+COOP FORGE — repair plan
+Created: 2026-12-07T08:36:42.769959-06:00
+Project root: /data/data/com.termux/files/home/coop/app
+
+1. Review the latest audit report for syntax failures.
+2. Inspect each failing source file before preparing a patch.
+3. Run 'selftest' to check repair safety guards.
+4. Review any patch manually before applying it.
+5. Apply only with 'apply --patch PATH --approve'.
+6. Review functional behavior after syntax validation.
+
+Automatic arbitrary bug-fixing is not enabled.
+No patch was applied by this planning action.
+Audit exit status: 0

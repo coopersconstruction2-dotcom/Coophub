@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Coop Capella Star",
+  "short_name": "Capella Star",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#142d48",
+  "description": "Private Coop wireless-first website.",
+  "icons": [
+    {
+      "src": "./coop-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

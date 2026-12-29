@@ -1,0 +1,124 @@
+[
+  {
+    "platform": "Earnie",
+    "url": "https://earnie.online/",
+    "title": "Earnie — Paid AI Training Tasks",
+    "score": 21,
+    "tier": "A_REVIEW_FIRST",
+    "status": "fetched",
+    "reasons": [
+      "Public page mentions 'task' (+3)",
+      "Public page mentions 'ai training' (+4)",
+      "Public page mentions 'transcription' (+3)",
+      "Public page mentions 'labeling' (+3)",
+      "Public page mentions 'remote' (+1)",
+      "Public page mentions 'paypal' (+2)",
+      "Public page mentions 'paid' (+1)",
+      "Public page mentions 'payout' (+2)",
+      "PayPal mentioned (+2); payout terms still need review"
+    ],
+    "note": "Candidate only; no task or earnings confirmed."
+  },
+  {
+    "platform": "CloudResearch Connect",
+    "url": "https://www.cloudresearch.com/products/connect-for-participants/",
+    "title": "Get Paid for Online Surveys | CloudResearch Connect",
+    "score": 16,
+    "tier": "A_REVIEW_FIRST",
+    "status": "fetched",
+    "reasons": [
+      "Public page mentions 'ai training' (+4)",
+      "Public page mentions 'labeling' (+3)",
+      "Public page mentions 'study' (+1)",
+      "Public page mentions 'paypal' (+2)",
+      "Public page mentions 'paid' (+1)",
+      "Public page mentions 'payout' (+2)",
+      "Public page mentions 'payment' (+1)",
+      "PayPal mentioned (+2); payout terms still need review"
+    ],
+    "note": "Candidate only; no task or earnings confirmed."
+  },
+  {
+    "platform": "Outlier",
+    "url": "https://outlier.ai/",
+    "title": "Where experts shape the future of AI | Outlier",
+    "score": 12,
+    "tier": "A_REVIEW_FIRST",
+    "status": "fetched",
+    "reasons": [
+      "Public page mentions 'task' (+3)",
+      "Public page mentions 'ai training' (+4)",
+      "Public page mentions 'study' (+1)",
+      "Public page mentions 'freelance' (+2)",
+      "Public page mentions 'remote' (+1)",
+      "Public page mentions 'paid' (+1)"
+    ],
+    "note": "Candidate only; no task or earnings confirmed."
+  },
+  {
+    "platform": "DataAnnotation",
+    "url": "https://www.dataannotation.tech/",
+    "title": "DataAnnotation | Get Paid to Teach AI Your Expertise",
+    "score": 12,
+    "tier": "A_REVIEW_FIRST",
+    "status": "fetched",
+    "reasons": [
+      "Public page mentions 'task' (+3)",
+      "Public page mentions 'data annotation' (+4)",
+      "Public page mentions 'labeling' (+3)",
+      "Public page mentions 'remote' (+1)",
+      "Public page mentions 'paid' (+1)"
+    ],
+    "note": "Candidate only; no task or earnings confirmed."
+  },
+  {
+    "platform": "Appen",
+    "url": "https://www.appen.com/",
+    "title": "AI Training Data & Human Data for AI Models | Appen",
+    "score": 7,
+    "tier": "B_REVIEW",
+    "status": "fetched",
+    "reasons": [
+      "Public page mentions 'ai training' (+4)",
+      "Public page mentions 'labeling' (+3)"
+    ],
+    "note": "Candidate only; no task or earnings confirmed."
+  },
+  {
+    "platform": "Prolific",
+    "url": "https://www.prolific.com/",
+    "title": "Prolific | Easily collect high-quality data from real people",
+    "score": 4,
+    "tier": "C_LOW_EVIDENCE",
+    "status": "fetched",
+    "reasons": [
+      "Public page mentions 'study' (+1)",
+      "Public page mentions 'paid' (+1)",
+      "Public page mentions 'payout' (+2)"
+    ],
+    "note": "Candidate only; no task or earnings confirmed."
+  },
+  {
+    "platform": "UserTesting",
+    "url": "https://www.usertesting.com/",
+    "title": "UserTesting Human Insight Platform | Customer Experience Insights",
+    "score": 2,
+    "tier": "C_LOW_EVIDENCE",
+    "status": "fetched",
+    "reasons": [
+      "Public page mentions 'study' (+1)",
+      "Public page mentions 'paid' (+1)"
+    ],
+    "note": "Candidate only; no task or earnings confirmed."
+  },
+  {
+    "platform": "CloudResearch Connect",
+    "url": "https://connect.cloudresearch.com/participant/",
+    "title": "Connect - Participant App",
+    "score": 0,
+    "tier": "C_LOW_EVIDENCE",
+    "status": "fetched",
+    "reasons": [],
+    "note": "Candidate only; no task or earnings confirmed."
+  }
+]

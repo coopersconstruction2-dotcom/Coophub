@@ -1,0 +1,42 @@
+PASS syntax: coop.py
+PASS syntax: coop_actions.py
+PASS syntax: coop_background.py
+PASS syntax: coop_brain.py
+PASS syntax: coop_brain_system_awareness.py
+PASS syntax: coop_brain_task_adapter.py
+PASS syntax: coop_control.py
+PASS syntax: coop_discovery_pipeline.py
+PASS syntax: coop_discovery_prospect_bridge.py
+PASS syntax: coop_dispatcher.py
+PASS syntax: coop_doctor.py
+PASS syntax: coop_gig_discovery.py
+PASS syntax: coop_git_worker.py
+PASS syntax: coop_paid_runner.py
+PASS syntax: coop_payout_tracker.py
+PASS syntax: coop_pipeline_bridge.py
+PASS syntax: coop_promotedby_feed.py
+PASS syntax: coop_qwen_brain_review_bridge.py
+PASS syntax: coop_repair_advisor.py
+PASS syntax: coop_repair_engine.py
+PASS syntax: coop_repair_queue.py
+PASS syntax: coop_repair_queue_bridge.py
+PASS syntax: coop_repair_routing.py
+PASS syntax: coop_repair_safety.py
+PASS syntax: coop_safe_discovery_sync.py
+PASS syntax: coop_self_diagnostic.py
+PASS syntax: coop_task_dispatcher.py
+PASS syntax: coop_task_worker.py
+PASS syntax: coop_tasks.py
+PASS syntax: coop_wiring_check.py
+PASS syntax: coop_work_driver.py
+PASS syntax: coop_worker.py
+PASS syntax: import_taskr_to_coop.py
+PASS syntax: preview_taskr_import.py
+
+Python files checked: 34
+Syntax errors: 0
+Files skipped by safety filter: 1
+Project root: /data/data/com.termux/files/home/coop/app
+Database/key changes: none by this audit
+Functional tests: not run by audit
+External actions: none

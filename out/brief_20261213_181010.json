@@ -1,0 +1,13 @@
+{
+  "type": "domain_brief",
+  "domain_id": "2",
+  "domain_name": "Rapid Game Development & Animation Suite",
+  "pricing_model": "Standard Flat Fee",
+  "deliverables": "Core game loop, 2D/3D sprite & animation pipeline, storyboard frames, build script, and storefront listing.",
+  "settlement_rails": [
+    "Cash App",
+    "PayPal",
+    "eCheck"
+  ],
+  "created_at": "2026-12-13T18:10:10.493120+00:00"
+}

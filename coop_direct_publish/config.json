@@ -1,0 +1,16 @@
+{
+  "project": "COOP Direct Publishing",
+  "version": "1.0.0",
+  "mode": "OWNER_APPROVAL_ONLY",
+  "auto_publish": false,
+  "platforms": [
+    "facebook",
+    "instagram",
+    "youtube",
+    "tiktok",
+    "x",
+    "threads",
+    "bluesky"
+  ],
+  "database": "database/coop_publishing.sqlite3"
+}

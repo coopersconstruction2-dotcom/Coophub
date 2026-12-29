@@ -1,0 +1,8 @@
+TARGET: Real 0 Proof Test
+ROLE_OR_OFFER: Quick paid task / mini-deliverable
+RATE_OR_TERMS: 0.00 real payout test
+CREATED_UTC: 2026-12-10T18:58:44.821031+00:00
+STATUS: READY_FOR_OWNER_REVIEW
+----------------------------------------
+SUMMARY / PITCH / ANSWERS:
+Test run to verify real work -> real submission -> real 0 payout before scaling anything.

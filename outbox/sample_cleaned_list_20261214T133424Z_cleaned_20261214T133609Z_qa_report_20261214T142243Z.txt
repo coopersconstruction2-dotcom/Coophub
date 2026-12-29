@@ -1,0 +1,7 @@
+QA & Cleanup Report (20261214T142243Z)
+Source file: /data/data/com.termux/files/home/coop/outbox/sample_cleaned_list_20261214T133424Z_cleaned_20261214T133609Z.csv
+Output CSV: /data/data/com.termux/files/home/coop/outbox/sample_cleaned_list_20261214T133424Z_cleaned_20261214T133609Z_cleaned_20261214T142243Z.csv
+Input rows: 3
+Clean unique rows: 3
+Flagged rows: 1
+- Row 2 [missing_phone]: {'name': 'Summit Diner', 'phone': '', 'rail': 'paypal'}

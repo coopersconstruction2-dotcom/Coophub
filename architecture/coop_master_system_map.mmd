@@ -1,0 +1,40 @@
+flowchart TB
+    OWNER["OWNER / FINAL AUTHORITY"]
+    SECURITY["Coop Security & Authorization"]
+    OFFICE["COOP OFFICE"]
+    INTEL["Coop Intelligence - Restricted"]
+    WORLD["COOP WORLD - 3D EARTH"]
+    BANK["COOP BANK - Financial Division"]
+    DATA["Coordinated Data Architecture"]
+    BUSINESS["Coop Business Registry"]
+
+    OWNER --> SECURITY
+    SECURITY --> OFFICE
+    SECURITY --> BANK
+    SECURITY --> INTEL
+
+    OFFICE --> BUSINESS
+    OFFICE --> DATA
+    OFFICE --> WORLD
+    INTEL --> OFFICE
+
+    BUSINESS --> GAMES["Games"]
+    BUSINESS --> WATCH["Watch Lounge"]
+    BUSINESS --> COMM["Cable / Wi-Fi / Phone"]
+    BUSINESS --> TRAVEL["Travel"]
+    BUSINESS --> SALE["Coop Sale / Discounts"]
+    BUSINESS --> CREATIVE["Studio / Coop Sounds"]
+    BUSINESS --> SOFTWARE["Coop Software"]
+    BUSINESS --> CONSTRUCTION["Construction"]
+
+    GAMES --> DATA
+    WATCH --> DATA
+    COMM --> DATA
+    TRAVEL --> DATA
+    SALE --> DATA
+    CREATIVE --> DATA
+    SOFTWARE --> DATA
+    CONSTRUCTION --> DATA
+
+    BANK --> LEDGER["Protected Financial Ledger"]
+    LEDGER --> DATA

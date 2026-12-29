@@ -1,0 +1,12 @@
+[
+  {
+    "tenant_id": "coop_primary",
+    "invoice_id": "COOP-INV-002",
+    "rail": "cash_app",
+    "settlement_ref": "CA-WL-002",
+    "gross_amount": 150.00,
+    "fee_amount": 0.00,
+    "status": "verified_settled",
+    "notes": "Wireless mobile settlement -> Cash App"
+  }
+]

@@ -1,0 +1,12 @@
+{"ts": 1796477586.01597, "event": "step_result", "task_id": "op-v2-demo", "step_index": 1, "status": "completed", "reason": "Verified state change"}
+{"ts": 1796477586.023157, "event": "step_result", "task_id": "op-v2-demo", "step_index": 2, "status": "completed", "reason": "Verified state change"}
+{"ts": 1796477767.1741097, "event": "step_result", "task_id": "file-bridge-test-01", "step_index": 1, "status": "completed", "reason": "Verified state change"}
+{"ts": 1796477998.3591168, "event": "step_result", "task_id": "live-bridge-fill-01", "step_index": 1, "status": "completed", "reason": "Verified state change"}
+{"ts": 1796478044.4702618, "event": "step_result", "task_id": "live-flow-check-01", "step_index": 1, "status": "completed", "reason": "Verified state change"}
+{"ts": 1796478102.7179997, "event": "step_result", "task_id": "live-real-screen-01", "step_index": 1, "status": "retry", "reason": "Target element not found after 2 scroll(s)"}
+{"ts": 1796478208.867102, "event": "step_result", "task_id": "queue-verify-01", "step_index": 1, "status": "completed", "reason": "Verified state change"}
+{"ts": 1796478310.1045353, "event": "step_result", "task_id": "cash-opp-01", "step_index": 1, "status": "retry", "reason": "Target element not found after 2 scroll(s)"}
+{"ts": 1796478390.0316093, "event": "step_result", "task_id": "cash-opp-01", "step_index": 1, "status": "retry", "reason": "Target element not found after 2 scroll(s)"}
+{"ts": 1796478438.6197991, "event": "step_result", "task_id": "cash-opp-01", "step_index": 1, "status": "retry", "reason": "Target element not found after 2 scroll(s)"}
+{"ts": 1796478498.0196493, "event": "step_result", "task_id": "cash-opp-01", "step_index": 1, "status": "retry", "reason": "Target element not found after 2 scroll(s)"}
+{"ts": 1796478866.8908892, "event": "step_result", "task_id": "app-open-01", "step_index": 1, "status": "retry", "reason": "Target element not found after 2 scroll(s)"}

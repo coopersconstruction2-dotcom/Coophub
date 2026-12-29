@@ -1,0 +1,17 @@
+:root {
+  --bg: #090c12;
+  --surface: #111622;
+  --surface-2: #171f30;
+  --text: #f3f6fb;
+  --muted: #9aa7bd;
+  --border: rgba(255, 255, 255, 0.11);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --radius: 14px;
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+[data-division="main"]     { --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.14); }
+[data-division="phone"]    { --accent: #10b981; --accent-soft: rgba(16, 185, 129, 0.14); }
+[data-division="casino"]   { --accent: #e11d48; --accent-soft: rgba(225, 29, 72, 0.16); }
+[data-division="sounds"]   { --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.15); }

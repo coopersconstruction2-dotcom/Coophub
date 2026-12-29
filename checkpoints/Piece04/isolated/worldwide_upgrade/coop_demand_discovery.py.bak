@@ -1,0 +1,176 @@
+"""Coop Worldwide Demand Discovery — safe candidate intake."""
+
+import json
+from urllib.parse import urlparse
+
+
+REQUIRED_FIELDS = ("name", "source_url")
+
+OPTIONAL_FIELDS = (
+    "website",
+    "contact_route",
+    "fit_evidence",
+    "unknowns",
+    "country",
+    "city",
+    "business_match",
+)
+
+
+def validate_candidate(record):
+    if not isinstance(record, dict):
+        raise ValueError("Candidate must be a JSON object")
+
+    for field in REQUIRED_FIELDS:
+        if not isinstance(record.get(field), str) or not record[field].strip():
+            raise ValueError(f"Missing required field: {field}")
+
+    source = urlparse(record["source_url"].strip())
+    if source.scheme != "https" or not source.netloc:
+        raise ValueError("Source URL must be a valid HTTPS URL")
+
+    website = record.get("website")
+    if website:
+        parsed = urlparse(website.strip())
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError("Website must be a valid HTTPS URL")
+
+    result = {
+        "name": record["name"].strip(),
+        "source_url": record["source_url"].strip(),
+        "status": "candidate",
+        "already_contacted": 0,
+        "paid_buyer_confirmed": 0,
+    }
+
+    for field in OPTIONAL_FIELDS:
+        value = record.get(field)
+        if value is not None:
+            if not isinstance(value, str):
+                raise ValueError(f"{field} must be text")
+            result[field] = value.strip()
+
+    result.setdefault("unknowns", "Not yet independently verified")
+    result.setdefault("fit_evidence", "")
+    result.setdefault("contact_route", "")
+
+    return result
+
+
+def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Validate a Coop public-demand candidate"
+    )
+    parser.add_argument("--input", required=True)
+    args = parser.parse_args()
+
+    with open(args.input, encoding="utf-8") as file:
+        record = json.load(file)
+
+    candidate = validate_candidate(record)
+    print(json.dumps(candidate, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
+
+
+# Public-source directory. These are discovery channels, not verified leads.
+SOURCE_REGISTRY = [
+    {
+        "category": "gaming",
+        "channels": [
+            "public gaming communities",
+            "public game forums",
+            "public partnership requests",
+            "public game marketplace discussions",
+        ],
+        "queries": [
+            "gaming community looking for partnerships",
+            "public gaming group seeking sponsors",
+            "game developers seeking promotion",
+        ],
+    },
+    {
+        "category": "entertainment",
+        "channels": [
+            "public entertainment forums",
+            "public streaming discussions",
+            "public creator communities",
+        ],
+        "queries": [
+            "people seeking free entertainment services",
+            "public streaming service recommendations",
+            "creators seeking entertainment partnerships",
+        ],
+    },
+    {
+        "category": "internet_connectivity",
+        "channels": [
+            "public connectivity discussions",
+            "public broadband requests",
+            "public community technology forums",
+        ],
+        "queries": [
+            "businesses seeking internet connectivity",
+            "communities seeking Wi-Fi solutions",
+            "public broadband service requests",
+        ],
+    },
+    {
+        "category": "discounts",
+        "channels": [
+            "public deal communities",
+            "public merchant discussions",
+            "public promotion requests",
+        ],
+        "queries": [
+            "businesses seeking promotional partnerships",
+            "merchants seeking new customers",
+            "public requests for local discounts",
+        ],
+    },
+    {
+        "category": "studio",
+        "channels": [
+            "public creator communities",
+            "public production forums",
+            "public freelance project requests",
+        ],
+        "queries": [
+            "people seeking recording studio services",
+            "creators seeking production services",
+            "public audio and video production requests",
+        ],
+    },
+    {
+        "category": "software_business_services",
+        "channels": [
+            "public software forums",
+            "public business-service requests",
+            "public small-business communities",
+        ],
+        "queries": [
+            "businesses seeking software solutions",
+            "small businesses requesting technology services",
+            "public requests for business automation",
+        ],
+    },
+]
+
+
+def list_demand_sources(category=None):
+    """Return public discovery channels and queries without claiming demand."""
+    if category is None:
+        return [dict(item) for item in SOURCE_REGISTRY]
+
+    key = category.strip().lower()
+    matches = [dict(item) for item in SOURCE_REGISTRY
+               if item["category"] == key]
+
+    if not matches:
+        raise ValueError("Unknown demand category: " + key)
+
+    return matches

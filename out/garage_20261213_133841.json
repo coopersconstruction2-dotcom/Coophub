@@ -1,0 +1,21 @@
+{
+  "type": "coop_garage_agreement",
+  "category": "garage",
+  "label": "Dallas Weekend Garage Sale",
+  "coop_yes": true,
+  "counterparty_yes": false,
+  "your_percentage_pct": 10.0,
+  "communication_logged": true,
+  "outcome_status": "open_awaiting_mutual_yes",
+  "loss_policy": "If a deal fails or takes a loss, record outcome honestly and keep moving forward",
+  "settlement_rails": [
+    "Cash App",
+    "PayPal",
+    "eCheck"
+  ],
+  "preferred_rail": "Cash App",
+  "settlement_status": "awaiting_verified_settlement",
+  "settled_at": null,
+  "settlement_rule": "Marked settled only upon verified receipt",
+  "created_at": "2026-12-13T19:38:41.463916+00:00"
+}

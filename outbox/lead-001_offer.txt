@@ -1,0 +1,18 @@
+OFFER & PAYMENT BRIEF — CSV/JSON Data Cleanup & Formatting Script
+Reference: LEAD-001
+Prepared For: Sample Prospect
+Generated (UTC): 2026-12-08T16:17:45.090142+00:00
+
+Deliverables Included:
+- Clean and format input file into structured CSV/JSON
+- Provide runnable Python script + usage steps
+- One quick revision pass after review
+
+Total Price: $35.00
+Payment Terms: Due upon delivery/approval before final handoff.
+
+How to Pay:
+Payment via PayPal to YOUR_PAYPAL_OR_EMAIL
+Amount Due: $35.00
+Reference / Invoice ID: LEAD-001
+Note: Please include 'LEAD-001' in the payment note.

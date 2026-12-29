@@ -1,0 +1,122 @@
+import hashlib
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from app import coop_browser_handoff as hbh
+
+
+def _open_row_conn(path: Path):
+    con = sqlite3.connect(path)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+def _make_fake_runtime(tmp_path: Path):
+    core_db = tmp_path / "coop.sqlite3"
+    worker_db = tmp_path / "coop_worker.sqlite3"
+
+    binding_sha = hashlib.sha256(b"binding-1").hexdigest()
+    url = "https://example.com/offer"
+
+    cc = sqlite3.connect(core_db)
+    cc.row_factory = sqlite3.Row
+    binding_table = getattr(hbh, "BINDING_TABLE", "prospect_task_bindings")
+    cc.execute(
+        f"CREATE TABLE {binding_table} ("
+        "id INTEGER PRIMARY KEY, prospect_id INTEGER, task_id INTEGER, "
+        "exact_url TEXT, binding_sha256 TEXT)"
+    )
+    cc.execute(
+        f"INSERT INTO {binding_table} (id, prospect_id, task_id, exact_url, binding_sha256) "
+        "VALUES (1, 10, 20, ?, ?)",
+        (url, binding_sha),
+    )
+    cc.commit()
+
+    wc = sqlite3.connect(worker_db)
+    wc.row_factory = sqlite3.Row
+    wc.execute(
+        "CREATE TABLE approvals ("
+        "id INTEGER PRIMARY KEY, lead_id INTEGER, action TEXT, destination TEXT, "
+        "payload_json TEXT, payload_sha256 TEXT, status TEXT)"
+    )
+    wc.execute(
+        "CREATE TABLE events ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INTEGER, event TEXT, "
+        "detail TEXT, created_at TEXT)"
+    )
+
+    inner_body = {
+        "schema": getattr(hbh, "PAYLOAD_SCHEMA", "coop_handoff_v1"),
+        "prospect_id": 10,
+        "task_id": 20,
+        "approved_url": url,
+        "binding_sha256": binding_sha,
+    }
+    payload_obj = {
+        "body": json.dumps(inner_body, sort_keys=True),
+    }
+    raw = json.dumps(payload_obj, sort_keys=True)
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    action = getattr(hbh, "APPROVAL_ACTION", "open_browser_handoff")
+    wc.execute(
+        "INSERT INTO approvals (id, lead_id, action, destination, payload_json, payload_sha256, status) "
+        "VALUES (1, 99, ?, ?, ?, ?, 'approved')",
+        (action, raw, digest),
+    )
+    wc.commit()
+    cc.close()
+    wc.close()
+
+    driver = SimpleNamespace(
+        validate_url=lambda u: u,
+        _validate_allowed_url=lambda u: u,
+        tuple_digest=lambda p, t, u: binding_sha,
+        _current_binding=lambda p, t: (url, binding_sha),
+    )
+    core = SimpleNamespace(connect=lambda: _open_row_conn(core_db))
+    worker = SimpleNamespace(connect=lambda: _open_row_conn(worker_db))
+    return core, worker, driver, digest, core_db, binding_table
+
+
+class HandoffGuardTests(unittest.TestCase):
+    def test_blocks_replay_after_consumption(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core, worker, driver, digest, _, _ = _make_fake_runtime(Path(tmp))
+            calls = []
+
+            def fake_handoff(url: str) -> bool:
+                calls.append(url)
+                return True
+
+            status = hbh.open_approved_request(
+                1, digest, core=core, worker=worker, driver=driver, handoff=fake_handoff
+            )
+            expected_status = getattr(hbh, "HANDOFF_STATUS", "opened")
+            self.assertEqual(status, expected_status)
+            self.assertEqual(calls, ["https://example.com/offer"])
+
+            with self.assertRaises(hbh.HandoffError):
+                hbh.open_approved_request(
+                    1, digest, core=core, worker=worker, driver=driver, handoff=fake_handoff
+                )
+
+    def test_blocks_when_binding_changes_after_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core, worker, driver, digest, core_db, binding_table = _make_fake_runtime(Path(tmp))
+            with sqlite3.connect(core_db) as con:
+                con.execute(f"UPDATE {binding_table} SET binding_sha256 = 'changed' WHERE id = 1")
+
+            with self.assertRaises(hbh.HandoffError):
+                hbh.open_approved_request(
+                    1, digest, core=core, worker=worker, driver=driver, handoff=lambda _: True
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,90 @@
+=== COOP CLEAN CYCLE START: 2026-12-09T09:14:42-06:00 ===
+COOP LIGHTWEIGHT SELF-DIAGNOSTIC
+Mode: read-only checks; full test suite is NOT launched
+Project: /data/data/com.termux/files/home/coop/app
+
+=== Core files & Python syntax checks ===
+OK: coop_control.py
+OK: coop_tasks.py
+OK: coop_background.py
+OK: coop_worker.py
+OK: coop_self_diagnostic.py
+
+=== Optional files (info only) ===
+PRESENT (SYNTAX OK): coop.py
+OPTIONAL / NOT PRESENT: coop_learning.py
+OPTIONAL / NOT PRESENT: rank_opportunities.py
+OPTIONAL / NOT PRESENT: coop_ai_adapter.py
+OPTIONAL / NOT PRESENT: start_coop.py
+OPTIONAL / NOT PRESENT: coop_browser.py
+OPTIONAL / NOT PRESENT: coop_browser_control.py
+OPTIONAL / NOT PRESENT: coop_gig_tracker.py
+PRESENT (SYNTAX OK): coop_gig_discovery.py
+OPTIONAL / NOT PRESENT: coop_android_health_job.sh
+OPTIONAL / NOT PRESENT: tasker/coop_android_bridge.sh
+
+=== Database integrity (read-only) ===
+OK: coop.sqlite3: ok
+OK: coop_worker.sqlite3: ok
+OK: coop_background.sqlite3: ok
+
+=== Private key check (info only) ===
+PRESENT: private/worker.key (permissions 0600)
+
+=== Background evidence ===
+NOT PRESENT: logs/background.log
+PRESENT: logs/background.jsonl
+NOT PRESENT: logs/android_job.log
+NOT PRESENT: logs/background.pid
+NOT PRESENT: logs/tasker_install_blocker.txt
+
+=== Result ===
+LIGHTWEIGHT CHECKS PASSED.
+Real opportunities count: 1
+{'id': 1, 'platform': 'Local', 'title': 'Actual Verified Job Title', 'status': 'new', 'expected_payout': 75.0, 'actual_paid': 0.0}
+=== COOP CLEAN CYCLE END (rc=0): 2026-12-09T09:14:43-06:00 ===
+=== COOP CLEAN CYCLE START: 2026-12-09T09:14:50-06:00 ===
+COOP LIGHTWEIGHT SELF-DIAGNOSTIC
+Mode: read-only checks; full test suite is NOT launched
+Project: /data/data/com.termux/files/home/coop/app
+
+=== Core files & Python syntax checks ===
+OK: coop_control.py
+OK: coop_tasks.py
+OK: coop_background.py
+OK: coop_worker.py
+OK: coop_self_diagnostic.py
+
+=== Optional files (info only) ===
+PRESENT (SYNTAX OK): coop.py
+OPTIONAL / NOT PRESENT: coop_learning.py
+OPTIONAL / NOT PRESENT: rank_opportunities.py
+OPTIONAL / NOT PRESENT: coop_ai_adapter.py
+OPTIONAL / NOT PRESENT: start_coop.py
+OPTIONAL / NOT PRESENT: coop_browser.py
+OPTIONAL / NOT PRESENT: coop_browser_control.py
+OPTIONAL / NOT PRESENT: coop_gig_tracker.py
+PRESENT (SYNTAX OK): coop_gig_discovery.py
+OPTIONAL / NOT PRESENT: coop_android_health_job.sh
+OPTIONAL / NOT PRESENT: tasker/coop_android_bridge.sh
+
+=== Database integrity (read-only) ===
+OK: coop.sqlite3: ok
+OK: coop_worker.sqlite3: ok
+OK: coop_background.sqlite3: ok
+
+=== Private key check (info only) ===
+PRESENT: private/worker.key (permissions 0600)
+
+=== Background evidence ===
+NOT PRESENT: logs/background.log
+PRESENT: logs/background.jsonl
+NOT PRESENT: logs/android_job.log
+NOT PRESENT: logs/background.pid
+NOT PRESENT: logs/tasker_install_blocker.txt
+
+=== Result ===
+LIGHTWEIGHT CHECKS PASSED.
+Real opportunities count: 1
+{'id': 1, 'platform': 'Local', 'title': 'Actual Verified Job Title', 'status': 'new', 'expected_payout': 75.0, 'actual_paid': 0.0}
+=== COOP CLEAN CYCLE END (rc=0): 2026-12-09T09:14:51-06:00 ===

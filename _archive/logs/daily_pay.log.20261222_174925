@@ -1,0 +1,220 @@
+==========================================
+RUN AT: 2026-12-15T08:34:47-06:00
+=== COOP DAILY PAY & STATUS ROLLUP ===
+payment_requests: 6 rows | awaiting_payment total = $800.00
+  - LEAD-1138629 | cash_app | Urrly | $150.00 | status=awaiting_payment | tx=None
+  - LEAD-OPP-9 | cash_app | AI Incubation & Platform Specialist @ Snowflake | $150.00 | status=awaiting_payment | tx=None
+  - LEAD-OPP-13 | cash_app | QA Lead, AI Quality Engineering @ Urrly | $150.00 | status=awaiting_payment | tx=None
+  - LEAD-OPP-17 | cash_app | AI Research Engineer (Multi-Modal Agents) @ Tether Operations Limited | $150.00 | status=awaiting_payment | tx=None
+  - LEAD-OPP-19 | cash_app | Account Executive, Retail @ SentiLink | $150.00 | status=awaiting_payment | tx=None
+  - OFFER-001 | paypal | Local Small Business Client | $50.00 | status=awaiting_payment | tx=None
+
+payout_queue: 4 rows | awaiting_payment total = $600.00
+  - LEAD-OPP-9 | dest=cash_app | $150.00 | status=awaiting_payment | verify=not_submitted
+  - LEAD-OPP-13 | dest=cash_app | $150.00 | status=awaiting_payment | verify=not_submitted
+  - LEAD-OPP-17 | dest=cash_app | $150.00 | status=awaiting_payment | verify=not_submitted
+  - LEAD-OPP-19 | dest=cash_app | $150.00 | status=awaiting_payment | verify=not_submitted
+
+live_qvc.db orders: 2 rows | test/unverified total = $75.00
+  - #1 Test Buyer | $75.00 | status=test_unverified_cashapp | 2026-12-13 13:08:29
+  - #2 Live Viewer 1 | $80.00 | status=settled_cashapp | 2026-12-13 13:14:28
+
+watch_lounge ledger: 5 rows | raw gross sum = $395.00 (verify bank/Cash App clearance separately)
+  - #1 Coop Lounge Split Check | gross=$100.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:25:52
+  - #2 Second Split Check | gross=$50.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:26:41
+  - #3 Studio & Lounge Check | gross=$75.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:28:57
+  - #4 Coop Premiere Split | gross=$120.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:33:01
+  - #5 Coop Studio Split #5 | gross=$50.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:33:33
+==========================================
+RUN AT: 2026-12-15T08:34:58-06:00
+=== COOP DAILY PAY & STATUS ROLLUP ===
+payment_requests: 6 rows | awaiting_payment total = $800.00
+  - LEAD-1138629 | cash_app | Urrly | $150.00 | status=awaiting_payment | tx=None
+  - LEAD-OPP-9 | cash_app | AI Incubation & Platform Specialist @ Snowflake | $150.00 | status=awaiting_payment | tx=None
+  - LEAD-OPP-13 | cash_app | QA Lead, AI Quality Engineering @ Urrly | $150.00 | status=awaiting_payment | tx=None
+  - LEAD-OPP-17 | cash_app | AI Research Engineer (Multi-Modal Agents) @ Tether Operations Limited | $150.00 | status=awaiting_payment | tx=None
+  - LEAD-OPP-19 | cash_app | Account Executive, Retail @ SentiLink | $150.00 | status=awaiting_payment | tx=None
+  - OFFER-001 | paypal | Local Small Business Client | $50.00 | status=awaiting_payment | tx=None
+
+payout_queue: 4 rows | awaiting_payment total = $600.00
+  - LEAD-OPP-9 | dest=cash_app | $150.00 | status=awaiting_payment | verify=not_submitted
+  - LEAD-OPP-13 | dest=cash_app | $150.00 | status=awaiting_payment | verify=not_submitted
+  - LEAD-OPP-17 | dest=cash_app | $150.00 | status=awaiting_payment | verify=not_submitted
+  - LEAD-OPP-19 | dest=cash_app | $150.00 | status=awaiting_payment | verify=not_submitted
+
+live_qvc.db orders: 2 rows | test/unverified total = $75.00
+  - #1 Test Buyer | $75.00 | status=test_unverified_cashapp | 2026-12-13 13:08:29
+  - #2 Live Viewer 1 | $80.00 | status=settled_cashapp | 2026-12-13 13:14:28
+
+watch_lounge ledger: 5 rows | raw gross sum = $395.00 (verify bank/Cash App clearance separately)
+  - #1 Coop Lounge Split Check | gross=$100.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:25:52
+  - #2 Second Split Check | gross=$50.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:26:41
+  - #3 Studio & Lounge Check | gross=$75.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:28:57
+  - #4 Coop Premiere Split | gross=$120.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:33:01
+  - #5 Coop Studio Split #5 | gross=$50.00 | split=20.0% | settled_flag=1 | 2026-12-15 12:33:33
+==========================================
+RUN AT: 2026-12-16T08:35:08-06:00
+=== COOP DAILY PAY ACTION & CASH BOARD ===
+
+1. VERIFIED CLEARED CASH (confirmed settled only): $0.00
+   (Rule: only cleared, verified funds count as settled; confirm Cash App / PayPal / eCheck balances externally)
+
+2. AWAITING PAYMENT PIPELINE: payment_requests=$800.00 (6 rows) | payout_queue=$600.00 (4 rows)
+   - [REQ] LEAD-1138629 | rail=cash_app | Urrly | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-9 | rail=cash_app | AI Incubation & Platform Specialist @ Snowflake | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-13 | rail=cash_app | QA Lead, AI Quality Engineering @ Urrly | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-17 | rail=cash_app | AI Research Engineer (Multi-Modal Agents) @ Tether Operations Limited | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-19 | rail=cash_app | Account Executive, Retail @ SentiLink | $150.00 | status=awaiting_payment
+   - [REQ] OFFER-001 | rail=paypal | Local Small Business Client | $50.00 | status=awaiting_payment
+
+3. QUARANTINED / NEEDS-CONFIRMATION ROWS:
+   - live_qvc.db test/unverified total: $75.00
+   - [QVC #1] Test Buyer | $75.00 | status=test_unverified_cashapp | 2026-12-13 13:08:29
+   - [QVC #2] Live Viewer 1 | $80.00 | status=settled_cashapp | 2026-12-13 13:14:28
+   - watch_lounge ledger raw gross: $395.00 across 5 split rows (check external clearance)
+
+4. TODAY'S DAILY PAY PUSH ACTIONS:
+   - Push pending payment requests ($800.00 total across Cash App / PayPal, led by LEAD-1138629 Urrly & OFFER-001)
+   - Verify any incoming Cash App / PayPal / eCheck receipt and record tx_ref / verification before marking settled
+   - Keep Netlify deploy (stalwart-narwhal-ed5417) and lounge/phone/tunnel processes aligned with real offers
+==========================================
+RUN AT: 2026-12-17T08:35:58-06:00
+=== COOP DAILY PAY ACTION & CASH BOARD ===
+
+1. VERIFIED CLEARED CASH (confirmed settled only): $0.00
+   (Rule: only cleared, verified funds count as settled; confirm Cash App / PayPal / eCheck balances externally)
+
+2. AWAITING PAYMENT PIPELINE: payment_requests=$1400.00 (10 rows) | payout_queue=$600.00 (8 rows)
+   - [REQ] LEAD-1138629 | rail=cash_app | Urrly | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-9 | rail=cash_app | AI Incubation & Platform Specialist @ Snowflake | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-13 | rail=cash_app | QA Lead, AI Quality Engineering @ Urrly | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-17 | rail=cash_app | AI Research Engineer (Multi-Modal Agents) @ Tether Operations Limited | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-19 | rail=cash_app | Account Executive, Retail @ SentiLink | $150.00 | status=awaiting_payment
+   - [REQ] OFFER-001 | rail=paypal | Local Small Business Client | $50.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-20 | rail=cash_app | AI Software Engineer @ Ensono | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-21 | rail=cash_app | Full-Stack Engineer (Frontend Leaning) - ElevenAI @ ElevenLabs | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-22 | rail=cash_app | Engineering - Internal AI Transformation @ ElevenLabs | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-23 | rail=cash_app | Data Ctr Operations Support @ Unisys | $150.00 | status=awaiting_payment
+
+3. QUARANTINED / NEEDS-CONFIRMATION ROWS:
+   - live_qvc.db test/unverified total: $75.00
+   - [QVC #1] Test Buyer | $75.00 | status=test_unverified_cashapp | 2026-12-13 13:08:29
+   - [QVC #2] Live Viewer 1 | $80.00 | status=settled_cashapp | 2026-12-13 13:14:28
+   - watch_lounge ledger raw gross: $395.00 across 5 split rows (check external clearance)
+
+4. TODAY'S DAILY PAY PUSH ACTIONS:
+   - Push pending payment requests ($800.00 total across Cash App / PayPal, led by LEAD-1138629 Urrly & OFFER-001)
+   - Verify any incoming Cash App / PayPal / eCheck receipt and record tx_ref / verification before marking settled
+   - Keep Netlify deploy (stalwart-narwhal-ed5417) and lounge/phone/tunnel processes aligned with real offers
+==========================================
+RUN AT: 2026-12-18T08:37:34-06:00
+=== COOP DAILY PAY ACTION & CASH BOARD ===
+
+1. VERIFIED CLEARED CASH (confirmed settled only): $0.00
+   (Rule: only cleared, verified funds count as settled; confirm Cash App / PayPal / eCheck balances externally)
+
+2. AWAITING PAYMENT PIPELINE: payment_requests=$1700.00 (12 rows) | payout_queue=$600.00 (10 rows)
+   - [REQ] LEAD-1138629 | rail=cash_app | Urrly | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-9 | rail=cash_app | AI Incubation & Platform Specialist @ Snowflake | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-13 | rail=cash_app | QA Lead, AI Quality Engineering @ Urrly | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-17 | rail=cash_app | AI Research Engineer (Multi-Modal Agents) @ Tether Operations Limited | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-19 | rail=cash_app | Account Executive, Retail @ SentiLink | $150.00 | status=awaiting_payment
+   - [REQ] OFFER-001 | rail=paypal | Local Small Business Client | $50.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-20 | rail=cash_app | AI Software Engineer @ Ensono | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-21 | rail=cash_app | Full-Stack Engineer (Frontend Leaning) - ElevenAI @ ElevenLabs | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-22 | rail=cash_app | Engineering - Internal AI Transformation @ ElevenLabs | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-23 | rail=cash_app | Data Ctr Operations Support @ Unisys | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-24 | rail=cash_app | Agentic Growth & Conversion Specialist (Remote) @ Decile Group | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-25 | rail=cash_app | AI Business Architect -Global Performance Solutions @ Guidewire | $150.00 | status=awaiting_payment
+
+3. QUARANTINED / NEEDS-CONFIRMATION ROWS:
+   - live_qvc.db test/unverified total: $75.00
+   - [QVC #1] Test Buyer | $75.00 | status=test_unverified_cashapp | 2026-12-13 13:08:29
+   - [QVC #2] Live Viewer 1 | $80.00 | status=settled_cashapp | 2026-12-13 13:14:28
+   - watch_lounge ledger raw gross: $395.00 across 5 split rows (check external clearance)
+
+4. TODAY'S DAILY PAY PUSH ACTIONS:
+   - Push pending payment requests ($800.00 total across Cash App / PayPal, led by LEAD-1138629 Urrly & OFFER-001)
+   - Verify any incoming Cash App / PayPal / eCheck receipt and record tx_ref / verification before marking settled
+   - Keep Netlify deploy (stalwart-narwhal-ed5417) and lounge/phone/tunnel processes aligned with real offers
+==========================================
+RUN AT: 2026-12-19T08:35:22-06:00
+=== COOP DAILY PAY ACTION & CASH BOARD ===
+
+1. VERIFIED CLEARED CASH (confirmed settled only): $0.00
+   (Rule: only cleared, verified funds count as settled; confirm Cash App / PayPal / eCheck balances externally)
+
+2. AWAITING PAYMENT PIPELINE: payment_requests=$150.00 (1 rows) | payout_queue=$0.00 (1 rows)
+   - [REQ] LEAD-OPP-26 | rail=cash_app | Controller @ Kaizen | $150.00 | status=awaiting_payment
+
+3. QUARANTINED / NEEDS-CONFIRMATION ROWS:
+   - live_qvc.db test/unverified total: $0.00
+   - watch_lounge ledger raw gross: $0.00 across 0 split rows (check external clearance)
+
+4. TODAY'S DAILY PAY PUSH ACTIONS:
+   - Push pending payment requests ($800.00 total across Cash App / PayPal, led by LEAD-1138629 Urrly & OFFER-001)
+   - Verify any incoming Cash App / PayPal / eCheck receipt and record tx_ref / verification before marking settled
+   - Keep Netlify deploy (stalwart-narwhal-ed5417) and lounge/phone/tunnel processes aligned with real offers
+==========================================
+RUN AT: 2026-12-20T08:35:03-06:00
+=== COOP DAILY PAY ACTION & CASH BOARD ===
+
+1. VERIFIED CLEARED CASH (confirmed settled only): $0.00
+   (Rule: only cleared, verified funds count as settled; confirm Cash App / PayPal / eCheck balances externally)
+
+2. AWAITING PAYMENT PIPELINE: payment_requests=$300.00 (4 rows) | payout_queue=$0.00 (4 rows)
+   - [REQ] LEAD-OPP-26 | rail=cash_app | Controller @ Kaizen | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-27 | rail=cash_app | SDE - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sa | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-28 | rail=cash_app | Software Engineer III - AI SDLC Engineer (Remote) @ CrowdStrike | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-29 | rail=cash_app | AI Solutions Specialist Editor @ Thomson Reuters | $150.00 | status=awaiting_payment
+
+3. QUARANTINED / NEEDS-CONFIRMATION ROWS:
+   - live_qvc.db test/unverified total: $0.00
+   - watch_lounge ledger raw gross: $0.00 across 0 split rows (check external clearance)
+
+4. TODAY'S DAILY PAY PUSH ACTIONS:
+   - Push pending payment requests ($800.00 total across Cash App / PayPal, led by LEAD-1138629 Urrly & OFFER-001)
+   - Verify any incoming Cash App / PayPal / eCheck receipt and record tx_ref / verification before marking settled
+   - Keep Netlify deploy (stalwart-narwhal-ed5417) and lounge/phone/tunnel processes aligned with real offers
+==========================================
+RUN AT: 2026-12-21T09:15:59-06:00
+=== COOP DAILY PAY ACTION & CASH BOARD ===
+
+1. VERIFIED CLEARED CASH (confirmed settled only): $0.00
+   (Rule: only cleared, verified funds count as settled; confirm Cash App / PayPal / eCheck balances externally)
+
+2. AWAITING PAYMENT PIPELINE: payment_requests=$300.00 (4 rows) | payout_queue=$0.00 (4 rows)
+   - [REQ] LEAD-OPP-26 | rail=cash_app | Controller @ Kaizen | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-27 | rail=cash_app | SDE - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sa | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-28 | rail=cash_app | Software Engineer III - AI SDLC Engineer (Remote) @ CrowdStrike | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-29 | rail=cash_app | AI Solutions Specialist Editor @ Thomson Reuters | $150.00 | status=awaiting_payment
+
+3. QUARANTINED / NEEDS-CONFIRMATION ROWS:
+   - live_qvc.db test/unverified total: $0.00
+   - watch_lounge ledger raw gross: $0.00 across 0 split rows (check external clearance)
+
+4. TODAY'S DAILY PAY PUSH ACTIONS:
+   - Push pending payment requests ($800.00 total across Cash App / PayPal, led by LEAD-1138629 Urrly & OFFER-001)
+   - Verify any incoming Cash App / PayPal / eCheck receipt and record tx_ref / verification before marking settled
+   - Keep Netlify deploy (stalwart-narwhal-ed5417) and lounge/phone/tunnel processes aligned with real offers
+==========================================
+RUN AT: 2026-12-22T08:35:03-06:00
+=== COOP DAILY PAY ACTION & CASH BOARD ===
+
+1. VERIFIED CLEARED CASH (confirmed settled only): $0.00
+   (Rule: only cleared, verified funds count as settled; confirm Cash App / PayPal / eCheck balances externally)
+
+2. AWAITING PAYMENT PIPELINE: payment_requests=$300.00 (4 rows) | payout_queue=$0.00 (4 rows)
+   - [REQ] LEAD-OPP-26 | rail=cash_app | Controller @ Kaizen | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-27 | rail=cash_app | SDE - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sa | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-28 | rail=cash_app | Software Engineer III - AI SDLC Engineer (Remote) @ CrowdStrike | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-29 | rail=cash_app | AI Solutions Specialist Editor @ Thomson Reuters | $150.00 | status=awaiting_payment
+
+3. QUARANTINED / NEEDS-CONFIRMATION ROWS:
+   - live_qvc.db test/unverified total: $0.00
+   - watch_lounge ledger raw gross: $0.00 across 0 split rows (check external clearance)
+
+4. TODAY'S DAILY PAY PUSH ACTIONS:
+   - Push pending payment requests ($800.00 total across Cash App / PayPal, led by LEAD-1138629 Urrly & OFFER-001)
+   - Verify any incoming Cash App / PayPal / eCheck receipt and record tx_ref / verification before marking settled
+   - Keep Netlify deploy (stalwart-narwhal-ed5417) and lounge/phone/tunnel processes aligned with real offers

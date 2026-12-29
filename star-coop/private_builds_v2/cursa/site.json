@@ -1,0 +1,11 @@
+{
+  "star_id": "cursa",
+  "display_name": "Cursa",
+  "identity_status": "REGISTERED_PRIVATE",
+  "business_function": "PENDING_OWNER_APPROVED_ROSTER",
+  "star_path": "cursa/star/index.html",
+  "moon_path": "cursa/moon/index.html",
+  "wireless_first": true,
+  "owner_approval_required": true,
+  "deployment": "PRIVATE_NOT_DEPLOYED"
+}

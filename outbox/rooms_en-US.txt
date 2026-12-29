@@ -1,0 +1,5 @@
+COOP LIVE ROOMS [en-US]
+word-stage: Fast word challenges and live stage rounds.
+domain-explorer: Discover and test domain ideas in real time.
+cash-showdown: Head-to-head live room matchups.
+quick-match: Rapid entry into open rooms.

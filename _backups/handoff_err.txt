@@ -1,0 +1,15 @@
+E
+======================================================================
+ERROR: test_handoff_guards (unittest.loader._FailedTest.test_handoff_guards)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_handoff_guards
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/usr/lib/python3.13/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+ModuleNotFoundError: No module named 'app.tests.test_handoff_guards'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

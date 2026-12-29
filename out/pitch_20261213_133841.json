@@ -1,0 +1,20 @@
+{
+  "type": "coop_investor_pitch",
+  "investor": "Target Investor",
+  "coop_yes": true,
+  "counterparty_yes": false,
+  "commercial_model": {
+    "flat_fee_audits_and_builds": "Standard flat-fee scope lock",
+    "platform_royalty_target": "10% where agreed in writing",
+    "travel_and_partner_share": "Requires explicit two-way yes & verified attribution"
+  },
+  "settlement_rails": [
+    "Cash App",
+    "PayPal",
+    "eCheck"
+  ],
+  "settlement_status": "awaiting_verified_settlement",
+  "settled_at": null,
+  "settlement_rule": "Marked settled only upon verified receipt",
+  "created_at": "2026-12-13T19:38:41.848166+00:00"
+}

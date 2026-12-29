@@ -1,0 +1,89 @@
+<!doctype html>
+<html data-division="main" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coop Connect — Cable, Wi-Fi, Internet & Mobile</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 840px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .card { border: 1px solid #ccc; border-radius: 10px; padding: 1rem; }
+    button { padding: 0.5rem 0.85rem; cursor: pointer; }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#111111" />
+<style id="coop-division-theme">
+  :root {
+    --bg: #070b14; --surface: #0e1626; --surface-2: #152036;
+    --text: #f3f7ff; --muted: #93a6c4; --border: rgba(255,255,255,0.14);
+    --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.16); --radius: 14px;
+  }
+  .coop-mast {
+    display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 0 14px 0;
+    border:1px solid var(--border); border-radius:var(--radius);
+    background:linear-gradient(135deg, var(--surface-2), var(--surface));
+    color:var(--text); font-family:system-ui,-apple-system,sans-serif;
+  }
+  .coop-mast-badge {
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent);
+    font-weight:700; flex:0 0 auto;
+  }
+  .coop-mast-title { font-size:0.95rem; font-weight:700; letter-spacing:0.03em; }
+  .coop-mast-sub { font-size:0.75rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="coop-mast" data-brand="coop-lion-earth">
+  <div class="coop-mast-badge">🦁🌍</div>
+  <div><div class="coop-mast-title">COOP BUNDLE</div><div class="coop-mast-sub">Shared $1M+ Design Standard · Gold/Obsidian Division</div></div>
+</div>
+
+  <h1>Coop Connect</h1>
+  <p>Software-defined Cable, Wi-Fi, Internet &amp; Voice/Video bundles.</p>
+  <div id="plans" class="grid"></div>
+  <h2>Order / Service Feedback</h2>
+  <form id="fb">
+    <select id="kind">
+      <option value="idea">Plan / Bundle Inquiry</option>
+      <option value="complaint">Outage / Support</option>
+    </select>
+    <select id="service">
+      <option value="cable_tv">Cable &amp; Watch Lounge</option>
+      <option value="wifi_portal">Wi-Fi Portal</option>
+      <option value="internet">Internet</option>
+      <option value="phone_video">Cell / Phone &amp; Video</option>
+    </select>
+    <input id="msg" placeholder="Address, plan, or issue..." required />
+    <button type="submit">Send</button>
+  </form>
+  <pre id="out"></pre>
+  <script type="module">
+    import { FEEDBACK_ENDPOINT } from "./feedback-config.js";
+    const data = await fetch("./catalog.json").then(r => r.json());
+    const plans = document.getElementById("plans");
+    for (const p of data.plans) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<h3>${p.name}</h3><p><strong>$${p.monthly}/mo</strong></p><ul>${p.includes.map(i => `<li>${i}</li>`).join("")}</ul>`;
+      plans.appendChild(card);
+    }
+    document.getElementById("fb").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const r = await fetch(FEEDBACK_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: document.getElementById("kind").value,
+          room_or_service: document.getElementById("service").value,
+          message: document.getElementById("msg").value
+        })
+      });
+      document.getElementById("out").textContent = await r.text();
+    });
+  
+    if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(() => {}); }
+  </script>
+  <p><a href="./light.html">Open Coop Light (Standalone Portal)</a></p>
+</body>
+</html>

@@ -1,0 +1,1351 @@
+COOP FINAL INTEGRATION SOURCE CONTRACTS
+Schema: coop.final.integration.source_contracts.v1
+Captured UTC: 2026-11-21T16:19:26.346667+00:00
+App root: /data/data/com.termux/files/home/coop/app
+READ_ONLY=true; IMPORTS=false; EXECUTION=false; DATABASE_ACCESS=false; KEY_ACCESS=false; APP_FILES_MODIFIED=false
+Purpose: reconcile exact current source/call contracts for existing components; not an installer.
+
+================== coop_tasks.py ==================
+STATUS=PRESENT
+BYTES=8081
+SHA256=a36bf3ab741772b33e6911f113244eb26e35d83c39c9dadd6e3a8e104f02763d
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  now()
+  init_tasks()
+  recover_stale_tasks(max_age_seconds=900)
+  claim_task(task_id)
+  add(a)
+  listing(_)
+  complete(a)
+  process(a)
+  main()
+TOP_LEVEL_CLASSES: 
+MODULE_IMPORTS:
+  import argparse, sqlite3, sys, subprocess, json
+  from pathlib import Path
+  from datetime import datetime, timezone
+  import coop as core
+SIGNATURE=recover_stale_tasks(max_age_seconds=900)
+
+--- FUNCTION recover_stale_tasks ---
+def recover_stale_tasks(max_age_seconds=900):
+    """Return abandoned running tasks to the queue after the timeout."""
+    with core.connect() as c:
+        cur = c.execute(
+            """UPDATE assigned_tasks
+               SET status='queued', updated_at=?
+               WHERE status='running'
+                 AND julianday(updated_at) IS NOT NULL
+                 AND julianday(updated_at) < julianday('now', ?)""",
+            (now(), f'-{int(max_age_seconds)} seconds')
+        )
+        return cur.rowcount
+SIGNATURE=claim_task(task_id)
+
+--- FUNCTION claim_task ---
+def claim_task(task_id):
+    """Atomically claim a queued task; only one worker can win."""
+    init_tasks()
+    with core.connect() as c:
+        cur = c.execute(
+            """UPDATE assigned_tasks
+               SET status='running', updated_at=?
+               WHERE id=? AND status='queued'""",
+            (now(), int(task_id))
+        )
+        return cur.rowcount == 1
+SIGNATURE=add(a)
+
+--- FUNCTION add ---
+def add(a):
+    init_tasks(); ts=now()
+    with core.connect() as c:
+        cur=c.execute('INSERT INTO assigned_tasks(title,details,priority,status,created_at,updated_at,completion_note) VALUES(?,?,?,?,?,?,?)',
+          (core.encrypt(a.title.strip()), core.encrypt(a.details.strip()), a.priority, 'queued', ts, ts, core.encrypt('')))
+        ident=cur.lastrowid
+    print(f'Task #{ident} assigned to Coop and saved encrypted locally. Status: queued. No external action was performed.')
+SIGNATURE=process(a)
+
+--- FUNCTION process ---
+def process(a):
+    """Run only an explicitly supported local verification task; never fake completion."""
+    init_tasks()
+    root = Path(__file__).resolve().parent
+    with core.connect() as c:
+        if a.task_id is None:
+            rows = c.execute("SELECT * FROM assigned_tasks WHERE status='queued' ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,id").fetchall()
+        else:
+            rows = c.execute("SELECT * FROM assigned_tasks WHERE id=? AND status='queued'", (a.task_id,)).fetchall()
+    if not rows:
+        print('No queued task matches this request. Existing tasks were not changed.')
+        return 0
+    supported = ('verify', 'diagnostic', 'self-test', 'self test', 'test suite', 'local health check')
+    overall = 0
+    for row in rows:
+        title = core.decrypt(row['title'])
+        details = core.decrypt(row['details'])
+        combined = (title + '\n' + details).casefold()
+        if not any(term in combined for term in supported):
+            note = (
+                "NOT EXECUTED: no safe local capability is available for this task. "
+                "Held for owner review; no external action was performed."
+            )
+            # COOP_BRAIN_TASK_REVIEW_V1 — review only; never changes task status.
+            try:
+                from coop_brain_task_adapter import review_waiting_task
+                note += "\n\n" + review_waiting_task(int(row['id']), title, details)
+            except Exception as brain_exc:
+                # Preserve the existing capability hold if Brain review is unavailable.
+                note += ("\n\nCOOP BRAIN REVIEW NOT RUN: "
+                         f"{type(brain_exc).__name__}; owner review remains required.")
+            with core.connect() as c:
+                c.execute(
+                    "UPDATE assigned_tasks SET status=?, updated_at=?, completion_note=? WHERE id=? AND status='queued'",
+                    ('waiting_capability', now(), core.encrypt(note), row['id'])
+                )
+            print(f"Task #{row['id']}: WAITING_CAPABILITY — not executed; owner review required.")
+            overall = 2
+            continue
+        if not claim_task(row['id']):
+            print(f"Task #{row['id']}: another worker already claimed it.")
+            continue
+        command = [sys.executable, 'coop_quick_verify.py']
+        try:
+            run = subprocess.run(command, cwd=root, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+            out = run.stdout[-9000:]
+            try:
+                payload = json.loads(out)
+                state = payload.get('overall', 'ATTENTION_REQUIRED')
+                passed = state == 'PASS' and run.returncode == 0
+            except Exception:
+                state = 'ATTENTION_REQUIRED'
+                passed = False
+            status = 'diagnosed' if passed else 'diagnostic_attention'
+            note = (f'LOCAL VERIFICATION ONLY. Result={state}; exit={run.returncode}. '
+                    'This did not patch source code, perform external work, or prove background operation.\n' + out)
+        except Exception as exc:
+            status = 'diagnostic_attention'; passed = False
+            note = f'LOCAL VERIFICATION COULD NOT FINISH: {type(exc).__name__}: {exc}. Task is not completed.'
+        with core.connect() as c:
+            c.execute("UPDATE assigned_tasks SET status=?,updated_at=?,completion_note=? WHERE id=? AND status='running'", (status, now(), core.encrypt(note), row['id']))
+        print(f"Task #{row['id']}: {status.upper()} — local verification ran; this is not a repair or task completion.")
+        if not passed: overall = 2
+    return overall
+
+--- HOOK CONTEXT lines 82-108 ---
+82:         return 0
+83:     supported = ('verify', 'diagnostic', 'self-test', 'self test', 'test suite', 'local health check')
+84:     overall = 0
+85:     for row in rows:
+86:         title = core.decrypt(row['title'])
+87:         details = core.decrypt(row['details'])
+88:         combined = (title + '\n' + details).casefold()
+89:         if not any(term in combined for term in supported):
+90:             note = (
+91:                 "NOT EXECUTED: no safe local capability is available for this task. "
+92:                 "Held for owner review; no external action was performed."
+93:             )
+94:             # COOP_BRAIN_TASK_REVIEW_V1 — review only; never changes task status.
+95:             try:
+96:                 from coop_brain_task_adapter import review_waiting_task
+97:                 note += "\n\n" + review_waiting_task(int(row['id']), title, details)
+98:             except Exception as brain_exc:
+99:                 # Preserve the existing capability hold if Brain review is unavailable.
+100:                 note += ("\n\nCOOP BRAIN REVIEW NOT RUN: "
+101:                          f"{type(brain_exc).__name__}; owner review remains required.")
+102:             with core.connect() as c:
+103:                 c.execute(
+104:                     "UPDATE assigned_tasks SET status=?, updated_at=?, completion_note=? WHERE id=? AND status='queued'",
+105:                     ('waiting_capability', now(), core.encrypt(note), row['id'])
+106:                 )
+107:             print(f"Task #{row['id']}: WAITING_CAPABILITY — not executed; owner review required.")
+108:             overall = 2
+
+--- HOOK CONTEXT lines 84-110 ---
+84:     overall = 0
+85:     for row in rows:
+86:         title = core.decrypt(row['title'])
+87:         details = core.decrypt(row['details'])
+88:         combined = (title + '\n' + details).casefold()
+89:         if not any(term in combined for term in supported):
+90:             note = (
+91:                 "NOT EXECUTED: no safe local capability is available for this task. "
+92:                 "Held for owner review; no external action was performed."
+93:             )
+94:             # COOP_BRAIN_TASK_REVIEW_V1 — review only; never changes task status.
+95:             try:
+96:                 from coop_brain_task_adapter import review_waiting_task
+97:                 note += "\n\n" + review_waiting_task(int(row['id']), title, details)
+98:             except Exception as brain_exc:
+99:                 # Preserve the existing capability hold if Brain review is unavailable.
+100:                 note += ("\n\nCOOP BRAIN REVIEW NOT RUN: "
+101:                          f"{type(brain_exc).__name__}; owner review remains required.")
+102:             with core.connect() as c:
+103:                 c.execute(
+104:                     "UPDATE assigned_tasks SET status=?, updated_at=?, completion_note=? WHERE id=? AND status='queued'",
+105:                     ('waiting_capability', now(), core.encrypt(note), row['id'])
+106:                 )
+107:             print(f"Task #{row['id']}: WAITING_CAPABILITY — not executed; owner review required.")
+108:             overall = 2
+109:             continue
+110:         if not claim_task(row['id']):
+
+--- HOOK CONTEXT lines 85-111 ---
+85:     for row in rows:
+86:         title = core.decrypt(row['title'])
+87:         details = core.decrypt(row['details'])
+88:         combined = (title + '\n' + details).casefold()
+89:         if not any(term in combined for term in supported):
+90:             note = (
+91:                 "NOT EXECUTED: no safe local capability is available for this task. "
+92:                 "Held for owner review; no external action was performed."
+93:             )
+94:             # COOP_BRAIN_TASK_REVIEW_V1 — review only; never changes task status.
+95:             try:
+96:                 from coop_brain_task_adapter import review_waiting_task
+97:                 note += "\n\n" + review_waiting_task(int(row['id']), title, details)
+98:             except Exception as brain_exc:
+99:                 # Preserve the existing capability hold if Brain review is unavailable.
+100:                 note += ("\n\nCOOP BRAIN REVIEW NOT RUN: "
+101:                          f"{type(brain_exc).__name__}; owner review remains required.")
+102:             with core.connect() as c:
+103:                 c.execute(
+104:                     "UPDATE assigned_tasks SET status=?, updated_at=?, completion_note=? WHERE id=? AND status='queued'",
+105:                     ('waiting_capability', now(), core.encrypt(note), row['id'])
+106:                 )
+107:             print(f"Task #{row['id']}: WAITING_CAPABILITY — not executed; owner review required.")
+108:             overall = 2
+109:             continue
+110:         if not claim_task(row['id']):
+111:             print(f"Task #{row['id']}: another worker already claimed it.")
+
+--- HOOK CONTEXT lines 93-119 ---
+93:             )
+94:             # COOP_BRAIN_TASK_REVIEW_V1 — review only; never changes task status.
+95:             try:
+96:                 from coop_brain_task_adapter import review_waiting_task
+97:                 note += "\n\n" + review_waiting_task(int(row['id']), title, details)
+98:             except Exception as brain_exc:
+99:                 # Preserve the existing capability hold if Brain review is unavailable.
+100:                 note += ("\n\nCOOP BRAIN REVIEW NOT RUN: "
+101:                          f"{type(brain_exc).__name__}; owner review remains required.")
+102:             with core.connect() as c:
+103:                 c.execute(
+104:                     "UPDATE assigned_tasks SET status=?, updated_at=?, completion_note=? WHERE id=? AND status='queued'",
+105:                     ('waiting_capability', now(), core.encrypt(note), row['id'])
+106:                 )
+107:             print(f"Task #{row['id']}: WAITING_CAPABILITY — not executed; owner review required.")
+108:             overall = 2
+109:             continue
+110:         if not claim_task(row['id']):
+111:             print(f"Task #{row['id']}: another worker already claimed it.")
+112:             continue
+113:         command = [sys.executable, 'coop_quick_verify.py']
+114:         try:
+115:             run = subprocess.run(command, cwd=root, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+116:             out = run.stdout[-9000:]
+117:             try:
+118:                 payload = json.loads(out)
+119:                 state = payload.get('overall', 'ATTENTION_REQUIRED')
+
+================== coop_brain.py ==================
+STATUS=PRESENT
+BYTES=5981
+SHA256=47b54fa95868d6bf6ce451c81ce2647608f9a76088f4b78b8fe0b85ae3e99022
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  _unit(value: Any) -> float
+TOP_LEVEL_CLASSES: SourceType, Evidence, Hypothesis, CoopBrain
+MODULE_IMPORTS:
+  from __future__ import annotations
+  from dataclasses import dataclass, field, asdict
+  from enum import Enum
+  from typing import Any, Iterable
+
+--- CLASS SourceType ---
+class SourceType(str, Enum):
+    DOCUMENT = "document"
+    MESSAGE = "message"
+    OBSERVATION = "observation"
+    INFERENCE = "inference"
+    ASSUMPTION = "assumption"
+
+--- CLASS CoopBrain ---
+class CoopBrain:
+    """Small, transparent helpers for evidence tracking and test selection."""
+    def __init__(self):
+        self.evidence: list[Evidence] = []
+        self.hypotheses: list[Hypothesis] = []
+        self.lessons: list[dict[str, Any]] = []
+
+    def ground(self, statement: str, source_type: str, source: str = "", confidence: float = 0.5,
+               supports: Iterable[str] = (), contradicts: Iterable[str] = ()) -> Evidence:
+        item = Evidence(statement, SourceType(source_type), source, float(confidence), tuple(supports), tuple(contradicts))
+        self.evidence.append(item)
+        return item
+
+    def branch(self, *claims: str) -> list[Hypothesis]:
+        created = [Hypothesis(c) for c in claims if c.strip()]
+        self.hypotheses.extend(created)
+        return created
+
+    def connect(self, evidence: Evidence, hypothesis: Hypothesis, relation: str = "possible_lead") -> dict[str, str]:
+        """Connect clues without upgrading a possible association into proof."""
+        if evidence not in self.evidence: self.evidence.append(evidence)
+        if hypothesis not in self.hypotheses: self.hypotheses.append(hypothesis)
+        return {"evidence": evidence.statement, "hypothesis": hypothesis.claim,
+                "relation": relation, "status": "lead_not_proof"}
+
+    def challenge(self, hypothesis: Hypothesis, disconfirming_evidence: str) -> Hypothesis:
+        text = disconfirming_evidence.strip()
+        if not text: raise ValueError("disconfirming evidence must not be empty")
+        hypothesis.evidence_against.append(text)
+        hypothesis.uncertainty = min(1.0, hypothesis.uncertainty + 0.15)
+        return hypothesis
+
+    def discriminate(self, candidate_tests: Iterable[dict[str, Any]]) -> dict[str, Any] | None:
+        """Choose the safest high-information test; ties preserve input order.
+
+        Each candidate may include information_gain (0..1), cost (0..1),
+        risk (0..1), and reversible (bool). Non-reversible tests are excluded.
+        """
+        scored = []
+        for index, test in enumerate(candidate_tests):
+            if not test.get("reversible", True): continue
+            gain = _unit(test.get("information_gain", 0.5))
+            cost = _unit(test.get("cost", 0.0))
+            risk = _unit(test.get("risk", 0.0))
+            score = gain - 0.25 * cost - 0.5 * risk
+            scored.append((score, -index, dict(test, score=round(score, 4))))
+        return max(scored, default=(None, None, None), key=lambda x: (x[0], x[1]))[2]
+
+    def calibrate(self, hypothesis: Hypothesis) -> dict[str, Any]:
+        supporting = len(hypothesis.evidence_for)
+        opposing = len(hypothesis.evidence_against)
+        # Evidence counts are only a transparent heuristic, not probabilities.
+        adjusted = min(1.0, max(0.0, hypothesis.uncertainty + 0.1 * opposing - 0.05 * supporting))
+        return {"claim": hypothesis.claim, "support_count": supporting,
+                "conflict_count": opposing, "uncertainty_heuristic": round(adjusted, 3),
+                "falsifier": hypothesis.falsifier or "Not specified",
+                "next_test": hypothesis.next_test or "Not specified",
+                "warning": "Heuristic only; not a calibrated probability."}
+
+    def learn(self, hypothesis: Hypothesis, prediction: str, outcome: str) -> dict[str, Any]:
+        if not prediction.strip() or not outcome.strip(): raise ValueError("prediction and outcome are required")
+        lesson = {"claim": hypothesis.claim, "prediction": prediction.strip(), "outcome": outcome.strip(),
+                  "matched": prediction.strip().casefold() == outcome.strip().casefold()}
+        hypothesis.predictions.append(lesson)
+        self.lessons.append(lesson)
+        return lesson
+
+    def prioritize(self, ambiguity: float, stakes: float, reversibility: float = 1.0) -> float:
+        """Return a 0..1 review priority; high stakes and ambiguity rank higher."""
+        return round(_unit(ambiguity) * _unit(stakes) * (1.0 - 0.5 * _unit(reversibility)), 4)
+
+    def export(self) -> dict[str, Any]:
+        return {"evidence": [{**asdict(e), "source_type": e.source_type.value} for e in self.evidence],
+                "hypotheses": [asdict(h) for h in self.hypotheses], "lessons": list(self.lessons),
+                "notice": "Structured reasoning aid, not proof or a guarantee of correctness."}
+
+================== coop_brain_task_adapter.py ==================
+STATUS=PRESENT
+BYTES=8884
+SHA256=b13849089f93bd65b893e0ae428f548886d65b4d7ecf61c28bbf6c2a1b3b12cf
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  _clean_text(value: Any, field: str, *, required: bool=True) -> str
+  _unit_interval(value: Any, field: str) -> float
+  observation_source_type_value(source_type_class: Any) -> str
+  _as_items(value: Any, field: str) -> list
+  analyze_task(task: Mapping[str, Any], *, evidence_items: Iterable[Mapping[str, Any]], hypotheses: Iterable[str], candidate_tests: Iterable[Mapping[str, Any]]=(), ambiguity: float=0.5, stakes: float=0.5, reversibility: float=1.0, brain: Any=None) -> dict[str, Any]
+  review_waiting_task(task_id: int, title: str, details: str) -> str
+TOP_LEVEL_CLASSES: BrainAdapterError
+MODULE_IMPORTS:
+  from __future__ import annotations
+  import math
+  from collections.abc import Iterable, Mapping
+  from typing import Any
+SIGNATURE=analyze_task(task: Mapping[str, Any], *, evidence_items: Iterable[Mapping[str, Any]], hypotheses: Iterable[str], candidate_tests: Iterable[Mapping[str, Any]]=(), ambiguity: float=0.5, stakes: float=0.5, reversibility: float=1.0, brain: Any=None) -> dict[str, Any]
+
+--- FUNCTION analyze_task ---
+def analyze_task(
+    task: Mapping[str, Any],
+    *,
+    evidence_items: Iterable[Mapping[str, Any]],
+    hypotheses: Iterable[str],
+    candidate_tests: Iterable[Mapping[str, Any]] = (),
+    ambiguity: float = 0.5,
+    stakes: float = 0.5,
+    reversibility: float = 1.0,
+    brain: Any = None,
+) -> dict[str, Any]:
+    """Create an in-memory, explicitly unverified owner-review analysis.
+
+    Evidence must carry a real SourceType value from this Coop build. Hypotheses
+    are explicitly supplied by the caller and remain hypotheses, not facts.
+    Only reversible candidate tests are passed to Brain.discriminate().
+    """
+    if not isinstance(task, Mapping):
+        raise BrainAdapterError("task must be a mapping")
+    raw_id = task.get("id", "")
+    task_id = _clean_text(str(raw_id), "task.id", required=False)
+    title = _clean_text(task.get("title", ""), "task.title")
+    details = _clean_text(task.get("details", ""), "task.details", required=False)
+
+    claims = [_clean_text(x, "hypothesis") for x in _as_items(hypotheses, "hypotheses")]
+    if not claims:
+        raise BrainAdapterError("at least one explicit hypothesis is required")
+
+    ambiguity_value = _unit_interval(ambiguity, "ambiguity")
+    stakes_value = _unit_interval(stakes, "stakes")
+    reversibility_value = _unit_interval(reversibility, "reversibility")
+
+    # Lazy import keeps isolated tests independent of the user's live app.
+    if brain is None:
+        try:
+            from coop_brain import CoopBrain  # type: ignore
+        except Exception as exc:  # pragma: no cover - exercised on-device
+            raise BrainAdapterError(f"existing coop_brain import failed: {type(exc).__name__}") from exc
+        brain = CoopBrain()
+
+    required_methods = (
+        "ground", "branch", "connect", "calibrate", "discriminate", "prioritize", "export"
+    )
+    missing = [name for name in required_methods if not callable(getattr(brain, name, None))]
+    if missing:
+        raise BrainAdapterError("incompatible CoopBrain API; missing: " + ", ".join(missing))
+
+    grounded = []
+    for index, item in enumerate(_as_items(evidence_items, "evidence_items")):
+        if not isinstance(item, Mapping):
+            raise BrainAdapterError(f"evidence_items[{index}] must be a mapping")
+        statement = _clean_text(item.get("statement"), f"evidence_items[{index}].statement")
+        source_type = _clean_text(item.get("source_type"), f"evidence_items[{index}].source_type")
+        source = _clean_text(item.get("source", ""), f"evidence_items[{index}].source", required=False)
+        confidence = _unit_interval(item.get("confidence", 0.5), f"evidence_items[{index}].confidence")
+        supports = _as_items(item.get("supports", ()), f"evidence_items[{index}].supports")
+        contradicts = _as_items(item.get("contradicts", ()), f"evidence_items[{index}].contradicts")
+        grounded.append(brain.ground(
+            statement=statement,
+            source_type=source_type,
+            source=source,
+            confidence=confidence,
+            supports=tuple(_clean_text(x, "supports item") for x in supports),
+            contradicts=tuple(_clean_text(x, "contradicts item") for x in contradicts),
+        ))
+
+    safe_tests = []
+    for index, test in enumerate(_as_items(candidate_tests, "candidate_tests")):
+        if not isinstance(test, Mapping):
+            raise BrainAdapterError(f"candidate_tests[{index}] must be a mapping")
+        if test.get("reversible", True) is not False:
+            safe_tests.append(dict(test))
+
+    branched = brain.branch(*claims)
+    links = []
+    for evidence in grounded:
+        for hypothesis in branched:
+            links.append(brain.connect(evidence, hypothesis, relation="possible_lead"))
+
+    calibrations = [brain.calibrate(hypothesis) for hypothesis in branched]
+    selected_test = brain.discriminate(safe_tests)
+    priority = brain.prioritize(ambiguity_value, stakes_value, reversibility_value)
+    exported = brain.export()
+
+    note_lines = [
+        "COOP BRAIN REVIEW — NOT A VERIFIED CONCLUSION",
+        f"Task: {task_id or 'ID not supplied'} — {title}",
+        "Task details were treated as context, not proof.",
+        f"Evidence items reviewed: {len(grounded)}",
+        f"Hypotheses reviewed: {len(branched)}",
+        f"Evidence/hypothesis links: {len(links)} (possible leads, not proof)",
+        f"Reversible candidate tests considered: {len(safe_tests)}",
+        f"Review priority heuristic: {priority}",
+        "Calibration is an evidence-count heuristic, not a probability.",
+        "Owner review is required; no task status or external state was changed.",
+    ]
+    return {
+        "schema": "coop.brain.review.v1",
+        "task_context": {"id": task_id, "title": title, "details": details},
+        "evidence_count": len(grounded),
+        "hypothesis_count": len(branched),
+        "links": links,
+        "calibrations": calibrations,
+        "selected_reversible_test": selected_test,
+        "review_priority_heuristic": priority,
+        "brain_export": exported,
+        "review_note": "\n".join(note_lines),
+        "verification_status": "NOT_VERIFIED_OWNER_REVIEW_REQUIRED",
+        "side_effects": {
+            "database_write": False,
+            "task_create_or_complete": False,
+            "approval": False,
+            "browser_or_network": False,
+            "external_message_or_submission": False,
+            "payment": False,
+        },
+    }
+SIGNATURE=review_waiting_task(task_id: int, title: str, details: str) -> str
+
+--- FUNCTION review_waiting_task ---
+def review_waiting_task(task_id: int, title: str, details: str) -> str:
+    """Review a task held by the existing unsupported-capability gate."""
+    try:
+        from coop_brain import CoopBrain, SourceType  # type: ignore
+    except Exception as exc:  # pragma: no cover - exercised on-device
+        raise BrainAdapterError(f"existing Coop Brain unavailable: {type(exc).__name__}") from exc
+
+    source_type = observation_source_type_value(SourceType)
+    task = {"id": str(task_id), "title": title, "details": details}
+    evidence = [{
+        "statement": f"A queued Coop task record exists: {title.strip()}",
+        "source_type": source_type,
+        "source": f"assigned_tasks row #{int(task_id)}",
+        "confidence": 1.0,
+    }]
+    # This is a review prompt derived from the existing waiting-capability gate,
+    # not evidence that a particular capability is available or owner-approved.
+    claims = ["The task may require a capability outside the current local verification runner."]
+    result = analyze_task(task, evidence_items=evidence, hypotheses=claims, brain=CoopBrain())
+    calibration = result["calibrations"][0] if result["calibrations"] else {}
+    return (
+        result["review_note"]
+        + "\nBrain calibration (heuristic only): " + str(calibration)
+        + "\nOwner decision required. The task remains waiting_capability unless the owner changes it."
+    )
+
+================== coop_background.py ==================
+STATUS=PRESENT
+BYTES=9654
+SHA256=5e2ad7b1c965b7a7c9a383cd222aadbfd5986868caced22dbc576750372f87c3
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  now()
+  stamp(dt=None)
+  connect()
+  log(event)
+  claim(name, force=False)
+  finish(name, owner, code, summary, started)
+  run_job(name, force=True)
+  status(_)
+  once(a)
+  daemon(a)
+  main()
+TOP_LEVEL_CLASSES: 
+MODULE_IMPORTS:
+  from __future__ import annotations
+  import argparse, json, os, sqlite3, subprocess, sys, time, uuid
+  from datetime import datetime, timezone, timedelta
+  from pathlib import Path
+
+--- ASSIGNMENT JOBS ---
+JOBS={'public_opportunity_research': {'interval': 21600, 'timeout': 240, 'argv': [sys.executable, str(ROOT/'/data/data/com.termux/files/home/coop/app/coop_discovery_pipeline.py'), '--output-json', str(ROOT/'gig_discovery_results.json')]}, 'health_check': {'interval': 300, 'timeout': 120, 'argv': ['/data/data/com.termux/files/usr/bin/python', '/data/data/com.termux/files/home/coop/app/coop_control.py', 'status']}, 'verify_tests': {'interval': 86400, 'timeout': 180, 'argv': ['/data/data/com.termux/files/usr/bin/python', '/data/data/com.termux/files/home/coop/app/coop_control.py', 'verify']}, 'self_repair_audit': {'interval': 900, 'timeout': 90, 'argv': ['/data/data/com.termux/files/usr/bin/python', '/data/data/com.termux/files/home/coop/app/coop_repair_engine.py', 'audit']}, 'repair_advisor': {'interval': 900, 'timeout': 240, 'argv': ['/data/data/com.termux/files/usr/bin/python', '/data/data/com.termux/files/home/coop/app/coop_repair_advisor.py']}, 'dispatcher_once': {'interval': 60, 'timeout': 1200, 'argv': ['/data/data/com.termux/files/usr/bin/python', '/data/data/com.termux/files/home/coop/app/coop_dispatcher.py', 'once']}, 'project_audit': {'interval': 900, 'timeout': 120, 'argv': ['/data/data/com.termux/files/usr/bin/python', '/data/data/com.termux/files/home/coop/app/coop_self_diagnostic.py']}, 'safe_discovery_sync': {'interval': 3600, 'timeout': 180, 'argv': [sys.executable, str(ROOT/'coop_safe_discovery_sync.py'), '--apply']}}
+SIGNATURE=claim(name, force=False)
+
+--- FUNCTION claim ---
+def claim(name,force=False):
+    if name not in JOBS: raise ValueError("Job is not in the local allowlist.")
+    lease_seconds = max(LEASE_SECONDS, int(JOBS[name].get('timeout', 120)) + 120)
+    owner=uuid.uuid4().hex; current=stamp(); expiry=stamp(now()+timedelta(seconds=lease_seconds))
+    c=connect()
+    try:
+        c.execute("BEGIN IMMEDIATE")
+        row=c.execute("SELECT enabled,next_run,lease_until,running_since,running_token FROM jobs WHERE name=?",(name,)).fetchone()
+        legacy_active = bool(row and row["running_token"] and (not row["running_since"] or row["running_since"] > stamp(now()-timedelta(seconds=lease_seconds))))
+        if row is None or not row["enabled"] or (not force and row["next_run"]>current) or (row["lease_until"] and row["lease_until"]>current) or legacy_active:
+            c.execute("ROLLBACK"); return None
+        cur=c.execute("UPDATE jobs SET lease_owner=?,lease_until=?,running_since=?,running_token=?,attempts=attempts+1,last_started=? WHERE name=? AND (lease_until IS NULL OR lease_until<=?) AND (running_token IS NULL OR (running_since IS NOT NULL AND running_since<=?))",(owner,expiry,current,owner,current,name,current,stamp(now()-timedelta(seconds=lease_seconds))))
+        if cur.rowcount!=1: c.execute("ROLLBACK"); return None
+        c.execute("COMMIT"); return owner
+    except Exception:
+        try:c.execute("ROLLBACK")
+        except sqlite3.Error:pass
+        raise
+    finally:c.close()
+SIGNATURE=finish(name, owner, code, summary, started)
+
+--- FUNCTION finish ---
+def finish(name,owner,code,summary,started):
+    finished=now(); c=connect()
+    try:
+        c.execute("BEGIN IMMEDIATE")
+        cur=c.execute("UPDATE jobs SET last_run=?,last_exit_code=?,last_summary=?,next_run=?,lease_owner=NULL,lease_until=NULL,running_since=NULL,running_token=NULL WHERE name=? AND lease_owner=? AND running_token=?",(stamp(finished),code,summary[-3000:],stamp(finished+timedelta(seconds=int(JOBS[name]["interval"]))),name,owner,owner))
+        if cur.rowcount!=1: raise RuntimeError("Lease ownership was lost; refusing to overwrite another runner's state.")
+        c.execute("INSERT INTO run_events(job_name,started_at,finished_at,exit_code,summary) VALUES(?,?,?,?,?)",(name,stamp(started),stamp(finished),code,summary[-3000:]))
+        c.execute("COMMIT")
+    except Exception:
+        try:c.execute("ROLLBACK")
+        except sqlite3.Error:pass
+        raise
+    finally:c.close()
+    log({"job":name,"started_at":stamp(started),"finished_at":stamp(finished),"exit_code":code,"summary":summary[-3000:]})
+SIGNATURE=run_job(name, force=True)
+
+--- FUNCTION run_job ---
+def run_job(name,force=True):
+    owner=claim(name,force=force)
+    if owner is None:
+        print(f"{name}: skipped (not due, disabled, or already leased)"); return 0
+    started=now()
+    try:
+        cfg=JOBS[name]; argv=cfg.get("argv")
+        if not isinstance(argv,list) or not argv or not all(isinstance(x,str) for x in argv): raise ValueError("Invalid allowlisted argv configuration.")
+        p=subprocess.run(argv,cwd=ROOT,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=int(cfg.get("timeout",120)),shell=False)
+        code=p.returncode; output=p.stdout or ""
+    except subprocess.TimeoutExpired:
+        code=124; output="Timed out; lease released and next run scheduled."
+    except Exception as e:
+        code=1; output=f"{type(e).__name__}: {e}"
+    finish(name,owner,code,output.strip(),started)
+    print(f"{name}: exit={code}; finished={stamp()}")
+    return code
+SIGNATURE=once(a)
+
+--- FUNCTION once ---
+def once(a):
+    names=[a.job] if a.job else list(JOBS)
+    return max((run_job(n,force=True) for n in names),default=0)
+SIGNATURE=daemon(a)
+
+--- FUNCTION daemon ---
+def daemon(a):
+    print(f"Coop lease scheduler started. DB={DB}; poll={a.poll_seconds}s. Ctrl-C to stop.")
+    log({"event":"scheduler_started","at":stamp(),"poll_seconds":a.poll_seconds})
+    try:
+        while True:
+            c=connect()
+            try: due=[r[0] for r in c.execute("SELECT name FROM jobs WHERE enabled=1 AND next_run<=? AND (lease_until IS NULL OR lease_until<=?) ORDER BY next_run",(stamp(),stamp())).fetchall()]
+            finally:c.close()
+            failures = []
+            for name in due:
+                try:
+                    code = run_job(name, force=False)
+                    if code not in (None, 0):
+                        failures.append({"job": name, "exit_code": code})
+                except Exception as exc:
+                    failure = {"job": name,
+                               "error": f"{type(exc).__name__}: {exc}"}
+                    failures.append(failure)
+                    try:
+                        log({"event": "scheduler_job_exception",
+                             "at": stamp(), **failure})
+                    except Exception as log_exc:
+                        print(f"Scheduler error logging failed: {log_exc}",
+                              file=sys.stderr)
+            if failures:
+                try:
+                    log({"event": "scheduler_cycle_failed",
+                         "at": stamp(), "failures": failures})
+                except Exception as log_exc:
+                    print(f"Scheduler cycle log failed: {log_exc}",
+                          file=sys.stderr)
+                print(f"Scheduler cycle failures: {failures}",
+                      file=sys.stderr)
+            time.sleep(max(5,a.poll_seconds))
+    except KeyboardInterrupt:
+        log({"event":"scheduler_stopped","at":stamp()}); print("Coop background scheduler stopped.")
+
+================== coop_gig_discovery.py ==================
+STATUS=PRESENT
+BYTES=7647
+SHA256=8978ffc12a552c2f95d824167079e46131a79da5e22c30a19721ea8454a9f91c
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  validate(url)
+  fetch(url, timeout=12)
+  score(title, body, profile)
+  connect()
+  run(catalog_path, output_json=None, delay=1.0)
+  main()
+TOP_LEVEL_CLASSES: TextParser
+MODULE_IMPORTS:
+  import argparse, json, os, re, sqlite3, sys, time
+  from datetime import datetime, timezone
+  from html.parser import HTMLParser
+  from pathlib import Path
+  from urllib.error import URLError, HTTPError
+  from urllib.parse import urlparse
+  from urllib.request import Request, urlopen
+SIGNATURE=run(catalog_path, output_json=None, delay=1.0)
+
+--- FUNCTION run ---
+def run(catalog_path, output_json=None, delay=1.0):
+ catalog=json.loads(Path(catalog_path).read_text(encoding='utf-8'))
+ if not isinstance(catalog,list): raise ValueError('Catalog must be a JSON list')
+ results=[]; c=connect()
+ try:
+  for item in catalog:
+   name=str(item.get('name','')).strip(); url=str(item.get('url','')).strip()
+   if not name or not url: continue
+   checked=datetime.now(timezone.utc).isoformat(timespec='seconds')
+   try:
+    final,title,body=fetch(url); points,tier,reasons=score(title,body,item.get('profile',{})); status='fetched'
+    # Keep the platform as a research candidate, not as an applied job or guaranteed gig.
+    notes='Public-page discovery only; review eligibility, task availability, rate, payment method, and terms. Evidence: '+'; '.join(reasons[:8])
+    with c:
+     c.execute('INSERT OR IGNORE INTO opportunities(platform,title,url,notes,created_at,updated_at) VALUES(?,?,?,?,?,?)',(name,title or name,final,notes,checked,checked))
+     c.execute('INSERT INTO gig_discovery(platform,url,page_title,score,tier,evidence_json,checked_at,http_status) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET page_title=excluded.page_title,score=excluded.score,tier=excluded.tier,evidence_json=excluded.evidence_json,checked_at=excluded.checked_at,http_status=excluded.http_status',(name,final,title,points,tier,json.dumps(reasons),checked,status))
+    results.append({'platform':name,'url':final,'title':title,'score':points,'tier':tier,'status':status,'reasons':reasons,'note':'Candidate only; no task or earnings confirmed.'})
+   except Exception as e:
+    results.append({'platform':name,'url':url,'status':'error','error':str(e),'note':'No candidate scored; inspect error manually.'})
+   time.sleep(max(0,min(float(delay),5)))
+ finally: c.close()
+ results.sort(key=lambda x:(x.get('score',-999),x['platform']),reverse=True)
+ if output_json: Path(output_json).write_text(json.dumps(results,indent=2,ensure_ascii=False),encoding='utf-8')
+ for r in results:
+  print(f"{r.get('tier','ERROR')} | {r.get('score','-')} | {r['platform']} | {r['status']} | {r['url']}")
+  if r.get('error'): print('  ERROR:',r['error'])
+  for reason in r.get('reasons',[])[:4]: print('  -',reason)
+  print('  Candidate only; no task or earnings confirmed.')
+ print(f"\nSaved public-page discovery results to {DB}. Owner-confirmed payout ledger remains separate.")
+ return results
+SIGNATURE=main()
+
+--- FUNCTION main ---
+def main():
+ p=argparse.ArgumentParser(description=__doc__); p.add_argument('--catalog',default=str(DEFAULT_CATALOG)); p.add_argument('--output-json',default='gig_discovery_results.json'); p.add_argument('--delay',type=float,default=1.0); a=p.parse_args()
+ try: run(a.catalog,a.output_json,a.delay)
+ except Exception as e: print('ERROR:',e,file=sys.stderr); return 2
+ return 0
+
+================== coop_discovery_pipeline.py ==================
+STATUS=PRESENT
+BYTES=1385
+SHA256=58377afe7f874fcb371af44d22e885d6ca27a8a46e2341173c5ac4b1af31419b
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  main()
+TOP_LEVEL_CLASSES: 
+MODULE_IMPORTS:
+  from __future__ import annotations
+  import subprocess, sys
+  from pathlib import Path
+SIGNATURE=main()
+
+--- FUNCTION main ---
+def main():
+    if DISCOVERY.is_symlink() or not DISCOVERY.is_file():
+        print("BLOCKED: existing discovery source missing or symlinked", file=sys.stderr); return 2
+    run = subprocess.run([sys.executable, str(DISCOVERY), "--output-json", str(RESULTS)],
+                         cwd=str(APP), timeout=180, check=False)
+    if run.returncode:
+        print(f"BLOCKED: discovery exited {run.returncode}; prospect sync not run", file=sys.stderr); return run.returncode
+    sync = subprocess.run([sys.executable, str(BRIDGE), "sync", "--apply", "--results", str(RESULTS)],
+                          cwd=str(APP), timeout=60, check=False)
+    if sync.returncode:
+        print("BLOCKED: discovery completed but existing prospects were not changed by the bridge", file=sys.stderr)
+        return sync.returncode
+    print("PIPELINE=PASS; discovery candidates are in existing Coop prospects; no tasks or external actions created")
+    return 0
+
+================== coop_discovery_prospect_bridge.py ==================
+STATUS=PRESENT
+BYTES=15009
+SHA256=2487ad8453ec14a6d623c46b1bbd221799f80f958d450006c32c46b2b1e31d3a
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  _utc()
+  _safe_text(value, label, limit=4000)
+  _rows_from_json(payload)
+  load_candidates(path=RESULTS, url_validator=None)
+  _columns(conn)
+  _plan(conn, candidates)
+  _create_verified_checkpoint(conn, app_root)
+  sync_results(path=RESULTS, *, apply=False, core=None, app_root=APP, url_validator=None)
+  create_owner_selected_task(prospect_id, exact_url, *, confirmed=False)
+  main(argv=None)
+TOP_LEVEL_CLASSES: BridgeError
+MODULE_IMPORTS:
+  from __future__ import annotations
+  import argparse, hashlib, json, os, sqlite3, stat, sys
+  from datetime import datetime, timezone
+  from pathlib import Path
+  from urllib.parse import urlsplit
+SIGNATURE=main(argv=None)
+
+--- FUNCTION main ---
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for command in ("preview", "sync"):
+        p = sub.add_parser(command)
+        p.add_argument("--results", default=str(RESULTS))
+        if command == "sync": p.add_argument("--apply", action="store_true", required=True)
+    task = sub.add_parser("create-task")
+    task.add_argument("--prospect-id", type=int, required=True)
+    task.add_argument("--exact-url", required=True)
+    task.add_argument("--confirm-create", action="store_true", required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "preview":
+            rows = load_candidates(args.results)
+            print(json.dumps({"candidate_count": len(rows), "candidates": rows}, ensure_ascii=False, indent=2))
+            print("READ_ONLY_PREVIEW=PASS; no database writes or tasks created")
+            return 0
+        if args.command == "sync":
+            result = sync_results(args.results, apply=args.apply)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            print("DISCOVERY_TO_PROSPECT_SYNC=PASS; tasks and external actions were not created")
+            return 0
+        result = create_owner_selected_task(args.prospect_id, args.exact_url, confirmed=args.confirm_create)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print("OWNER_SELECTED_LOCAL_TASK=PASS; no approval or browser action created")
+        return 0
+    except Exception as exc:
+        print(f"BLOCKED: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+
+================== coop_atomic_task_binding.py ==================
+STATUS=PRESENT
+BYTES=7226
+SHA256=8a1dbdbf6e99d50aa7515d6ff42f2f5ef3b2240aa29a8a9884231ff55df22426
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  validate_url(url: str) -> str
+  digest_tuple(prospect_id: int, task_id: int, exact_url: str) -> str
+  _ensure_schema(conn: sqlite3.Connection) -> None
+  _value(row, key: str, index: int)
+  create_task_and_binding(conn, prospect_id: int, exact_url: str, idempotency_key: str, *, owner_selected_pair: bool, task_writer: Callable[[object, str], int]) -> TaskBinding
+TOP_LEVEL_CLASSES: OwnershipError, TaskBinding
+MODULE_IMPORTS:
+  from __future__ import annotations
+  import hashlib, json, sqlite3
+  from dataclasses import dataclass
+  from typing import Callable
+  from urllib.parse import urlsplit
+SIGNATURE=digest_tuple(prospect_id: int, task_id: int, exact_url: str) -> str
+
+--- FUNCTION digest_tuple ---
+def digest_tuple(prospect_id: int, task_id: int, exact_url: str) -> str:
+    validate_url(exact_url)
+    payload = {"prospect_id": int(prospect_id), "task_id": int(task_id), "url": exact_url}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+SIGNATURE=create_task_and_binding(conn, prospect_id: int, exact_url: str, idempotency_key: str, *, owner_selected_pair: bool, task_writer: Callable[[object, str], int]) -> TaskBinding
+
+--- FUNCTION create_task_and_binding ---
+def create_task_and_binding(conn, prospect_id: int, exact_url: str, idempotency_key: str,
+                            *, owner_selected_pair: bool,
+                            task_writer: Callable[[object, str], int]) -> TaskBinding:
+    """Create/reuse one queued task and bind it in the same SQLite transaction.
+
+    task_writer must use the supplied connection, must not commit, and must
+    return an existing or newly inserted assigned_tasks.id. The caller is
+    responsible for opening the same Coop core database connection.
+    """
+    if owner_selected_pair is not True:
+        raise OwnershipError("Owner must explicitly select this prospect and URL")
+    try:
+        pid = int(prospect_id)
+    except (TypeError, ValueError) as exc:
+        raise OwnershipError("prospect_id must be a positive integer") from exc
+    if pid < 1:
+        raise OwnershipError("prospect_id must be a positive integer")
+    exact_url = validate_url(exact_url)
+    if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 200:
+        raise OwnershipError("A stable non-empty idempotency key is required")
+    if not callable(task_writer):
+        raise OwnershipError("Source-matched task writer is not bound")
+
+    conn.execute("SAVEPOINT coop_atomic_binding_v1")
+    try:
+        _ensure_schema(conn)
+        prospect = conn.execute("SELECT id, source_url FROM prospects WHERE id=?", (pid,)).fetchone()
+        if prospect is None:
+            raise OwnershipError("Prospect does not exist")
+        stored_url = _value(prospect, "source_url", 1)
+        if stored_url != exact_url:
+            raise OwnershipError("Exact URL no longer matches the selected prospect source_url")
+
+        prior = conn.execute(
+            f"SELECT prospect_id, task_id, exact_url, idempotency_key, tuple_sha256, revoked FROM {TABLE} WHERE idempotency_key=?",
+            (idempotency_key,),
+        ).fetchone()
+        if prior is not None:
+            p = int(_value(prior, "prospect_id", 0)); t = int(_value(prior, "task_id", 1))
+            u = _value(prior, "exact_url", 2); k = _value(prior, "idempotency_key", 3)
+            sha = _value(prior, "tuple_sha256", 4); revoked = int(_value(prior, "revoked", 5))
+            task = conn.execute("SELECT id, status FROM assigned_tasks WHERE id=?", (t,)).fetchone()
+            if p != pid or u != exact_url or k != idempotency_key or revoked or task is None:
+                raise OwnershipError("Idempotency key is conflicting, revoked, or references a missing task")
+            if sha != digest_tuple(pid, t, exact_url):
+                raise OwnershipError("Stored ownership binding digest does not match its prospect/task/URL tuple")
+            task_status = str(_value(task, "status", 1))
+            # An idempotency record proves historical ownership, not that a
+            # task is still eligible for a fresh/replayed queue handoff.
+            # Only a still-queued task may be returned by this creation API.
+            # In-progress, waiting, completed, failed, cancelled, or unknown
+            # states require owner review; never silently revive/reuse them.
+            if task_status != "queued":
+                raise OwnershipError(
+                    f"Existing bound task is not queued (status={task_status!r}); "
+                    "stale-task reuse blocked; owner review required"
+                )
+            conn.execute("RELEASE coop_atomic_binding_v1")
+            return TaskBinding(p, t, u, k, sha, False, task_status)
+
+        other = conn.execute(f"SELECT task_id, exact_url FROM {TABLE} WHERE prospect_id=?", (pid,)).fetchall()
+        if other:
+            raise OwnershipError("This prospect already has a different ownership binding; owner review required")
+
+        task_id = task_writer(conn, idempotency_key)
+        if isinstance(task_id, bool) or not isinstance(task_id, int) or task_id <= 0:
+            raise OwnershipError("Task writer did not return a valid task ID")
+        task = conn.execute("SELECT id, status FROM assigned_tasks WHERE id=?", (task_id,)).fetchone()
+        if task is None or _value(task, "status", 1) != "queued":
+            raise OwnershipError("Task is missing or not in the verified newly-queued state")
+        sha = digest_tuple(pid, task_id, exact_url)
+        conn.execute(
+            f"INSERT INTO {TABLE}(prospect_id,task_id,exact_url,idempotency_key,tuple_sha256) VALUES(?,?,?,?,?)",
+            (pid, task_id, exact_url, idempotency_key, sha),
+        )
+        conn.execute("RELEASE coop_atomic_binding_v1")
+        return TaskBinding(pid, task_id, exact_url, idempotency_key, sha, True, "queued")
+    except Exception:
+        conn.execute("ROLLBACK TO coop_atomic_binding_v1")
+        conn.execute("RELEASE coop_atomic_binding_v1")
+        raise
+
+================== coop_owned_research_task.py ==================
+STATUS=PRESENT
+BYTES=6903
+SHA256=064d8e3ca00cd5b7d79ee4088e6ec8e538607c12e0da9c836774e54b6f36efe0
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  _now()
+  _load_core()
+  _preview(core, prospect_id)
+  _task_writer(core, prospect_id, exact_url)
+  create_for_prospect(prospect_id: int, exact_url: str, *, owner_confirmed: bool=False, core=None, tasks=None)
+  main(argv=None)
+TOP_LEVEL_CLASSES: 
+MODULE_IMPORTS:
+  from __future__ import annotations
+  import argparse, hashlib, sys
+  from datetime import datetime, timezone
+  from coop_atomic_task_binding import OwnershipError, create_task_and_binding
+SIGNATURE=_preview(core, prospect_id)
+
+--- FUNCTION _preview ---
+def _preview(core, prospect_id):
+    with core.connect() as conn:
+        row = conn.execute("SELECT id,name,source_url,status FROM prospects WHERE id=?", (prospect_id,)).fetchone()
+        if row is None:
+            raise OwnershipError(f"Prospect #{prospect_id} does not exist")
+        return {"id": int(row["id"]), "name": row["name"], "source_url": row["source_url"], "status": row["status"]}
+SIGNATURE=_task_writer(core, prospect_id, exact_url)
+
+--- FUNCTION _task_writer ---
+def _task_writer(core, prospect_id, exact_url):
+    def write(conn, idempotency_key):
+        # Re-read inside the same transaction used for task+binding creation.
+        # Never build a task from a stale pre-transaction prospect snapshot.
+        row = conn.execute(
+            "SELECT id,name,source_url,status FROM prospects WHERE id=?",
+            (int(prospect_id),),
+        ).fetchone()
+        if row is None or row["source_url"] != exact_url:
+            raise OwnershipError("Prospect/source URL changed before task creation")
+        prospect = {"id": int(row["id"]), "name": row["name"],
+                    "source_url": row["source_url"], "status": row["status"]}
+        # Detect legacy Stage 25 marker tasks, but never adopt them automatically:
+        # a marker and matching URL cannot prove freshness, exclusive ownership,
+        # or that the task was not already claimed/processed elsewhere.
+        marker = f"COOP_PROSPECT_ID={int(prospect['id'])}"
+        matches = []
+        rows = conn.execute("SELECT id,details FROM assigned_tasks ORDER BY id").fetchall()
+        for row in rows:
+            try:
+                details = core.decrypt(row["details"])
+            except Exception as exc:
+                raise OwnershipError("An existing task cannot be decrypted; duplicate check is inconclusive") from exc
+            lines = str(details).splitlines()
+            if marker in lines:
+                matches.append((int(row["id"]), lines))
+        if len(matches) > 1:
+            raise OwnershipError("Multiple existing Stage 25 tasks match this prospect; owner review required")
+        if matches:
+            existing_id, existing_lines = matches[0]
+            if f"Source URL: {exact_url}" not in existing_lines:
+                raise OwnershipError("Existing prospect task does not record the exact current source URL; owner review required")
+            existing = conn.execute("SELECT status FROM assigned_tasks WHERE id=?", (existing_id,)).fetchone()
+            state = None if existing is None else existing["status"]
+            raise OwnershipError(
+                f"Legacy task #{existing_id} (status={state!r}) has no verified atomic binding; "
+                "automatic reuse is prohibited; owner review required"
+            )
+
+        name = str(prospect["name"] or f"Prospect #{prospect['id']}").strip()
+        title = f"Research prospect: {name}"
+        details = "\n".join((
+            marker,
+            f"COOP_IDEMPOTENCY_KEY={idempotency_key}",
+            f"Source URL: {prospect['source_url']}",
+            f"Prospect status at task creation: {prospect['status']}",
+            "Purpose: review this existing prospect and verify legitimate paid-work details.",
+            "Safety: no messages, applications, submissions, survey answers, payments, or browser actions are authorized.",
+        ))
+        stamp = _now()
+        cur = conn.execute(
+            "INSERT INTO assigned_tasks(title,details,priority,status,created_at,updated_at,completion_note) VALUES(?,?,?,?,?,?,?)",
+            (core.encrypt(title), core.encrypt(details), "normal", "queued", stamp, stamp, core.encrypt("")),
+        )
+        return int(cur.lastrowid)
+    return write
+SIGNATURE=create_for_prospect(prospect_id: int, exact_url: str, *, owner_confirmed: bool=False, core=None, tasks=None)
+
+--- FUNCTION create_for_prospect ---
+def create_for_prospect(prospect_id: int, exact_url: str, *, owner_confirmed: bool = False, core=None, tasks=None):
+    if core is None:
+        core = _load_core()
+    if owner_confirmed is not True:
+        raise OwnershipError("Explicit owner confirmation is required")
+    prospect = _preview(core, int(prospect_id))
+    if prospect["source_url"] != exact_url:
+        raise OwnershipError("The supplied exact URL does not match the current prospect source_url")
+    key_material = f"coop-owned-research-v1\n{prospect['id']}\n{exact_url}".encode("utf-8")
+    key = hashlib.sha256(key_material).hexdigest()
+    with core.connect() as conn:
+        result = create_task_and_binding(
+            conn, prospect["id"], exact_url, key,
+            owner_selected_pair=True,
+            task_writer=_task_writer(core, prospect["id"], exact_url),
+        )
+    return result
+
+================== coop_worker.py ==================
+STATUS=PRESENT
+BYTES=8598
+SHA256=458fa8c1f9c918ab872a2df6621467ffc39b0d7884495d33b79fcf5eab9cc607
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  connect()
+  init_db()
+  now()
+  norm(s)
+  clean_domain(domain, url)
+  event(lead_id, name, detail='')
+  add_lead(a)
+  list_leads(_)
+  create_approval(a)
+  list_approvals(_)
+  approve(a)
+  seed_pilot(_)
+  main()
+TOP_LEVEL_CLASSES: ClosingConnection
+MODULE_IMPORTS:
+  import argparse, hashlib, json, os, re, sqlite3, sys
+  from datetime import date, datetime, timezone
+  from urllib.parse import urlparse
+
+--- ASSIGNMENT ACTIONS ---
+ACTIONS = {'send_email','submit_proposal','publish_content','issue_invoice','other_external_action'}
+SIGNATURE=event(lead_id, name, detail='')
+
+--- FUNCTION event ---
+def event(lead_id, name, detail=''):
+    with connect() as c: c.execute('INSERT INTO events(lead_id,event,detail,created_at) VALUES(?,?,?,?)',(lead_id,name,detail,now()))
+SIGNATURE=create_approval(a)
+
+--- FUNCTION create_approval ---
+def create_approval(a):
+    with connect() as c:
+        lead=c.execute('SELECT id FROM leads WHERE id=?',(a.lead_id,)).fetchone()
+        if not lead: raise ValueError('lead id does not exist')
+        payload={'destination':a.destination,'subject':a.subject,'body':a.body}
+        raw=json.dumps(payload,sort_keys=True,separators=(',',':'),ensure_ascii=False)
+        digest=hashlib.sha256(raw.encode()).hexdigest()
+        cur=c.execute('INSERT INTO approvals(lead_id,action,destination,payload_json,payload_sha256,status,created_at) VALUES(?,?,?,?,?,?,?)',(a.lead_id,a.action,a.destination,raw,digest,'pending',now()))
+        rid=cur.lastrowid
+        c.execute('INSERT INTO events(lead_id,event,detail,created_at) VALUES(?,?,?,?)',(a.lead_id,'approval_requested',f'request_id={rid}; action={a.action}; sha256={digest}',now()))
+    print(f'Approval request #{rid} created (PENDING; not sent).'); print(f'Payload SHA-256: {digest}'); print('Review exact destination, subject, and body before approving.')
+SIGNATURE=list_approvals(_)
+
+--- FUNCTION list_approvals ---
+def list_approvals(_):
+    with connect() as c: rows=c.execute('SELECT * FROM approvals ORDER BY id').fetchall()
+    if not rows: print('No approval requests.'); return
+    for r in rows:
+        print(f"#{r['id']} lead=#{r['lead_id']} action={r['action']} status={r['status']} execution={r['execution_status']}\n  destination={r['destination']}\n  sha256={r['payload_sha256']}\n  payload={r['payload_json']}")
+SIGNATURE=approve(a)
+
+--- FUNCTION approve ---
+def approve(a):
+    with connect() as c:
+        r=c.execute('SELECT * FROM approvals WHERE id=?',(a.request_id,)).fetchone()
+        if not r: raise ValueError('request id not found')
+        if r['status']!='pending': raise ValueError('request is not pending; approval is one-time')
+        if r['payload_sha256'] != a.confirm_hash: raise ValueError('HASH MISMATCH: payload was not approved; request unchanged')
+        c.execute("UPDATE approvals SET status='approved',approved_at=? WHERE id=?",(now(),a.request_id))
+        c.execute('INSERT INTO events(lead_id,event,detail,created_at) VALUES(?,?,?,?)',(r['lead_id'],'owner_approved',f"request_id={a.request_id}; sha256={a.confirm_hash}",now()))
+    print(f'Approval recorded for request #{a.request_id}. No message was sent; no external action was executed.')
+
+================== coop_browser_handoff.py ==================
+STATUS=PRESENT
+BYTES=21091
+SHA256=fa5fef1548eb3dac5446df02e84807da1ad2d484f780361336fceac4f354ca91
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  _now()
+  _sha256(path: Path) -> str
+  load_runtime(app_root: Path | None=None)
+  _validate_allowed_url(url: str, driver) -> str
+  tuple_digest(prospect_id: int, task_id: int, exact_url: str) -> str
+  _row_value(row, key, index)
+  _current_binding(conn, prospect_id: int, task_id: int, exact_url: str, driver)
+  list_bindings(*, core=None, driver=None)
+  _binding_by_id(conn, binding_id: int)
+  _approval_payload(prospect_id, task_id, exact_url, binding_sha)
+  _get_worker_approval(worker_conn, request_id: int)
+  _verify_native_approval(row, request_id, confirm_hash, driver)
+  request_for_binding(binding_id: int, lead_id: int, *, core=None, worker=None, driver=None)
+  approve_native_request(request_id: int, confirm_hash: str, *, core=None, worker=None, driver=None)
+  android_open_url(exact_url: str, driver) -> bool
+  open_approved_request(request_id: int, confirm_hash: str, *, core=None, worker=None, driver=None, handoff=None)
+  main(argv=None)
+TOP_LEVEL_CLASSES: HandoffError
+MODULE_IMPORTS:
+  from __future__ import annotations
+  import argparse
+  import hashlib
+  import importlib
+  import importlib.util
+  import json
+  import os
+  import shutil
+  import subprocess
+  import sys
+  from datetime import datetime, timezone
+  from pathlib import Path
+  from types import SimpleNamespace
+  from urllib.parse import urlsplit
+SIGNATURE=main(argv=None)
+
+--- FUNCTION main ---
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("bindings", help="Read-only Stage30R binding inventory")
+    r = sub.add_parser("request", help="Create/reuse a native worker approval for one exact binding")
+    r.add_argument("--binding-id", type=int, required=True)
+    r.add_argument("--lead-id", type=int, required=True,
+                   help="Explicit native worker lead context; never inferred from prospect_id")
+    a = sub.add_parser("approve", help="Revalidate tuple, then call existing coop_worker.approve")
+    a.add_argument("--request-id", type=int, required=True); a.add_argument("--confirm-hash", required=True)
+    o = sub.add_parser("open", help="Consume one approved native request and open the exact allowlisted URL")
+    o.add_argument("--request-id", type=int, required=True); o.add_argument("--confirm-hash", required=True)
+    args = ap.parse_args(argv)
+    try:
+        core, worker, driver = load_runtime()
+        if args.cmd == "bindings":
+            rows = list_bindings(core=core, driver=driver)
+            if not rows: print("No Stage30R prospect/task bindings found.")
+            for x in rows:
+                print(f"Binding #{x['binding_id']} | prospect #{x['prospect_id']} | task #{x['task_id']} | {x['eligibility']}\n  {x['exact_url']}")
+            return 0
+        if args.cmd == "request":
+            x = request_for_binding(args.binding_id, args.lead_id, core=core, worker=worker, driver=driver)
+            print(f"NATIVE WORKER APPROVAL #{x['request_id']} — {x['status'].upper()}")
+            print(f"Worker lead context: #{x['lead_id']} (explicitly supplied; not equated with prospect ID)")
+            print(f"Prospect #{x['prospect_id']} / task #{x['task_id']}\nExact allowlisted URL: {x['approved_url']}")
+            print(f"Native approval SHA-256: {x['payload_sha256']}")
+            print("No browser opened. Review/approve in Coop's existing worker approval flow.")
+            return 0
+        if args.cmd == "approve":
+            approve_native_request(args.request_id, args.confirm_hash, core=core, worker=worker, driver=driver)
+            print(f"Native Coop approval #{args.request_id} verified and approved. No browser opened.")
+            return 0
+        print(open_approved_request(args.request_id, args.confirm_hash, core=core, worker=worker, driver=driver))
+        print("Android handoff requested. The page remains under your control; Coop did not interact with it.")
+        return 0
+    except Exception as exc:
+        print(f"BLOCKED: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+
+================== coop_work_driver.py ==================
+STATUS=PRESENT
+BYTES=9896
+SHA256=837b0c13aa1b20a04253939fa37cd37026256813d3aa6cc2d4819ec62c903c62
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  now()
+  validate_url(url)
+  connect()
+  log(event, row_id=None, note='')
+  add(a)
+  list_orders(a)
+  approve(a)
+  launch(a)
+  record(a, status)
+  main()
+TOP_LEVEL_CLASSES: 
+MODULE_IMPORTS:
+  from __future__ import annotations
+  import argparse, json, os, sqlite3, subprocess, sys
+  from datetime import datetime, timezone
+  from pathlib import Path
+  from urllib.parse import urlparse
+SIGNATURE=validate_url(url)
+
+--- FUNCTION validate_url ---
+def validate_url(url):
+    p=urlparse(url)
+    if p.scheme!='https' or not p.hostname: raise ValueError('Only HTTPS URLs are allowed.')
+    if p.hostname.lower() not in ALLOWED: raise ValueError('Site is not on Coop approved gig-platform allowlist.')
+    if p.username or p.password: raise ValueError('Credential-bearing URLs are forbidden.')
+    return url
+
+================== coop_dispatcher.py ==================
+STATUS=PRESENT
+BYTES=6540
+SHA256=0a6f6a4d6c1288735f43fefa4c718fcebf9031692f3c3ffef0a224df53236781
+AST=PASS
+TOP_LEVEL_FUNCTION_SIGNATURES:
+  run(argv: list[str]) -> int
+  run_repair_router() -> tuple[int, int | None]
+  run_repair_review() -> int
+  run_repair_bridge() -> int
+  once() -> int
+  main() -> int
+TOP_LEVEL_CLASSES: 
+MODULE_IMPORTS:
+  from __future__ import annotations
+  import re
+  import argparse
+  import subprocess
+  import sys
+  from pathlib import Path
+SIGNATURE=run(argv: list[str]) -> int
+
+--- FUNCTION run ---
+def run(argv: list[str]) -> int:
+    try:
+        result = subprocess.run(
+            [sys.executable, *argv], cwd=ROOT, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=240,
+        )
+        if result.stdout:
+            print(result.stdout[-12000:], end="" if result.stdout.endswith("\n") else "\n")
+        return result.returncode
+    except subprocess.TimeoutExpired:
+        print(f"DISPATCH_STEP_TIMEOUT: {' '.join(argv)}", file=sys.stderr)
+        return 124
+    except Exception as exc:
+        print(f"DISPATCH_STEP_ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+SIGNATURE=run_repair_router() -> tuple[int, int | None]
+
+--- FUNCTION run_repair_router ---
+def run_repair_router() -> tuple[int, int | None]:
+    """Run one repair-only routing pass and parse its explicit count marker."""
+    import re
+    argv = [sys.executable, str(ROOT / "coop_task_dispatcher.py"), "--repair-only", "--limit", "1", "--timeout", "150"]
+    try:
+        result = subprocess.run(
+            argv, cwd=ROOT, text=True, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, timeout=240,
+        )
+        output = result.stdout or ""
+        if output:
+            print(output[-12000:], end="" if output.endswith("\n") else "\n")
+        matches = re.findall(r"^COOP_REPAIR_ROUTING_COUNT=(\d+)\s*$", output, re.MULTILINE)
+        count = int(matches[-1]) if matches else None
+        return int(result.returncode), count
+    except subprocess.TimeoutExpired:
+        print("REPAIR_ROUTER_TIMEOUT", file=sys.stderr)
+        return 124, None
+    except Exception as exc:
+        print(f"REPAIR_ROUTER_ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1, None
+SIGNATURE=run_repair_review() -> int
+
+--- FUNCTION run_repair_review ---
+def run_repair_review() -> int:
+    """Print a read-only inventory of repair tasks in every status."""
+    argv = [sys.executable, str(ROOT / "coop_repair_routing.py")]
+    try:
+        result = subprocess.run(
+            argv, cwd=ROOT, text=True, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, timeout=90, check=False,
+        )
+        output = result.stdout or ""
+        if output:
+            print("REPAIR_REVIEW_REPORT_BEGIN")
+            print(output[-10000:], end="" if output.endswith("\n") else "\n")
+            print("REPAIR_REVIEW_REPORT_END")
+        if result.returncode != 0:
+            print(f"REPAIR_REVIEW_EXIT={result.returncode}")
+        return int(result.returncode)
+    except subprocess.TimeoutExpired:
+        print("REPAIR_REVIEW_TIMEOUT", file=sys.stderr)
+        return 124
+    except Exception as exc:
+        print(f"REPAIR_REVIEW_ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+SIGNATURE=run_repair_bridge() -> int
+
+--- FUNCTION run_repair_bridge ---
+def run_repair_bridge() -> int:
+    """Publish a read-only queue-bridge inventory before task routing."""
+    try:
+        from coop_repair_queue_bridge import dispatch_once
+        result = dispatch_once(ROOT)
+        print("REPAIR_QUEUE_BRIDGE_REPORT=" + str(result.get("report", "")))
+        print("REPAIR_QUEUE_BRIDGE_STATUS=" + str(result.get("status", "bridge_unknown")))
+        print("REPAIR_QUEUE_BRIDGE_COUNT=" + str(result.get("queued_repair_count", 0)))
+        if result.get("execution_allowed") is not False or result.get("repairs_executed") != 0:
+            print("REPAIR_QUEUE_BRIDGE_SAFETY_CONTRACT_FAILED", file=sys.stderr)
+            return 2
+        return 0
+    except Exception as exc:
+        print(f"REPAIR_QUEUE_BRIDGE_ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+SIGNATURE=once() -> int
+
+--- FUNCTION once ---
+def once() -> int:
+    # First publish the bridge's read-only view of queued repair requests.
+    # This is inventory only; routing and owner-approved execution remain separate.
+    bridge_code = run_repair_bridge()
+
+    # Review every repair task, including blocked/attention states, without changing them.
+    review_code = run_repair_review()
+    # Stop before every downstream handler if either read-only safety gate fails.
+    if bridge_code != 0 or review_code != 0:
+        print("DISPATCH_HALTED: bridge or repair review failed; no downstream handlers launched.")
+        return 2
+
+    # The status worker claims only [COOP:STATUS] tasks and is safe to run first.
+    status_code = run([str(ROOT / "coop_task_worker.py"), "once"])
+
+    # Route one repair-intent task before the generic queue processor. If routing
+    # fails or processes a repair task, defer generic processing for this tick so
+    # it cannot steal a repair task or race the repair bridge.
+    repair_code, repair_count = run_repair_router()
+    if repair_code != 0 or repair_count is None:
+        queue_code = 0
+        print("GENERIC_QUEUE_DEFERRED: repair router did not confirm a clean empty result.")
+    elif repair_count > 0:
+        queue_code = 0
+        print("GENERIC_QUEUE_DEFERRED: repair task routed first; remaining queue preserved for next cycle.")
+    else:
+        queue_code = run([str(ROOT / "coop_tasks.py"), "process"])
+
+    # Never launch an approved repair after any earlier handler reports failure.
+    # A successful status, router, and generic-queue pass is required first.
+    if status_code != 0 or repair_code != 0 or queue_code != 0:
+        approved_repair_code = 0
+        print("APPROVED_REPAIR_QUEUE_DEFERRED: an earlier handler failed; approved repair was not launched.")
+    else:
+        approved_repair_code = run([str(ROOT / "coop_repair_queue.py"), "process-next"])
+
+    if status_code != 0:
+        print(f"STATUS_HANDLER_EXIT={status_code}")
+    if repair_code != 0:
+        print(f"REPAIR_ROUTER_EXIT={repair_code}")
+    if queue_code != 0:
+        print(f"QUEUE_HANDLER_EXIT={queue_code}")
+    if approved_repair_code != 0:
+        print(f"APPROVED_REPAIR_HANDLER_EXIT={approved_repair_code}")
+
+    return 0 if all(code == 0 for code in (bridge_code, review_code, status_code, repair_code, queue_code, approved_repair_code)) else 2

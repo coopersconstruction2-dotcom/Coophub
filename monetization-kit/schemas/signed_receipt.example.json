@@ -1,0 +1,9 @@
+{
+  "receipt_version": "1.0",
+  "run_id": "run_20261224_001",
+  "tenant_id": "coop_clone_01",
+  "idempotency_key": "settle_ref_required",
+  "checks": { "schema_valid": true, "sqlite_integrity": "ok", "drift_detected": false },
+  "artifact_sha256": "REPLACE_WITH_SHA256",
+  "rail_mode": "dry_run_or_verified"
+}

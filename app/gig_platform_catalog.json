@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Earnie",
+    "url": "https://earnie.online/",
+    "profile": {
+      "avoid_bank_required": true,
+      "prefer_paypal": true
+    }
+  },
+  {
+    "name": "CloudResearch Connect",
+    "url": "https://www.cloudresearch.com/products/connect-for-participants/",
+    "profile": {
+      "avoid_bank_required": true,
+      "prefer_paypal": true
+    }
+  },
+  {
+    "name": "DataAnnotation",
+    "url": "https://www.dataannotation.tech/",
+    "profile": {
+      "avoid_bank_required": true,
+      "prefer_paypal": true
+    }
+  },
+  {
+    "name": "Outlier",
+    "url": "https://outlier.ai/",
+    "profile": {
+      "avoid_bank_required": true,
+      "prefer_paypal": true
+    }
+  },
+  {
+    "name": "Appen",
+    "url": "https://appen.com/",
+    "profile": {
+      "avoid_bank_required": true,
+      "prefer_paypal": true
+    }
+  },
+  {
+    "name": "Prolific",
+    "url": "https://www.prolific.com/",
+    "profile": {
+      "avoid_bank_required": true,
+      "prefer_paypal": true
+    }
+  },
+  {
+    "name": "UserTesting",
+    "url": "https://www.usertesting.com/",
+    "profile": {
+      "avoid_bank_required": true,
+      "prefer_paypal": true
+    }
+  },
+  {
+    "name": "CloudResearch Connect",
+    "url": "https://connect.cloudresearch.com/participant",
+    "profile": {
+      "avoid_bank_required": true,
+      "prefer_paypal": true
+    }
+  }
+]

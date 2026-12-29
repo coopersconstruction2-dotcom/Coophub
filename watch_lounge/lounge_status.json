@@ -1,0 +1,87 @@
+{
+  "title_count": 10,
+  "avg_split_pct": 43.5,
+  "settled_net_total": 316.0,
+  "chat_room_counts": [
+    {
+      "room": "CoopVideo-834973",
+      "count": 2
+    },
+    {
+      "room": "global-lounge",
+      "count": 6
+    },
+    {
+      "room": "studio-sessions",
+      "count": 2
+    }
+  ],
+  "message_room_key_counts": [
+    {
+      "room_key": "title-1",
+      "count": 4
+    }
+  ],
+  "titles": [
+    {
+      "id": 1,
+      "title": "Welcome to the Coop Lounge",
+      "category": "Mini-Movie",
+      "creator_split_pct": 0.0
+    },
+    {
+      "id": 2,
+      "title": "Builder Cut: Big Buck Short",
+      "category": "Mini-Movie",
+      "creator_split_pct": 20.0
+    },
+    {
+      "id": 3,
+      "title": "Open Road & Late Nights",
+      "category": "Featured",
+      "creator_split_pct": 25.0
+    },
+    {
+      "id": 4,
+      "title": "Neon Pulse: 4K Showcase",
+      "category": "Sci-Fi / 4K Demo",
+      "creator_split_pct": 60.0
+    },
+    {
+      "id": 5,
+      "title": "Backstage Studio Sessions",
+      "category": "Music & Culture",
+      "creator_split_pct": 65.0
+    },
+    {
+      "id": 6,
+      "title": "Midnight Dispatch",
+      "category": "Action / Thriller",
+      "creator_split_pct": 55.0
+    },
+    {
+      "id": 7,
+      "title": "Horizon Builders",
+      "category": "Documentary",
+      "creator_split_pct": 50.0
+    },
+    {
+      "id": 8,
+      "title": "Dallas Midnight Premiere",
+      "category": "Coop Lounge",
+      "creator_split_pct": 50.0
+    },
+    {
+      "id": 9,
+      "title": "Coop Studio Cut Vol. 1",
+      "category": "Coop Lounge",
+      "creator_split_pct": 60.0
+    },
+    {
+      "id": 10,
+      "title": "Coop All-Access Finale",
+      "category": "Featured",
+      "creator_split_pct": 50.0
+    }
+  ]
+}

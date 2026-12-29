@@ -1,0 +1,52 @@
+COOP + SUPER BUDDY 71 — COMPLETION ASSIGNMENT
+
+OBJECTIVE
+Determine what remains to make the existing Coop and Super Buddy 71
+system operate as one complete, reliable paid-work system.
+
+PHASE 1 — READ-ONLY RECONCILIATION
+1. Inspect the existing Coop source, databases, task paths, Brain,
+   scheduler, worker, discovery pipeline, approvals, and browser handoff.
+2. Reconcile prior completed work, saved packages, test results,
+   source hashes, and existing installation evidence.
+3. Identify duplicate components, overlapping responsibilities,
+   abandoned code, missing dependencies, and genuine integration gaps.
+4. Include Super Buddy 71 and its 71 associates. Do not assume they
+   are absent merely because they are outside the Coop app directory.
+5. Trace the complete paid-work path from discovery through eligibility,
+   owner approval, execution, submission, payout, and verified earnings.
+
+PHASE 2 — REPORT
+Produce a factual report separating:
+VERIFIED, REPORTED, HISTORICAL, UNKNOWN, and NOT VERIFIED.
+Identify exactly what is complete, incomplete, duplicated, blocked,
+and not installed. Cite the source files, hashes, database evidence,
+and tests supporting each finding.
+Give one consolidated completion plan that reuses existing components.
+
+STRICT AUTHORIZATION LIMIT
+This assignment authorizes READ-ONLY INSPECTION AND REPORTING ONLY.
+
+DO NOT modify, create, delete, install, overwrite, migrate, or repair
+any live source file, database, task, approval, key, scheduler entry,
+process, service, or user data.
+DO NOT launch repair dispatchers, workers, browser actions, applications,
+messages, submissions, payments, or external work.
+DO NOT create another queue, work_orders database, or approval system.
+DO NOT repeat completed tests or collectors when existing evidence
+is available.
+
+PAID-WORK RULES
+Only legitimate paid opportunities. No unpaid trials, practice,
+onboarding, fees, deposits, purchases, subscriptions, or equipment.
+Verify rate, eligibility, employer, and payout terms before work.
+Owner approval is required before contacting, applying, accepting,
+submitting, or paying.
+Never report estimated or pending money as earned or received.
+
+STOP CONDITION
+After the read-only inspection and report, STOP and wait for the owner.
+Do not implement the completion plan without separate, explicit approval.
+
+Do not claim this assignment is complete until evidence and the report
+are available.

@@ -1,0 +1,22 @@
+{
+  "type": "coop_travel_sendout",
+  "recipient": "Target Hotel / Partner",
+  "channel": "All-in-One Coop Send-Out",
+  "all_in_one_offer": {
+    "hotels": "5.0% discount benchmark + direct hotel acknowledgment tracking",
+    "flights": "Airline & flight comparison/booking desk",
+    "rideshare": "Ride-sharing & airport/hotel transfer desk"
+  },
+  "settlement_rails": [
+    "Cash App",
+    "PayPal",
+    "eCheck"
+  ],
+  "settlement_rule": "Only settled upon verified receipt",
+  "snapshot_counts": {
+    "hotels": 10,
+    "flights": 10,
+    "rideshare": 10
+  },
+  "created_at": "2026-12-13T18:46:34.563371+00:00"
+}

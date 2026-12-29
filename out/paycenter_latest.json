@@ -1,0 +1,53 @@
+{
+  "generated_at_utc": "2026-12-18T19:26:26.768126+00:00",
+  "canonical_coop_sqlite3": {
+    "payment_requests": [],
+    "payout_queue": [],
+    "payout_ledger": []
+  },
+  "secondary_sources": {
+    "travel_settlement_ledger": {
+      "entries": [],
+      "total_settled_usd": 0.0
+    },
+    "app_coop_queue": [],
+    "travel_bookings": [
+      {
+        "cnt": 0,
+        "gross_usd": 0.0
+      }
+    ],
+    "booking_deposits": [
+      {
+        "cnt": 0,
+        "deposits_usd": 0.0
+      }
+    ],
+    "live_qvc_orders": [
+      {
+        "cnt": 0,
+        "gross_usd": 0.0
+      }
+    ],
+    "watch_lounge_ledger": [
+      {
+        "cnt": 0,
+        "gross_usd": 0.0
+      }
+    ]
+  },
+  "non_cash_catalogs": {
+    "game_rooms": {
+      "games": 300212,
+      "game_sessions": 1
+    }
+  },
+  "warnings": [],
+  "rollup_deduped": {
+    "staged_ready_usd": 0,
+    "awaiting_pipeline_usd": 0,
+    "claimed_settled_unverified_usd": 0.0,
+    "secondary_unreconciled_usd": 0.0,
+    "raw_ceiling_not_spendable_cash_usd": 0.0
+  }
+}

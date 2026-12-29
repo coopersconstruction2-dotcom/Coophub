@@ -1,0 +1,8 @@
+TITLE: High-Demand Study / Gig
+ID: opp_002
+PAYOUT_EST: $75.00
+URL: https://example.com
+STAGED_UTC: 20261205T123535Z
+
+READY-TO-USE NOTES / ANSWERS:
+Your tailored response or summary

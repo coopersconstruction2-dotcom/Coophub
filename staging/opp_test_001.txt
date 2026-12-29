@@ -1,0 +1,8 @@
+TITLE: Paid Research / Gig Application
+ID: opp_test_001
+PAYOUT_EST: $50.00
+URL: https://example.com
+STAGED_UTC: 20261205T123321Z
+
+READY-TO-USE NOTES / ANSWERS:
+Experienced operator in Dallas, TX. Fast turnaround, reliable execution.

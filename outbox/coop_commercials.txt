@@ -1,0 +1,30 @@
+COOP LUNCHTIME COMMERCIAL PACK
+==============================
+Settlement Rule: 100% direct to Cash App / PayPal / eCheck (0% middleman cut).
+
+--------------------------------------------------
+1. WORD & ANIMATION STAGE SPOT (15s)
+Link: ?room=word-stage#coop-game-split
+[0:00-0:04] Hook: "Test words, voice prompts, and stage ideas without friction."
+[0:04-0:10] Demo: Show Word & Animation Stage card + one-tap invite copy.
+[0:10-0:15] CTA: "Jump straight into Word Stage with ?room=word-stage#coop-game-split."
+
+2. DOMAIN & SPEC EXPLORER SPOT (15s)
+Link: ?room=domain-explorer#coop-game-split
+[0:00-0:04] Hook: "Browse specs and project briefs in one tap instead of hunting tabs."
+[0:04-0:10] Demo: Show Domain & Spec Explorer room selection & active banner.
+
+3. CASH SHOWDOWN & QUICK-MATCH ARENA SPOT (20s)
+Links: ?room=cash-showdown#coop-game-split | ?room=quick-match#coop-game-split
+[0:00-0:05] Hook: "Structured cash rooms with clear terms and direct settlement rails."
+[0:05-0:13] Demo: Switch to Cash Game Arena, highlight Cash Showdown & Quick-Match Table.
+
+4. $50.00 DATA & SCRIPT OFFER SPOT (20s)
+Ref: OFFER-001
+[0:00-0:05] Hook: "Got messy spreadsheets or lead lists slowing down your day?"
+[0:05-0:13] Offer: "Clean structured output, a working Python script with easy run steps, and one sample adjustment for $50.00."
+
+LUNCH RECORDING CHECKLIST
+- Frame the screen or visual clearly in the first 3 seconds.
+- Speak at a steady, natural pace—aim for 35–50 words per 15–20 second take.
+- Do 2–3 quick takes per spot and pick the cleanest read.

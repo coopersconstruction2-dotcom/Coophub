@@ -1,0 +1,7 @@
+name = "coop-sync-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "COOP_BUCKET"
+bucket_name = "coop-out-snapshots"

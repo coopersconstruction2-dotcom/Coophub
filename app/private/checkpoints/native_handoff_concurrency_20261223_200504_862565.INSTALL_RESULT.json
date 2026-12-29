@@ -1,0 +1,17 @@
+{
+  "app_root": "/data/data/com.termux/files/home/coop/app",
+  "backup_zip": "/data/data/com.termux/files/home/coop/app/private/checkpoints/native_handoff_concurrency_20261223_200504_862565.zip",
+  "backup_zip_sha256": "2bc1e4ad7a306032db547495b587025534f8b62f4c6dae35fb8deb51b722136d",
+  "browser_opened": false,
+  "changed_files_only": [
+    "coop_browser_handoff.py",
+    "coop_worker.py"
+  ],
+  "database_schema_gate": "PASS_READ_ONLY",
+  "external_actions": false,
+  "installed_sha256": {
+    "coop_browser_handoff.py": "7985b2337b09943ba7df05ba1f0a358cb6eb97ce6978d63bfbed9f27469f792f",
+    "coop_worker.py": "dcfe127ca17bc5e7eebe01f3df1398db607c031b1fe51d2903ac220e6c576b42"
+  },
+  "installed_utc": "2026-12-23T20:05:04.890280+00:00"
+}

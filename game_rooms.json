@@ -1,0 +1,9 @@
+{
+  "location_base": "Arlington / Dallas, TX (DFW) — open everywhere",
+  "rooms": [
+    {"id": "room_arcade_01", "title": "DFW + Anywhere Neon Arcade Room", "mode": "arcade_reflex", "deal_option": "straightforward_money"},
+    {"id": "room_trivia_02", "title": "DFW + Anywhere Trivia & Strategy Room", "mode": "trivia_strategy", "deal_option": "5_percent"},
+    {"id": "room_puzzle_03", "title": "DFW + Anywhere Word & Logic Room", "mode": "word_puzzle", "deal_option": "straightforward_money"},
+    {"id": "room_table_sim_04", "title": "DFW + Anywhere Social Card & Dice Sim Room", "mode": "social_table_sim", "deal_option": "5_percent"}
+  ]
+}

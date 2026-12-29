@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coop Light — Digital Energy Portal</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#111111" />
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 760px; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.75rem 0; }
+    input, select, button { padding: 0.5rem 0.75rem; }
+    .box { border: 1px solid #ccc; border-radius: 10px; padding: 1rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <a href="./index.html">← Back to Coop Connect</a>
+  <h1>Coop Light (Digital Portal)</h1>
+  <p>Estimate monthly kWh usage, check simulated grid mode, and log service alerts.</p>
+
+  <div class="box">
+    <h2>kWh &amp; Bill Estimator</h2>
+    <div class="row">
+      <label>Watts <input id="watts" type="number" value="1200" min="1" /></label>
+      <label>Hours/day <input id="hours" type="number" value="4" min="0" max="24" step="0.5" /></label>
+      <label>Rate ($/kWh) <input id="rate" type="number" value="0.15" min="0.01" step="0.01" /></label>
+      <button id="calc" type="button">Calculate</button>
+    </div>
+    <p id="est">Estimated: <strong>144 kWh</strong> · <strong>$21.60/mo</strong></p>
+  </div>
+
+  <div class="box">
+    <h2>Report Outage / Alert</h2>
+    <form id="alertForm">
+      <select id="kind">
+        <option value="complaint">Outage / Flicker</option>
+        <option value="idea">Peak / Rate Question</option>
+      </select>
+      <input id="msg" placeholder="ZIP, room, or issue..." required />
+      <button type="submit">Send to Coop</button>
+    </form>
+    <pre id="out"></pre>
+  </div>
+
+  <script type="module">
+    import { FEEDBACK_ENDPOINT } from "./feedback-config.js";
+    const calc = () => {
+      const w = Number(document.getElementById("watts").value || 0);
+      const h = Number(document.getElementById("hours").value || 0);
+      const r = Number(document.getElementById("rate").value || 0);
+      const kwh = (w * h * 30) / 1000;
+      const cost = kwh * r;
+      document.getElementById("est").innerHTML =
+        `Estimated: <strong>${kwh.toFixed(1)} kWh</strong> · <strong>$${cost.toFixed(2)}/mo</strong>`;
+    };
+    document.getElementById("calc").addEventListener("click", calc);
+
+    document.getElementById("alertForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch(FEEDBACK_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: document.getElementById("kind").value,
+          room_or_service: "light_power",
+          message: document.getElementById("msg").value
+        })
+      });
+      document.getElementById("out").textContent = await res.text();
+    });
+    if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(() => {}); }
+  </script>
+</body>
+</html>

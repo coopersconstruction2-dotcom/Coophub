@@ -1,0 +1,25 @@
+PIECE04 RECOVERY LEDGER — 2026-12-08
+
+Recovered source archive from Library:
+  Coop_Native_Handoff_Concurrency_SourceGated_Release_2026-11-22.zip
+  55,663 bytes; materialized into isolated workspace.
+
+Confirmed original defect:
+  installer prepare() rejected missing coop_browser_handoff.py;
+  rollback required both files to exist in backup and on disk.
+
+Correction made:
+  - Permit a truly absent handoff file; reject symlink/non-regular paths.
+  - Record original_missing in rollback manifest.
+  - Backup only originals that existed.
+  - Rollback removes newly-created handoff only after exact post-install SHA check.
+  - Validate all rollback targets before mutating any file.
+  - Preserve existing source pins and read-only schema checks.
+
+Fresh verification:
+  - 24/24 isolated unit tests PASS.
+  - py_compile PASS for runtime modules and tests.
+  - ZIP integrity and embedded manifest checked when package assembled.
+
+No live phone access or live Coop modifications occurred.
+Installation: NOT AUTHORIZED / NOT PERFORMED.

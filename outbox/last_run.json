@@ -1,0 +1,24 @@
+{
+  "timestamp_utc": "2026-12-05T17:34:34.812138+00:00",
+  "package": "com.android.chrome",
+  "url": "https://example.com",
+  "waited_seconds": 2,
+  "launch": {
+    "ran": true,
+    "cmd": [
+      "termux-open-url",
+      "https://example.com"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "work": {
+    "mode": "http-check",
+    "ok": true,
+    "http_status": 200,
+    "final_url": "https://example.com",
+    "preview": "<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;"
+  },
+  "status": "completed"
+}

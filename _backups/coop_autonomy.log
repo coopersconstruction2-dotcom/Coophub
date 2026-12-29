@@ -1,0 +1,106 @@
+[2026-12-23T23:01:40Z] starting tick
+[2026-12-23T23:01:41Z] coop.sqlite3 integrity: ok
+[2026-12-23T23:01:42Z] real_earnings.sqlite3 integrity: ok
+=== 1. WAKE & ENVIRONMENT ===
+PWD: /data/data/com.termux/files/home/coop
+termux-wake-lock: available (run manually if needed for long windows)
+=== 2. WIRELESS / NETWORK SANITY ===
+network: reachable
+=== 3. DB INTEGRITY & SNAPSHOTS ===
+coop.sqlite3: ok
+app/coop.sqlite3: ok
+=== 4. PINNED HANDOFF HASH CHECK ===
+7985b2337b09943ba7df05ba1f0a358cb6eb97ce6978d63bfbed9f27469f792f  app/coop_browser_handoff.py
+dcfe127ca17bc5e7eebe01f3df1398db607c031b1fe51d2903ac220e6c576b42  app/coop_worker.py
+=== 4b. LEDGER GATE ===
+OK: 0 verified cleared rows | sha256=4f53cda18c2baa0c...
+=== 5. SMOKE TESTS ===
+test_core_scripts_compile (app.tests.test_smoke.CoopSmokeTests.test_core_scripts_compile) ... ok
+test_sqlite_temp_integrity (app.tests.test_smoke.CoopSmokeTests.test_sqlite_temp_integrity) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.103s
+
+OK
+PREFLIGHT OK (2026-12-23_170142)
+[2026-12-23T23:01:43Z] tick complete
+[2026-12-23T23:02:56Z] starting tick
+[2026-12-23T23:02:58Z] coop.sqlite3 integrity: ok
+[2026-12-23T23:02:58Z] real_earnings.sqlite3 integrity: ok
+=== 1. WAKE & ENVIRONMENT ===
+PWD: /data/data/com.termux/files/home/coop
+termux-wake-lock: available (run manually if needed for long windows)
+=== 2. WIRELESS / NETWORK SANITY ===
+network: reachable
+=== 3. DB INTEGRITY & SNAPSHOTS ===
+coop.sqlite3: ok
+app/coop.sqlite3: ok
+=== 4. PINNED HANDOFF HASH CHECK ===
+7985b2337b09943ba7df05ba1f0a358cb6eb97ce6978d63bfbed9f27469f792f  app/coop_browser_handoff.py
+dcfe127ca17bc5e7eebe01f3df1398db607c031b1fe51d2903ac220e6c576b42  app/coop_worker.py
+=== 4b. LEDGER GATE ===
+OK: 0 verified cleared rows | sha256=4f53cda18c2baa0c...
+=== 5. SMOKE TESTS ===
+test_core_scripts_compile (app.tests.test_smoke.CoopSmokeTests.test_core_scripts_compile) ... ok
+test_sqlite_temp_integrity (app.tests.test_smoke.CoopSmokeTests.test_sqlite_temp_integrity) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.162s
+
+OK
+PREFLIGHT OK (2026-12-23_170258)
+[2026-12-23T23:03:00Z] tick complete
+[2026-12-23T23:04:48Z] starting tick
+[2026-12-23T23:04:49Z] coop.sqlite3 integrity: ok
+[2026-12-23T23:04:49Z] real_earnings.sqlite3 integrity: ok
+=== 1. WAKE & ENVIRONMENT ===
+PWD: /data/data/com.termux/files/home/coop
+termux-wake-lock: available (run manually if needed for long windows)
+=== 2. WIRELESS / NETWORK SANITY ===
+network: reachable
+=== 3. DB INTEGRITY & SNAPSHOTS ===
+coop.sqlite3: ok
+app/coop.sqlite3: ok
+=== 4. PINNED HANDOFF HASH CHECK ===
+7985b2337b09943ba7df05ba1f0a358cb6eb97ce6978d63bfbed9f27469f792f  app/coop_browser_handoff.py
+dcfe127ca17bc5e7eebe01f3df1398db607c031b1fe51d2903ac220e6c576b42  app/coop_worker.py
+=== 4b. LEDGER GATE ===
+OK: 0 verified cleared rows | sha256=4f53cda18c2baa0c...
+=== 5. SMOKE TESTS ===
+test_core_scripts_compile (app.tests.test_smoke.CoopSmokeTests.test_core_scripts_compile) ... ok
+test_sqlite_temp_integrity (app.tests.test_smoke.CoopSmokeTests.test_sqlite_temp_integrity) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.111s
+
+OK
+PREFLIGHT OK (2026-12-23_170449)
+payout_queue: [('cancelled', 3), ('ready', 3), ('unverified_cashed_out', 1)]
+[2026-12-23T23:04:50Z] tick complete
+[2026-12-24T05:04:51Z] starting tick
+[2026-12-24T05:04:53Z] coop.sqlite3 integrity: ok
+[2026-12-24T05:04:53Z] real_earnings.sqlite3 integrity: ok
+=== 1. WAKE & ENVIRONMENT ===
+PWD: /data/data/com.termux/files/home/coop
+termux-wake-lock: available (run manually if needed for long windows)
+=== 2. WIRELESS / NETWORK SANITY ===
+network: reachable
+=== 3. DB INTEGRITY & SNAPSHOTS ===
+coop.sqlite3: ok
+app/coop.sqlite3: ok
+=== 4. PINNED HANDOFF HASH CHECK ===
+7985b2337b09943ba7df05ba1f0a358cb6eb97ce6978d63bfbed9f27469f792f  app/coop_browser_handoff.py
+dcfe127ca17bc5e7eebe01f3df1398db607c031b1fe51d2903ac220e6c576b42  app/coop_worker.py
+=== 4b. LEDGER GATE ===
+OK: 0 verified cleared rows | sha256=4f53cda18c2baa0c...
+=== 5. SMOKE TESTS ===
+test_core_scripts_compile (app.tests.test_smoke.CoopSmokeTests.test_core_scripts_compile) ... ok
+test_sqlite_temp_integrity (app.tests.test_smoke.CoopSmokeTests.test_sqlite_temp_integrity) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.051s
+
+OK
+PREFLIGHT OK (2026-12-23_230453)
+payout_queue: [('cancelled', 3), ('ready', 4), ('unverified_cashed_out', 1)]
+[2026-12-24T05:04:55Z] tick complete

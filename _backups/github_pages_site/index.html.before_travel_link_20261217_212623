@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0f1d" />
+  <title>Coop's Free Phone & HD Video Call — Real $0 Wireless + Video</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #111827;
+      --surface-alt: #1a2438;
+      --border: #27354f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --coop-blue: #38bdf8;
+      --coop-green: #10b981;
+      --coop-gold: #f59e0b;
+      --coop-purple: #a855f7;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 18px 14px 60px;
+    }
+    .container { max-width: 840px; margin: 0 auto; }
+
+    /* HERO */
+    .hero {
+      background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #070b14 100%);
+      border: 1px solid #2563eb;
+      border-radius: 18px;
+      padding: 26px 22px;
+      margin-bottom: 18px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .coop-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .hero h1 {
+      font-size: 1.95rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    .hero h1 span { color: var(--coop-green); }
+    .hero p.lead {
+      color: #cbd5e1;
+      font-size: 1rem;
+      max-width: 660px;
+      margin-bottom: 16px;
+    }
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .trust-item {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .trust-item strong { display: block; color: var(--coop-blue); font-size: 0.92rem; }
+
+    /* PLANS */
+    .plans-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .plan-card.featured {
+      border: 2px solid var(--coop-green);
+      background: linear-gradient(180deg, rgba(16,185,129,0.08) 0%, var(--surface) 100%);
+    }
+    .plan-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--coop-green);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .plan-price {
+      font-size: 1.85rem;
+      font-weight: 900;
+      margin: 4px 0 8px;
+    }
+    .plan-price small { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    .plan-list {
+      list-style: none;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .plan-list li { padding: 4px 0; }
+    .plan-list li::before {
+      content: "✓ ";
+      color: var(--coop-green);
+      font-weight: 900;
+    }
+
+    /* TABS & FORMS */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 130px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--coop-blue);
+      color: #082f49;
+      border-color: var(--coop-blue);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.2rem; margin-bottom: 6px; }
+    .card p.desc { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
+    .field { margin-bottom: 13px; }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #e2e8f0;
+    }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 0.95rem;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--coop-blue);
+    }
+    .addons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .addon-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .addon-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--coop-gold);
+    }
+    .addon-title { font-weight: 700; font-size: 0.9rem; display: block; }
+    .addon-price { color: var(--coop-gold); font-weight: 800; font-size: 0.82rem; }
+    .addon-desc { color: var(--muted); font-size: 0.8rem; display: block; margin-top: 2px; }
+    .summary-bar {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      width: 100%;
+      background: var(--coop-green);
+      color: #052e16;
+      font-weight: 900;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+    .btn-accent { background: var(--coop-blue); color: #082f49; }
+    .btn-purple { background: var(--coop-purple); color: #ffffff; }
+    .btn-gold { background: var(--coop-gold); color: #451a03; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .hidden { display: none; }
+    .banner-msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .banner-ok { background: rgba(16,185,129,0.15); border: 1px solid var(--coop-green); color: #a7f3d0; }
+    .banner-err { background: rgba(239,68,68,0.15); border: 1px solid var(--danger); color: #fecaca; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat span { color: var(--muted); font-size: 0.78rem; display: block; }
+    .stat strong { font-size: 1.25rem; color: var(--coop-blue); }
+    .ticket-box {
+      background: var(--bg);
+      border: 1px dashed var(--coop-green);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .video-quality-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .video-tip {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .video-room-box {
+      background: #090e1a;
+      border: 1px solid var(--coop-purple);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .video-frame {
+      width: 100%;
+      height: 520px;
+      border: none;
+      border-radius: 12px;
+      margin-top: 12px;
+      background: #000;
+    }
+    .entry-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--coop-blue); text-decoration: none; margin: 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COOP HERO -->
+    <header class="hero">
+      <div class="brand-row">
+        <span class="coop-badge">COOP WIRELESS &amp; HD VIDEO • REAL $0 CORE</span>
+        <span style="font-size:0.8rem;color:#93c5fd;font-weight:700;">Powered by Coop Systems</span>
+      </div>
+      <h1>Coop's <span>Free Phone</span> &amp; <span>HD Video Call</span></h1>
+      <p class="lead">
+        Get a real <strong>$0.00/mo Free Phone &amp; Line</strong> plus <strong>Crisp HD Video Calls</strong> with adaptive audio &amp; video quality. Stay 100% free forever — only pay if you choose optional extras.
+      </p>
+      <div class="trust-strip">
+        <div class="trust-item"><strong>$0.00 Free Phone</strong>Talk, text &amp; data core line with zero hidden bills</div>
+        <div class="trust-item"><strong>$0.00 HD Video Calls</strong>720p / 1080p adaptive WebRTC video rooms</div>
+        <div class="trust-item"><strong>Optional Extras Only</strong>Hotspot, 2nd line, or Pro Video upgrades</div>
+      </div>
+    </header>
+
+    <!-- PLAN CARDS -->
+    <section class="plans-row">
+      <div class="plan-card featured">
+        <span class="plan-tag">100% Free For Real</span>
+        <h3>Coop Core Phone + HD Video</h3>
+        <div class="plan-price">$0<small>/mo forever</small></div>
+        <ul class="plan-list">
+          <li>Free smartphone &amp; core talk, text &amp; data line</li>
+          <li>Unlimited free 1-on-1 &amp; group HD video call rooms</li>
+          <li>Keep your number or get a new Coop line</li>
+          <li>No credit check, no contract, no surprise fees</li>
+        </ul>
+      </div>
+
+      <div class="plan-card">
+        <span class="plan-tag" style="color:var(--coop-gold);">Optional Paid Extras</span>
+        <h3>Coop Pro Add-Ons (Only If Wanted)</h3>
+        <div class="plan-price">From $10<small>/mo optional</small></div>
+        <ul class="plan-list">
+          <li><strong>+$15 one-time:</strong> Express Front-of-Line Activation</li>
+          <li><strong>+$25/mo:</strong> Unlimited Data &amp; Hotspot Boost</li>
+          <li><strong>+$20/mo:</strong> 2nd Business / Virtual Office Line</li>
+          <li><strong>+$10/mo:</strong> Pro Branded Video Room &amp; Recording</li>
+        </ul>
+      </div>
+    </section>
+
+    <div id="alertBox" class="banner-msg hidden"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="signupTab">1. Join Free ($0)</button>
+      <button class="tab-btn" data-tab="videoTab">2. HD Video Call</button>
+      <button class="tab-btn" data-tab="signinTab">3. Member Sign In</button>
+      <button class="tab-btn" data-tab="ownerTab">4. Coop Owner Desk</button>
+    </div>
+
+    <!-- TAB 1: FREE PHONE + VIDEO SIGN UP -->
+    <section id="signupTab" class="card">
+      <h2>Claim Coop's Free Phone &amp; HD Video Access ($0.00)</h2>
+      <p class="desc">Sign up once to unlock both your $0.00 Free Phone line and your personal Coop HD Video Call room. Leave extras unchecked to pay $0.00.</p>
+
+      <form id="signupForm">
+        <div class="field">
+          <label for="suName">Full Name *</label>
+          <input id="suName" type="text" placeholder="e.g. Jordan Taylor" required />
+        </div>
+
+        <div class="field">
+          <label for="suContact">Phone Number or Email (Your Coop Sign-In ID) *</label>
+          <input id="suContact" type="text" placeholder="e.g. 214-555-0199 or jordan@email.com" required />
+        </div>
+
+        <div class="field">
+          <label for="suPin">Create a 4–6 Digit Coop PIN (To Sign In Anytime) *</label>
+          <input id="suPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="e.g. 2468" required />
+        </div>
+
+        <div class="field">
+          <label for="suNumberChoice">What Are You Claiming Today? *</label>
+          <select id="suNumberChoice">
+            <option value="Coop's Free Phone + HD Video Call ($0)">Coop's Free Phone + HD Video Call ($0.00)</option>
+            <option value="Coop's Free Phone — Keep Current Number ($0)">Coop's Free Phone — Keep My Current Number ($0.00)</option>
+            <option value="Coop HD Video Call Room + Virtual Line ($0)">Coop HD Video Call Room + Virtual Line ($0.00)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="suZip">City &amp; State or ZIP Code *</label>
+          <input id="suZip" type="text" placeholder="e.g. Dallas, TX 75201" required />
+        </div>
+
+        <div class="field">
+          <label>Optional Paid Extras (Leave unchecked so your total stays $0.00)</label>
+          <div class="addons-grid">
+            <label class="addon-box">
+              <input type="checkbox" class="addon-chk" data-name="Express Front-of-Line Activation" data-price="15" />
+              <div>
+                <span class="addon-title">Express Phone Activation</span>
+                <span class="addon-price">+$15 one-time</span>
+                <span class="addon-desc">Same-day priority queue &amp; rush dispatch.</span>
+              </div>
+            </label>
+
+            <label class="addon-box">
+              <input type="checkbox" class="addon-chk" data-name="Unlimited Data & Hotspot Boost" data-price="25" />
+              <div>
+                <span class="addon-title">Unlimited + Hotspot Boost</span>
+                <span class="addon-price">+$25/mo</span>
+                <span class="addon-desc">High-speed mobile hotspot &amp; extra data.</span>
+              </div>
+            </label>
+
+            <label class="addon-box">
+              <input type="checkbox" class="addon-chk" data-name="2nd Business / Virtual Line" data-price="20" />
+              <div>
+                <span class="addon-title">2nd Business Line</span>
+                <span class="addon-price">+$20/mo</span>
+                <span class="addon-desc">Dedicated business number on your phone.</span>
+              </div>
+            </label>
+
+            <label class="addon-box">
+              <input type="checkbox" class="addon-chk" data-name="Pro Branded Video Room & Recording" data-price="10" />
+              <div>
+                <span class="addon-title">Pro Video + Recording</span>
+                <span class="addon-price">+$10/mo</span>
+                <span class="addon-desc">Custom permanent video link &amp; cloud recording.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="summary-bar">
+          <div>
+            <div style="font-size:0.82rem;color:var(--muted);">Your Coop Total Today</div>
+            <strong id="totalDisplay" style="font-size:1.3rem;color:var(--coop-green);">$0.00 (100% Free)</strong>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted);max-width:340px;">
+            Optional extras settle via <strong>Cash App, PayPal, or eCheck</strong> only if you select them.
+          </div>
+        </div>
+
+        <button type="submit" class="btn">Activate Coop Free Phone &amp; HD Video ($0.00)</button>
+      </form>
+    </section>
+
+    <!-- TAB 2: HD VIDEO CALL LAUNCHER -->
+    <section id="videoTab" class="card hidden">
+      <h2>Coop HD Video Call — Crystal-Clear Room ($0.00)</h2>
+      <p class="desc">Start a crisp face-to-face video call right now or share your room link so anyone can join from their phone or browser — zero subscription required.</p>
+
+      <div class="video-tip">
+        <strong>Best Quality Tip:</strong> Choose <strong>HD 720p Crisp</strong> on Wi-Fi/5G, allow Camera &amp; Microphone permissions when prompted, and tap <strong>Open Full Screen</strong> for maximum picture size.
+      </div>
+
+      <div class="video-quality-bar">
+        <div>
+          <label for="vcName">Your Display Name *</label>
+          <input id="vcName" type="text" placeholder="e.g. Jordan" />
+        </div>
+        <div>
+          <label for="vcRoom">Coop Video Room Name</label>
+          <input id="vcRoom" type="text" placeholder="e.g. CoopRoom-2468" />
+        </div>
+        <div>
+          <label for="vcQuality">Video &amp; Audio Quality Mode</label>
+          <select id="vcQuality">
+            <option value="720">HD 720p Crisp (Recommended — Smooth &amp; Clear)</option>
+            <option value="1080">Full HD 1080p Studio (Fast Wi-Fi / 5G)</option>
+            <option value="360">Data Saver 360p (Weak Signal / Low Data)</option>
+            <option value="audio">Crystal Audio-Only Call (No Video)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="startVideoBtn" class="btn btn-purple" style="flex:1;">Start HD Video Call Now</button>
+        <button type="button" id="copyVideoInviteBtn" class="btn btn-outline" style="flex:1;margin-top:0;">Copy Video Invite Link</button>
+      </div>
+
+      <div id="videoActiveBox" class="video-room-box hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong style="color:#d8b4fe;">Live Coop Video Room:</strong>
+            <span id="liveRoomLabel" style="font-family:monospace;color:var(--coop-green);"></span>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <a id="openFullVideoLink" href="#" target="_blank" style="background:var(--coop-blue);color:#082f49;padding:5px 10px;border-radius:8px;font-size:0.84rem;font-weight:800;text-decoration:none;">Open Full Screen &nearr;</a>
+            <button type="button" id="endVideoBtn" style="background:none;border:none;color:var(--danger);font-weight:800;cursor:pointer;">End Call</button>
+          </div>
+        </div>
+        <iframe id="videoIframe" class="video-frame" allow="camera; microphone; fullscreen; display-capture; autoplay"></iframe>
+      </div>
+    </section>
+
+    <!-- TAB 3: MEMBER SIGN IN -->
+    <section id="signinTab" class="card hidden">
+      <div id="loginBox">
+        <h2>Coop Member Sign In</h2>
+        <p class="desc">Sign in with your phone/email and Coop PIN to manage your Free Phone ticket, launch your HD Video Room, or pay for optional extras.</p>
+        <form id="loginForm">
+          <div class="field">
+            <label for="liContact">Phone Number or Email *</label>
+            <input id="liContact" type="text" placeholder="Enter your registered phone or email" required />
+          </div>
+          <div class="field">
+            <label for="liPin">Your Coop PIN *</label>
+            <input id="liPin" type="password" inputmode="numeric" placeholder="••••" required />
+          </div>
+          <button type="submit" class="btn btn-accent">Sign In to Coop</button>
+        </form>
+      </div>
+
+      <div id="memberDash" class="hidden">
+        <h2>Welcome to Coop, <span id="mName">Member</span></h2>
+        <p class="desc">Your Coop Free Phone &amp; HD Video account is active.</p>
+        <div class="ticket-box">
+          <div><strong>Coop Ticket ID:</strong> <span id="mTicket" style="font-family:monospace;color:var(--coop-green);"></span></div>
+          <div><strong>Service:</strong> <span id="mLane"></span></div>
+          <div><strong>Personal HD Video Room:</strong> <span id="mVideoRoom" style="font-family:monospace;color:#d8b4fe;"></span></div>
+          <div><strong>Location / ZIP:</strong> <span id="mZip"></span></div>
+          <div><strong>Optional Extras:</strong> <span id="mAddons">None ($0.00 Real Free Plan)</span></div>
+          <div><strong>Amount Due:</strong> <span id="mTotal" style="color:var(--coop-gold);font-weight:800;">$0.00</span></div>
+          <div id="payoutLinksBox" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+            <div style="font-size:0.84rem;color:#cbd5e1;margin-bottom:6px;">Settle Selected Optional Extras Directly:</div>
+            <div id="payoutButtons" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+        </div>
+        <button type="button" id="launchMemberVideoBtn" class="btn btn-purple" style="margin-top:10px;">Launch My HD Video Call Room</button>
+        <button type="button" id="copyMemberTicketBtn" class="btn btn-outline">Copy My Coop Ticket &amp; Video Link</button>
+        <button type="button" id="logoutMemberBtn" class="btn btn-outline">Sign Out</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: COOP OWNER DESK -->
+    <section id="ownerTab" class="card hidden">
+      <div id="ownerLockBox">
+        <h2>Coop Owner Desk Sign In</h2>
+        <p class="desc">Enter your Owner PIN (default: <code>7171</code>) to manage your partner payout links for Free Phone &amp; HD Video sign-ups plus Cash App / PayPal payouts.</p>
+        <form id="ownerLoginForm">
+          <div class="field">
+            <label for="ownerPinInput">Owner PIN *</label>
+            <input id="ownerPinInput" type="password" inputmode="numeric" placeholder="7171" required />
+          </div>
+          <button type="submit" class="btn btn-gold">Unlock Coop Owner Desk</button>
+        </form>
+      </div>
+
+      <div id="ownerPanel" class="hidden">
+        <h2>Coop's Free Phone &amp; HD Video — Owner Revenue Desk</h2>
+        <p class="desc">Earn on every free phone/video sign-up via your partner link + direct Cash App / PayPal payouts on optional extras.</p>
+
+        <div class="stat-row">
+          <div class="stat"><span>Total Sign-Ups</span><strong id="statUsers">0</strong></div>
+          <div class="stat"><span>Video Calls Started</span><strong id="statCalls">0</strong></div>
+          <div class="stat"><span>Est. Signup Bounty</span><strong id="statBounty">$0.00</strong></div>
+          <div class="stat"><span>Optional Extras Rev</span><strong id="statAddons">$0.00</strong></div>
+        </div>
+
+        <div class="card" style="background:var(--bg);padding:14px;">
+          <h3 style="font-size:0.98rem;margin-bottom:10px;color:var(--coop-blue);">Coop Payout, Video Server &amp; Partner Settings</h3>
+          <div class="field">
+            <label for="cfgPartnerUrl">Free Phone / Telecom Partner Affiliate URL (Credits you per free signup)</label>
+            <input id="cfgPartnerUrl" type="url" placeholder="https://your-carrier-partner.com/apply?ref=coop" />
+          </div>
+          <div class="field">
+            <label for="cfgVideoOfferUrl">Video Call Sponsor / Partner Offer URL (Optional redirect when starting a video call)</label>
+            <input id="cfgVideoOfferUrl" type="url" placeholder="https://your-partner-offer.com/?ref=coop_video" />
+          </div>
+          <div class="field">
+            <label for="cfgVideoServer">WebRTC Video Server Base URL (Default: https://meet.jit.si)</label>
+            <input id="cfgVideoServer" type="url" value="https://meet.jit.si" />
+          </div>
+          <div class="field">
+            <label for="cfgBounty">Your Payout per Completed Free Phone / Video Signup ($)</label>
+            <input id="cfgBounty" type="number" step="0.01" value="15.00" />
+          </div>
+          <div class="field">
+            <label for="cfgCashApp">Your Cash App $Cashtag (For Optional Extras)</label>
+            <input id="cfgCashApp" type="text" placeholder="$YourCashtag" />
+          </div>
+          <div class="field">
+            <label for="cfgPayPal">Your PayPal.Me Link (For Optional Extras)</label>
+            <input id="cfgPayPal" type="url" placeholder="https://paypal.me/YourName" />
+          </div>
+          <div class="field">
+            <label for="cfgWebhook">Central Webhook / Form Endpoint URL (Optional)</label>
+            <input id="cfgWebhook" type="url" placeholder="https://formspree.io/f/your-id or your API URL" />
+          </div>
+          <button type="button" id="saveOwnerCfgBtn" class="btn btn-accent">Save Coop Payout &amp; Video Settings</button>
+        </div>
+
+        <h3 style="font-size:1rem;margin:14px 0 8px;">Coop Free Phone &amp; Video Sign-Up Log</h3>
+        <div id="ownerEntriesList"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" id="exportCsvOwnerBtn" class="btn btn-outline" style="flex:1;">Export Sign-Ups (CSV)</button>
+          <button type="button" id="lockOwnerBtn" class="btn btn-outline" style="flex:1;">Lock Owner Desk</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Coop's Free Phone &amp; HD Video Call</strong> &bull; Real $0.00 Core Wireless + HD Video</p>
+      <p style="margin-top:6px;">
+        <a href="privacy.html">Privacy Policy &amp; Terms</a> &bull;
+        <a href="privacy.html#partner-disclosure">Carrier &amp; Partner Disclosure</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const DB_USERS_KEY = "coops_free_phone_video_users_v1";
+    const DB_CFG_KEY = "coops_free_phone_video_cfg_v1";
+    const DB_CALLS_KEY = "coops_free_video_calls_count_v1";
+    const OWNER_PIN = "7171";
+
+    const defaultCfg = {
+      partnerUrl: "",
+      videoOfferUrl: "",
+      videoServer: "https://meet.jit.si",
+      bountyPerSignup: 15.00,
+      cashApp: "",
+      payPal: "",
+      webhookUrl: ""
+    };
+
+    function getCfg() {
+      try {
+        return Object.assign({}, defaultCfg, JSON.parse(localStorage.getItem(DB_CFG_KEY) || "{}"));
+      } catch {
+        return Object.assign({}, defaultCfg);
+      }
+    }
+    function saveCfg(cfg) {
+      localStorage.setItem(DB_CFG_KEY, JSON.stringify(cfg));
+    }
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(DB_USERS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+    function saveUsers(list) {
+      localStorage.setItem(DB_USERS_KEY, JSON.stringify(list));
+    }
+    function getCallCount() {
+      return parseInt(localStorage.getItem(DB_CALLS_KEY) || "0", 10) || 0;
+    }
+    function incCallCount() {
+      localStorage.setItem(DB_CALLS_KEY, String(getCallCount() + 1));
+    }
+
+    function showAlert(msg, isErr = false) {
+      const box = document.getElementById("alertBox");
+      box.textContent = msg;
+      box.className = "banner-msg " + (isErr ? "banner-err" : "banner-ok");
+      box.classList.remove("hidden");
+      setTimeout(() => box.classList.add("hidden"), 6500);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabId);
+      });
+      ["signupTab", "videoTab", "signinTab", "ownerTab"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== tabId);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRoom = urlParams.get("room");
+    if (initialRoom) {
+      document.getElementById("vcRoom").value = initialRoom;
+      switchTab("videoTab");
+    } else {
+      document.getElementById("vcRoom").value = "CoopRoom-" + String(Date.now()).slice(-5);
+    }
+
+    function buildVideoRoomUrl(roomSlug, displayName, qualityMode) {
+      const cfg = getCfg();
+      const baseServer = (cfg.videoServer || "https://meet.jit.si").replace(/\/$/, "");
+      const cleanRoom = (roomSlug || ("CoopRoom-" + String(Date.now()).slice(-5))).replace(/[^a-zA-Z0-9_-]/g, "");
+      const hashParts = [
+        `config.prejoinPageEnabled=false`,
+        `config.disableDeepLinking=true`,
+        `config.enableLayerSuspension=true`
+      ];
+      if (qualityMode === "audio") {
+        hashParts.push(`config.startWithVideoMuted=true`);
+      } else {
+        const res = parseInt(qualityMode || "720", 10) || 720;
+        hashParts.push(`config.resolution=${res}`);
+        hashParts.push(`config.constraints.video.height.ideal=${res}`);
+        hashParts.push(`config.startWithVideoMuted=false`);
+      }
+      if (displayName) {
+        hashParts.push(`userInfo.displayName="${encodeURIComponent(displayName)}"`);
+      }
+      return `${baseServer}/${cleanRoom}#${hashParts.join("&")}`;
+    }
+
+    function launchVideoRoom(roomName, displayName) {
+      const qualityMode = document.getElementById("vcQuality").value;
+      const cleanRoom = (roomName || ("CoopRoom-" + String(Date.now()).slice(-5))).replace(/[^a-zA-Z0-9_-]/g, "");
+      const roomUrl = buildVideoRoomUrl(cleanRoom, displayName, qualityMode);
+      document.getElementById("vcRoom").value = cleanRoom;
+      document.getElementById("liveRoomLabel").textContent = cleanRoom;
+      document.getElementById("openFullVideoLink").href = roomUrl;
+      document.getElementById("videoIframe").src = roomUrl;
+      document.getElementById("videoActiveBox").classList.remove("hidden");
+      incCallCount();
+
+      const cfg = getCfg();
+      if (cfg.videoOfferUrl) {
+        const sep = cfg.videoOfferUrl.includes("?") ? "&" : "?";
+        window.open(`${cfg.videoOfferUrl}${sep}room=${encodeURIComponent(cleanRoom)}`, "_blank");
+      }
+    }
+
+    document.getElementById("startVideoBtn").addEventListener("click", () => {
+      const dispName = document.getElementById("vcName").value.trim() || (currentMember ? currentMember.name : "Coop Guest");
+      const room = document.getElementById("vcRoom").value.trim() || ("CoopRoom-" + String(Date.now()).slice(-5));
+      launchVideoRoom(room, dispName);
+      showAlert(`Started Coop HD Video Room: ${room}`);
+    });
+
+    document.getElementById("copyVideoInviteBtn").addEventListener("click", async () => {
+      const room = (document.getElementById("vcRoom").value.trim() || ("CoopRoom-" + String(Date.now()).slice(-5))).replace(/[^a-zA-Z0-9_-]/g, "");
+      const baseUrl = window.location.href.split("?")[0];
+      const inviteLink = `${baseUrl}?room=${encodeURIComponent(room)}`;
+      try {
+        await navigator.clipboard.writeText(`Join my Free Coop HD Video Call: ${inviteLink}`);
+        showAlert("Coop HD Video Call invite link copied!");
+      } catch {
+        alert(inviteLink);
+      }
+    });
+
+    document.getElementById("endVideoBtn").addEventListener("click", () => {
+      document.getElementById("videoIframe").src = "about:blank";
+      document.getElementById("videoActiveBox").classList.add("hidden");
+    });
+
+    function calcSelectedAddons() {
+      const selected = [];
+      let total = 0;
+      document.querySelectorAll(".addon-chk:checked").forEach(chk => {
+        const price = parseFloat(chk.dataset.price || "0");
+        selected.push({ name: chk.dataset.name, price });
+        total += price;
+      });
+      return { selected, total };
+    }
+
+    document.querySelectorAll(".addon-chk").forEach(chk => {
+      chk.addEventListener("change", () => {
+        const { total } = calcSelectedAddons();
+        const disp = document.getElementById("totalDisplay");
+        disp.textContent = total === 0 ? "$0.00 (100% Free)" : `$${total.toFixed(2)} (Optional Extras)`;
+        disp.style.color = total === 0 ? "var(--coop-green)" : "var(--coop-gold)";
+      });
+    });
+
+    let currentMember = null;
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("suName").value.trim();
+      const contact = document.getElementById("suContact").value.trim().toLowerCase();
+      const pin = document.getElementById("suPin").value.trim();
+      const lane = document.getElementById("suNumberChoice").value;
+      const zip = document.getElementById("suZip").value.trim();
+      const { selected, total } = calcSelectedAddons();
+
+      const users = getUsers();
+      if (users.some(u => u.contact === contact)) {
+        showAlert("This phone/email already has a Coop account. Tap Member Sign In.", true);
+        return;
+      }
+
+      const suffix = String(Date.now()).slice(-6);
+      const ticket = "COOP-" + suffix;
+      const videoRoom = "CoopVideo-" + suffix;
+      const user = {
+        ticket,
+        videoRoom,
+        name,
+        contact,
+        pin,
+        lane,
+        zip,
+        addons: selected,
+        total,
+        createdAt: new Date().toISOString()
+      };
+
+      users.push(user);
+      saveUsers(users);
+
+      const cfg = getCfg();
+      if (cfg.webhookUrl) {
+        try {
+          await fetch(cfg.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(user)
+          });
+        } catch (err) {
+          console.warn("Webhook error:", err);
+        }
+      }
+
+      e.target.reset();
+      document.getElementById("totalDisplay").textContent = "$0.00 (100% Free)";
+      openMemberDashboard(user);
+      switchTab("signinTab");
+
+      if (cfg.partnerUrl) {
+        showAlert(`Coop account created (${ticket})! Opening carrier activation step...`);
+        const sep = cfg.partnerUrl.includes("?") ? "&" : "?";
+        window.open(`${cfg.partnerUrl}${sep}subid=${encodeURIComponent(ticket)}`, "_blank");
+      } else {
+        showAlert(`Welcome to Coop (${ticket})! Your $0.00 Free Phone & HD Video Room are active.`);
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const contact = document.getElementById("liContact").value.trim().toLowerCase();
+      const pin = document.getElementById("liPin").value.trim();
+      const user = getUsers().find(u => u.contact === contact && u.pin === pin);
+      if (!user) {
+        showAlert("Phone/email or Coop PIN did not match. Try again or join free.", true);
+        return;
+      }
+      openMemberDashboard(user);
+      showAlert(`Signed in to Coop as ${user.name}.`);
+    });
+
+    function openMemberDashboard(user) {
+      currentMember = user;
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("memberDash").classList.remove("hidden");
+      document.getElementById("mName").textContent = user.name;
+      document.getElementById("mTicket").textContent = user.ticket;
+      document.getElementById("mLane").textContent = user.lane;
+      document.getElementById("mVideoRoom").textContent = user.videoRoom || ("CoopVideo-" + user.ticket.replace("COOP-", ""));
+      document.getElementById("mZip").textContent = user.zip || "US";
+      document.getElementById("mAddons").textContent = user.addons.length
+        ? user.addons.map(a => `${a.name} ($${a.price})`).join(", ")
+        : "None ($0.00 Real Free Plan)";
+      document.getElementById("mTotal").textContent = `$${user.total.toFixed(2)}`;
+
+      const cfg = getCfg();
+      const payBox = document.getElementById("payoutLinksBox");
+      const payBtns = document.getElementById("payoutButtons");
+      payBtns.innerHTML = "";
+      if (user.total > 0 && (cfg.cashApp || cfg.payPal)) {
+        payBox.classList.remove("hidden");
+        if (cfg.cashApp) {
+          const tag = cfg.cashApp.replace(/^\$/, "");
+          const a = document.createElement("a");
+          a.href = `https://cash.app/$${encodeURIComponent(tag)}/${user.total.toFixed(2)}`;
+          a.target = "_blank";
+          a.className = "btn btn-gold";
+          a.style.width = "auto";
+          a.style.textDecoration = "none";
+          a.textContent = `Pay $${user.total.toFixed(2)} via Cash App`;
+          payBtns.appendChild(a);
+        }
+        if (cfg.payPal) {
+          const base = cfg.payPal.replace(/\/$/, "");
+          const a = document.createElement("a");
+          a.href = `${base}/${user.total.toFixed(2)}`;
+          a.target = "_blank";
+          a.className = "btn btn-accent";
+          a.style.width = "auto";
+          a.style.textDecoration = "none";
+          a.textContent = `Pay $${user.total.toFixed(2)} via PayPal`;
+          payBtns.appendChild(a);
+        }
+      } else {
+        payBox.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("launchMemberVideoBtn").addEventListener("click", () => {
+      if (!currentMember) return;
+      const room = currentMember.videoRoom || ("CoopVideo-" + currentMember.ticket.replace("COOP-", ""));
+      document.getElementById("vcName").value = currentMember.name;
+      switchTab("videoTab");
+      launchVideoRoom(room, currentMember.name);
+    });
+
+    document.getElementById("copyMemberTicketBtn").addEventListener("click", async () => {
+      if (!currentMember) return;
+      const baseUrl = window.location.href.split("?")[0];
+      const room = currentMember.videoRoom || ("CoopVideo-" + currentMember.ticket.replace("COOP-", ""));
+      const txt = `Coop's Free Phone & HD Video Ticket: ${currentMember.ticket}
+Name: ${currentMember.name}
+Plan: ${currentMember.lane}
+HD Video Call Link: ${baseUrl}?room=${encodeURIComponent(room)}
+Total Due: $${currentMember.total.toFixed(2)}`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showAlert("Coop ticket & HD video link copied!");
+      } catch {
+        alert(txt);
+      }
+    });
+
+    document.getElementById("logoutMemberBtn").addEventListener("click", () => {
+      currentMember = null;
+      document.getElementById("memberDash").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+      document.getElementById("loginForm").reset();
+    });
+
+    document.getElementById("ownerLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("ownerPinInput").value.trim() !== OWNER_PIN) {
+        showAlert("Incorrect Owner PIN.", true);
+        return;
+      }
+      document.getElementById("ownerLockBox").classList.add("hidden");
+      document.getElementById("ownerPanel").classList.remove("hidden");
+      loadOwnerPanel();
+    });
+
+    function loadOwnerPanel() {
+      const cfg = getCfg();
+      document.getElementById("cfgPartnerUrl").value = cfg.partnerUrl;
+      document.getElementById("cfgVideoOfferUrl").value = cfg.videoOfferUrl || "";
+      document.getElementById("cfgVideoServer").value = cfg.videoServer || "https://meet.jit.si";
+      document.getElementById("cfgBounty").value = cfg.bountyPerSignup;
+      document.getElementById("cfgCashApp").value = cfg.cashApp;
+      document.getElementById("cfgPayPal").value = cfg.payPal;
+      document.getElementById("cfgWebhook").value = cfg.webhookUrl;
+
+      const users = getUsers();
+      const addonsTotal = users.reduce((s, u) => s + (u.total || 0), 0);
+      const bountyTotal = users.length * (parseFloat(cfg.bountyPerSignup) || 0);
+
+      document.getElementById("statUsers").textContent = users.length;
+      document.getElementById("statCalls").textContent = getCallCount();
+      document.getElementById("statBounty").textContent = `$${bountyTotal.toFixed(2)}`;
+      document.getElementById("statAddons").textContent = `$${addonsTotal.toFixed(2)}`;
+
+      const listEl = document.getElementById("ownerEntriesList");
+      if (!users.length) {
+        listEl.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;">No Coop sign-ups logged yet.</p>';
+        return;
+      }
+      listEl.innerHTML = users.slice().reverse().map(u => `
+        <div class="entry-card">
+          <div><strong style="color:var(--coop-blue);">${u.ticket}</strong> — ${u.name} (${u.contact})</div>
+          <div>Plan: ${u.lane} | Area: ${u.zip || "US"}</div>
+          <div>HD Video Room: <code>${u.videoRoom || "CoopVideo"}</code></div>
+          <div>Extras: ${u.addons.length ? u.addons.map(a => a.name).join(", ") : "Real Free Plan ($0.00)"} | Due: <strong>$${u.total.toFixed(2)}</strong></div>
+          <div style="color:var(--muted);font-size:0.78rem;">${u.createdAt}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("saveOwnerCfgBtn").addEventListener("click", () => {
+      saveCfg({
+        partnerUrl: document.getElementById("cfgPartnerUrl").value.trim(),
+        videoOfferUrl: document.getElementById("cfgVideoOfferUrl").value.trim(),
+        videoServer: document.getElementById("cfgVideoServer").value.trim() || "https://meet.jit.si",
+        bountyPerSignup: parseFloat(document.getElementById("cfgBounty").value) || 0,
+        cashApp: document.getElementById("cfgCashApp").value.trim(),
+        payPal: document.getElementById("cfgPayPal").value.trim(),
+        webhookUrl: document.getElementById("cfgWebhook").value.trim()
+      });
+      loadOwnerPanel();
+      showAlert("Coop payout & HD video settings saved!");
+    });
+
+    document.getElementById("exportCsvOwnerBtn").addEventListener("click", () => {
+      const users = getUsers();
+      const headers = ["ticket", "videoRoom", "name", "contact", "lane", "zip", "total", "createdAt"];
+      const rows = [headers.join(",")].concat(
+        users.map(u => headers.map(h => `"${String(u[h] ?? "").replace(/"/g, '""')}"`).join(","))
+      );
+      const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "coops_free_phone_video_signups.csv";
+      a.click();
+    });
+
+    document.getElementById("lockOwnerBtn").addEventListener("click", () => {
+      document.getElementById("ownerPanel").classList.add("hidden");
+      document.getElementById("ownerLockBox").classList.remove("hidden");
+      document.getElementById("ownerLoginForm").reset();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>

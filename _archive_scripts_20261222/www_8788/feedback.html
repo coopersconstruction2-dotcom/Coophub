@@ -1,0 +1,64 @@
+<!doctype html>
+<html data-division="main" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coop Feedback &amp; Ideas</title>
+<style id="coop-division-theme">
+  :root {
+    --bg: #070b14; --surface: #0e1626; --surface-2: #152036;
+    --text: #f3f7ff; --muted: #93a6c4; --border: rgba(255,255,255,0.14);
+    --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.16); --radius: 14px;
+  }
+  .coop-mast {
+    display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 0 14px 0;
+    border:1px solid var(--border); border-radius:var(--radius);
+    background:linear-gradient(135deg, var(--surface-2), var(--surface));
+    color:var(--text); font-family:system-ui,-apple-system,sans-serif;
+  }
+  .coop-mast-badge {
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent);
+    font-weight:700; flex:0 0 auto;
+  }
+  .coop-mast-title { font-size:0.95rem; font-weight:700; letter-spacing:0.03em; }
+  .coop-mast-sub { font-size:0.75rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="coop-mast" data-brand="coop-lion-earth">
+  <div class="coop-mast-badge">🦁🌍</div>
+  <div><div class="coop-mast-title">COOP FEEDBACK</div><div class="coop-mast-sub">Shared $1M+ Design Standard · Gold/Obsidian Division</div></div>
+</div>
+
+  <h1>Coop Feedback, Complaints &amp; Ideas</h1>
+  <form id="coop-feedback-form">
+    <select name="kind" required>
+      <option value="idea">Idea / Feature Request</option>
+      <option value="complaint">Complaint / Something Went Wrong</option>
+      <option value="outage">Service / Tunnel Issue</option>
+    </select>
+    <input name="room_or_service" placeholder="Service or room (e.g. phone_video, 8788, remodel)" />
+    <input name="competitor_ref" placeholder="Competitor quote (optional, for 5% floor check)" />
+    <input name="contact" placeholder="Contact (optional)" />
+    <textarea name="message" placeholder="Tell us what happened or what to build..." required></textarea>
+    <button type="submit">Send to Coop</button>
+    <div id="coop-feedback-status"></div>
+  </form>
+  <script>
+    document.getElementById("coop-feedback-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const out = await res.json();
+      document.getElementById("coop-feedback-status").textContent =
+        out.ok ? `Logged (#${out.id}). We got your note.` : (out.error || "Could not send.");
+      if (out.ok) e.target.reset();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,975 @@
+===== COOP COMPLETE PAID-WORK INSPECTION =====
+TIME: 2026-12-11 07:31:48
+ROOT: /data/data/com.termux/files/home/coop
+APP: /data/data/com.termux/files/home/coop/app
+
+===== 1. RELEVANT FILE INVENTORY =====
+.agents/skills/taskmarket/reference/payments.md BYTES: 32520
+.agents/skills/taskmarket/reference/payout-gate.md BYTES: 16608
+.agents/skills/taskmarket/reference/split-acceptance.md BYTES: 2490
+.agents/skills/taskmarket/reference/worker-requirements.md BYTES: 53523
+COOP_COMPLETION_ASSIGNMENT.txt BYTES: 2425
+COOP_LIVE_EXECUTION_ASSIGNMENT.txt BYTES: 3008
+coop_action_dispatcher.py BYTES: 2652
+coop_background.py BYTES: 10668
+coop_background.py.bak BYTES: 10489
+coop_background.sqlite3 BYTES: 7372800
+coop_brain.py BYTES: 5981
+coop_discovery_pipeline.py BYTES: 1444
+coop_discovery_restore_3177.zip BYTES: 346
+coop_gig_discovery.py BYTES: 10709
+coop_git_worker.py BYTES: 4001
+coop_payout_bridge.py BYTES: 4367
+coop_payout_tracker.py BYTES: 2616
+coop_promotedby_feed.py BYTES: 3102
+coop_worker.py BYTES: 8598
+coop_worker.sqlite3 BYTES: 20480
+execute_dynamic_deal.py BYTES: 3635
+execute_self_blueprint.py BYTES: 2798
+gig_discovery_results.json BYTES: 4062
+logs/background.jsonl BYTES: 6616973
+logs/coop_background_console.log BYTES: 9701
+private/checkpoints/gig_discovery_to_prospects_20261209T002915172022Z.sqlite3 BYTES: 77824
+private/repair_backups/20261207_093211/coop_background.py BYTES: 9700
+private/repair_reports/dispatch_queue_latest.json BYTES: 397
+private/worker.key BYTES: 44
+setup_action_dispatcher.py BYTES: 4372
+
+===== 2. PYTHON SOURCE REFERENCES =====
+
+FILE: backup_db.py
+5: src_path = Path("/data/data/com.termux/files/home/coop/output/real_earnings.sqlite3")
+13: dst_path = backup_dir / f"real_earnings_{stamp}.sqlite3"
+
+FILE: coop.py
+2: """Coop local starter: prospects, ranking, drafts, and outcome learning. No network actions."""
+12: DB=Path(os.environ.get('COOP_WORKER_DATABASE', str(ROOT/'coop.sqlite3')))
+13: KEY_FILE=Path(os.environ.get('COOP_WORKER_KEY_FILE', str(DB.parent/'private'/'worker.key')))
+14: QUEUE=ROOT/'opportunity_queue.csv'
+24: tables = [r[0] for r in c.execute(
+29: columns = [r[1] for r in c.execute(f'PRAGMA table_info({quoted_table})')]
+32: row = c.execute(
+87: try: rows=c.execute(f"SELECT id,{','.join(fields)} FROM {table}").fetchall()
+95: if updates: c.execute(f"UPDATE {table} SET {','.join(updates)} WHERE id=?", (*values,row['id']))
+110: c.executescript('''
+111: CREATE TABLE IF NOT EXISTS prospects(id INTEGER PRIMARY KEY, name TEXT UNIQUE, website TEXT, source_url TEXT, contact_route TEXT, fit_evidence TEXT, unknowns TEXT, status TEXT, already_contacted INTEGER DEFAULT 0, paid_buyer_confirmed INTEGER DEFAULT 0, score INTEGER DEFAULT 0, tier TEXT DEFAULT '',
+112: CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, prospect_id INTEGER, kind TEXT, note TEXT, source TEXT, verified INTEGER DEFAULT 0, created_at TEXT);
+113: CREATE TABLE IF NOT EXISTS drafts(id INTEGER PRIMARY KEY, prospect_id INTEGER, channel TEXT, recipient TEXT, subject TEXT, body TEXT, status TEXT DEFAULT 'draft_only', created_at TEXT);
+114: CREATE TABLE IF NOT EXISTS outcomes(id INTEGER PRIMARY KEY, prospect_id INTEGER, outcome TEXT, evidence TEXT, lesson TEXT, verified INTEGER DEFAULT 0, created_at TEXT);
+128: old=c.execute('SELECT id FROM prospects WHERE lower(name)=lower(?)',(r['name'],)).fetchone()
+131: c.execute('UPDATE prospects SET website=?,source_url=?,contact_route=?,fit_evidence=?,unknowns=?,status=?,already_contacted=max(already_contacted,?),paid_buyer_confirmed=max(paid_buyer_confirmed,?),last_updated=? WHERE id=?', (r['website'],r['source_url'],r['contact_route'],r['fit_evidence'],r['unkn
+134: c.execute('INSERT INTO prospects(name,website,source_url,contact_route,fit_evidence,unknowns,status,already_contacted,paid_buyer_confirmed,last_updated) VALUES(?,?,?,?,?,?,?,?,?,?)',vals); added+=1
+139: if r['status']=='research_source': return 0,'NOT_A_PROSPECT','Directory/source only'
+149: def opportunities(_):
+150: with connect() as c: rows=c.execute('SELECT * FROM prospects').fetchall()
+151: if not rows: print('No prospect records. Run: python coop.py setup'); return
+161: r=c.execute('SELECT * FROM prospects WHERE lower(name)=lower(?)',(a.name,)).fetchone()
+162: if not r: raise SystemExit(f"Prospect '{a.name}' not found. Run: python coop.py opportunities")
+164: raise SystemExit('HOLD: this prospect is already marked contacted. Do not create a repeat pitch automatically; verify reply/status first.')
+170: cur=c.execute('INSERT INTO drafts(prospect_id,channel,recipient,subject,body,created_at) VALUES(?,?,?,?,?,?)',(r['id'],a.channel,r['contact_route'],encrypt(subject),encrypt(body),datetime.now(timezone.utc).isoformat()))
+175: with connect() as c: rows=c.execute('SELECT d.*,p.name FROM drafts d LEFT JOIN prospects p ON p.id=d.prospect_id ORDER BY d.id DESC').fetchall()
+183: p=c.execute('SELECT id FROM prospects WHERE lower(name)=lower(?)',(a.name,)).fetchone()
+184: if not p: raise SystemExit('Prospect not found; add it through the queue first.')
+185: c.execute('INSERT INTO outcomes(prospect_id,outcome,evidence,lesson,verified,created_at) VALUES(?,?,?,?,?,?)',(p['id'],a.outcome,encrypt(a.evidence),encrypt(a.lesson),int(a.verified),datetime.now(timezone.utc).isoformat()))
+186: c.execute('INSERT INTO notes(prospect_id,kind,note,source,verified,created_at) VALUES(?,?,?,?,?,?)',(p['id'],'outcome',encrypt(f"Outcome: {a.outcome}. Lesson: {a.lesson}"),encrypt(a.evidence),int(a.verified),datetime.now(timezone.utc).isoformat()))
+188: c.execute('UPDATE prospects SET status=?, already_contacted=1,last_updated=? WHERE id=?',(a.outcome,datetime.now(timezone.utc).isoformat(),p['id']))
+193: rows=c.execute('SELECT p.name,o.outcome,o.evidence,o.lesson,o.verified,o.created_at FROM outcomes o JOIN prospects p ON p.id=o.prospect_id ORDER BY o.id DESC').fetchall()
+194: if not rows: print('No outcomes recorded yet. Coop learns as real outcomes are entered.'); return
+200: c.execute('INSERT INTO memory(topic,content,source,verified,active,created_at,updated_at) VALUES(?,?,?,?,?,?,?)',
+206: with connect() as c: rows=c.execute('SELECT * FROM memory WHERE active=1 ORDER BY id DESC').fetchall()
+218: with connect() as c: rows=c.execute('SELECT * FROM memory ORDER BY id').fetchall()
+229: p=argparse.ArgumentParser(description='Coop local worker MVP; never sends messages or makes payments.')
+231: s.add_parser('setup',help='create local database and import starter prospect queue').set_defaults(fn=lambda a: seed())
+232: s.add_parser('opportunities',help='rank and show current prospects').set_defaults(fn=opportunities)
+238: x=s.add_parser('log-outcome',help='record actual reply/result for learning'); x.add_argument('--name',required=True); x.add_argument('--outcome',choices=['researched','contacted_unconfirmed','replied','agreed','delivered','invoiced','paid_confirmed','rejected','no_response','unknown'],required=True)
+
+FILE: coop_action_dispatcher.py
+8: def dispatch_next_ready_action():
+11: cur.execute("PRAGMA journal_mode=WAL;")
+13: cur.execute(
+17: WHERE current_state IN ('ready_for_owner_approval', 'approved')
+24: print("[*] No tasks currently queued for active dispatch.")
+32: print("         EXECUTING AUTONOMOUS ACTION DISPATCH")
+43: print("[ACTION] Simulating Direct Pitch Submission / Outreach Dispatch:")
+47: print("[ACTION] Payload rendered and pushed to active dispatch buffer.")
+51: cur.execute(
+54: SET current_state = 'dispatched_and_active'
+60: cur.execute(
+63: VALUES (?, ?, 'dispatched_and_active', 'coop_action_dispatcher', ?);
+65: (task_id, current_state, f"Autonomously executed active dispatch action for {target_name}"),
+72: print(f"[+] Task {task_id} state updated to 'dispatched_and_active'.")
+77: dispatch_next_ready_action()
+
+FILE: coop_action_pack.py
+14: conn.execute("PRAGMA journal_mode=WAL;")
+19: conn.execute(
+28: approval_status TEXT DEFAULT 'pending_owner_approval',
+40: cur.execute(
+46: WHERE d.approval_gate = 'approved';
+54: exists = cur.execute(
+69: cur.execute(
+72: (task_id, deal_uuid, target_entity, channel_type, proposal_text, approval_status, created_at)
+73: VALUES (?, ?, ?, ?, ?, 'pending_owner_approval', ?);
+96: rows = cur.execute(
+100: WHERE approval_status = 'pending_owner_approval'
+112: cur.execute(
+115: SET approval_status = 'approved_for_manual_send',
+121: cur.execute(
+124: SELECT COALESCE(task_id, 0), 'dispatched_and_active', 'approved_for_manual_send', 'owner_cli', ?
+139: task_states = cur.execute(
+142: decisions_count = cur.execute("SELECT COUNT(*) FROM coop_executive_decisions;").fetchone()[0]
+143: queue_states = cur.execute(
+144: "SELECT approval_status, COUNT(*) FROM coop_outreach_queue GROUP BY approval_status;"
+156: parser = argparse.ArgumentParser(description="Coop local execution & approval helper")
+
+FILE: coop_actions.py
+7: RISKY = ('send', 'buy', 'pay', 'purchase', 'delete', 'remove', 'submit', 'confirm', 'order', 'transfer')
+96: raise PermissionError(f'"{label}" looks risky; needs owner approval (--approve)')
+
+FILE: coop_ai_intake.py
+34: re.compile(r"\b(?:mlops|machine\s+learning|data\s+(?:architect|scientist|engineer)|automation|python|pipeline)\b", re.I),
+55: "task_type", "target_key", "payload_json", "assignment_summary",
+76: if "prep_opp_draft.py" in text or str(record.get("target_key") or "").startswith("opportunity:"):
+97: conn.execute("PRAGMA journal_mode=WAL;")
+98: conn.execute("PRAGMA synchronous=NORMAL;")
+103: rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
+109: conn.execute(
+144: conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_name} {col_def}")
+145: conn.execute(f"CREATE INDEX IF NOT EXISTS idx_{table}_ai_ready ON {table} (status, is_ai, score DESC, id ASC)")
+160: cur = conn.execute(
+187: row = conn.execute(
+198: updated = conn.execute(
+212: if target.startswith("opportunity:"):
+215: opp_cols = _table_columns(conn, "opportunities")
+216: want = [c for c in ("title", "source", "assignment_summary", "draft_output", "status") if c in opp_cols]
+218: row = conn.execute(
+219: f"SELECT {', '.join(want)} FROM opportunities WHERE id = ?",
+232: rows = conn.execute(f"SELECT {', '.join(select_cols)} FROM {table} ORDER BY id ASC LIMIT ?", (int(limit),)).fetchall()
+252: rows = conn.execute(f"SELECT {', '.join(fetch_cols)} FROM {table}").fetchall()
+260: conn.execute(
+266: conn.execute(
+
+FILE: coop_background.py
+4: """Coop background scheduler with atomic SQLite leases and crash recovery."""
+9: DB=Path(os.environ.get("COOP_BACKGROUND_DB",str(ROOT/"coop_background.sqlite3")))
+10: LOG=Path(os.environ.get("COOP_BACKGROUND_LOG",str(ROOT/"logs"/"background.jsonl")))
+22: "public_opportunity_research": {
+26: "argv": [_sys.executable, str(APP_DIR / "coop_discovery_pipeline.py"), "--output-json", str(APP_DIR / "gig_discovery_results.json")],
+48: "dispatcher_once": {
+51: "argv": [_sys.executable, str((APP_DIR / "coop_dispatcher.py") if (APP_DIR / "coop_dispatcher.py").exists() else (APP_DIR / "coop_tasks.py")), "list"],
+58: "safe_discovery_sync": {
+61: "argv": [_sys.executable, str(APP_DIR / "coop_safe_discovery_sync.py"), "--apply"],
+76: c.execute("PRAGMA busy_timeout=30000")
+77: c.execute("""CREATE TABLE IF NOT EXISTS jobs(
+81: c.execute("""CREATE TABLE IF NOT EXISTS run_events(
+85: cols={r[1] for r in c.execute("PRAGMA table_info(jobs)")}
+87: if name not in cols: c.execute(f"ALTER TABLE jobs ADD COLUMN {name} {decl}")
+89: c.execute("INSERT OR IGNORE INTO jobs(name,interval_seconds,enabled,next_run) VALUES(?,?,?,?)",(name,int(cfg["interval"]),int(JOB_DEFAULTS.get(name,1)),stamp()))
+100: c.execute("BEGIN IMMEDIATE")
+101: row=c.execute("SELECT enabled,next_run,lease_until,running_since,running_token FROM jobs WHERE name=?",(name,)).fetchone()
+104: c.execute("ROLLBACK"); return None
+105: cur=c.execute("UPDATE jobs SET lease_owner=?,lease_until=?,running_since=?,running_token=[REDACTED],attempts=attempts+1,last_started=? WHERE name=? AND (lease_until IS NULL OR lease_until<=?) AND (running_token IS NULL OR (running_since IS NOT NULL AND running_since<=?))",(owner,expiry,current,owner
+106: if cur.rowcount!=1: c.execute("ROLLBACK"); return None
+107: c.execute("COMMIT"); return owner
+109: try:c.execute("ROLLBACK")
+116: c.execute("BEGIN IMMEDIATE")
+117: cur=c.execute("UPDATE jobs SET last_run=?,last_exit_code=?,last_summary=?,next_run=?,lease_owner=NULL,lease_until=NULL,running_since=NULL,running_token=[REDACTED] WHERE name=? AND lease_owner=? AND running_token=[REDACTED],(stamp(finished),code,summary[-3000:],stamp(finished+timedelta(seconds=int(JO
+119: c.execute("INSERT INTO run_events(job_name,started_at,finished_at,exit_code,summary) VALUES(?,?,?,?,?)",(name,stamp(started),stamp(finished),code,summary[-3000:]))
+120: c.execute("COMMIT")
+122: try:c.execute("ROLLBACK")
+162: try: rows=c.execute("SELECT * FROM jobs ORDER BY name").fetchall()
+169: print(f"Coop lease scheduler started. DB={DB}; poll={a.poll_seconds}s. Ctrl-C to stop.")
+170: log({"event":"scheduler_started","at":stamp(),"poll_seconds":a.poll_seconds})
+174: try: due=[r[0] for r in c.execute("SELECT name FROM jobs WHERE enabled=1 AND next_run<=? AND (lease_until IS NULL OR lease_until<=?) ORDER BY next_run",(stamp(),stamp())).fetchall()]
+187: log({"event": "scheduler_job_exception",
+190: print(f"Scheduler error logging failed: {log_exc}",
+194: log({"event": "scheduler_cycle_failed",
+197: print(f"Scheduler cycle log failed: {log_exc}",
+199: print(f"Scheduler cycle failures: {failures}",
+203: log({"event":"scheduler_stopped","at":stamp()}); print("Coop background scheduler stopped.")
+
+FILE: coop_brain.py
+43: class CoopBrain:
+102: def learn(self, hypothesis: Hypothesis, prediction: str, outcome: str) -> dict[str, Any]:
+
+FILE: coop_control.py
+9: DB = Path(os.environ.get('COOP_WORKER_DATABASE', str(ROOT / 'coop.sqlite3')))
+10: KEY = Path(os.environ.get('COOP_WORKER_KEY_FILE', str(DB.parent / 'private' / 'worker.key')))
+39: return {"product":"Coop","foundation_version":"1.0.0","current_increment":18,"purpose":"Local-first assistant foundation: control, verification, evidence-backed learning, and continuity.","completed":["Increment 17 evidence-led opportunity ranking","Increment 18 encrypted local memory/drafts/outcome
+46: out['integrity']=c.execute('PRAGMA integrity_check').fetchone()[0]
+47: tables={r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+48: for t in ('prospects','drafts','outcomes','memory','notes','leads','approvals','control_events'):
+49: if t in tables: out['counts'][t]=c.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0]
+60: modules=['coop.py','coop_worker.py','coop_learning.py','rank_opportunities.py','coop_ai_adapter.py','start_coop.py','Coop_Mobile_Workbench.html']
+67: files=[ROOT/x for x in ('coop.py','coop_worker.py','coop_learning.py','rank_opportunities.py','coop_ai_adapter.py','start_coop.py','coop_control.py','coop_tasks.py')]
+80: p=subprocess.run([sys.executable,'-m','unittest','discover','-s','tests','-v'],cwd=test_root,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=90)
+98: c.execute('CREATE TABLE IF NOT EXISTS control_events(id INTEGER PRIMARY KEY, at TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL)')
+99: c.execute('INSERT INTO control_events(at,action,detail) VALUES(?,?,?)',(now(),action,detail))
+113: target=kd/'worker.key'; shutil.copy2(KEY,target)
+116: record={"created_at":now(),"database_source":safe_rel(DB),"database_sha256":sha256(out/'coop.sqlite3'),"key_included":copied_key,"key_sha256":sha256(out/'private'/'worker.key') if copied_key else None,"note":"Private local recovery snapshot. Treat this folder as sensitive because it contains the enc
+125: try: rows=c.execute('SELECT at,action,detail FROM control_events ORDER BY id DESC LIMIT 50').fetchall()
+133: required=['coop.py','coop_worker.py','coop_learning.py','rank_opportunities.py','coop_ai_adapter.py','start_coop.py','coop_control.py','coop_tasks.py','Coop_Mobile_Workbench.html']
+142: "not_verified_or_not_enabled":["installed Android application", "background execution on Android", "live AI API connectivity", "automatic external messages or payments"],
+
+FILE: coop_discovery_pipeline.py
+2: """On-demand discovery runner + prospect sync when bridge module is present."""
+10: DISCOVERY = APP / "coop_gig_discovery.py"
+11: BRIDGE = APP / "coop_discovery_prospect_bridge.py"
+12: RESULTS = APP / "gig_discovery_results.json"
+16: if DISCOVERY.is_symlink() or not DISCOVERY.is_file():
+17: print("BLOCKED: discovery script missing or symlinked", file=sys.stderr)
+24: [sys.executable, str(DISCOVERY), "--output-json", str(RESULTS)],
+30: print(f"BLOCKED: discovery exited {run.returncode}; prospect sync not run", file=sys.stderr)
+40: print("BLOCKED: prospect bridge sync failed", file=sys.stderr)
+43: print("PIPELINE=PASS; discovery candidates synced")
+
+FILE: coop_gig_discovery.py
+2: """Coop public-page discovery compatibility restoration.
+5: submit forms, send messages, solve CAPTCHAs, or handle payments. Results are
+29: "earnie.online", "www.earnie.online",
+45: "payout_signals": (
+46: ("paypal", 2), ("weekly payment", 2), ("paid", 1),
+47: ("payout", 2), ("payment", 1),
+101: headers={"User-Agent": "CoopPublicGigDiscovery/1.1 (read-only public-page inspection)"},
+134: if profile.get("prefer_paypal", True) and "paypal" in text:
+136: reasons.append("PayPal mentioned (+2); payout terms still need review")
+137: if "cash app" in text:
+139: reasons.append("Cash App mentioned (+2); verify directly before relying on it")
+152: connection.execute("PRAGMA busy_timeout=5000")
+153: connection.execute(
+154: """CREATE TABLE IF NOT EXISTS opportunities (
+165: connection.execute(
+166: """CREATE TABLE IF NOT EXISTS payouts (
+168: opportunity_id INTEGER,
+174: FOREIGN KEY(opportunity_id) REFERENCES opportunities(id)
+177: connection.execute(
+178: """CREATE TABLE IF NOT EXISTS gig_discovery (
+214: "Public-page discovery only; review eligibility, task availability, "
+215: "rate, payment method, and terms. Evidence: " + "; ".join(reasons[:8])
+218: connection.execute(
+219: """INSERT OR IGNORE INTO opportunities
+224: connection.execute(
+225: """INSERT INTO gig_discovery
+241: "note": "Candidate only; no task or earnings confirmed.",
+267: print("  Candidate only; no task or earnings confirmed.")
+268: print(f"\nSaved public-page discovery results to {DB}. Owner-confirmed payout ledger remains separate.")
+275: parser.add_argument("--output-json", default="gig_discovery_results.json")
+
+FILE: coop_git_worker.py
+53: raise ValueError("The live Coop application directory is not an eligible project.")
+85: "- No tests or project code executed.",
+93: from coop_brain_task_adapter import review_waiting_task
+96: brain_note = (review_waiting_task or (lambda *args, **kwargs: None))(int(task_id), title, details)
+97: report.extend(["", "BRAIN REVIEW:", str(brain_note)])
+101: "BRAIN REVIEW NOT RUN:",
+
+FILE: coop_home.py
+8: DB_PATH = Path("/data/data/com.termux/files/home/coop/output/real_earnings.sqlite3")
+14: conn.execute(
+42: rows = conn.execute(
+52: conn.execute(
+65: f"<div style='margin:6px 0;padding:8px;background:#1e242b;border-radius:6px;'>"
+77: body {{ font-family: sans-serif; background: #11161c; color: #f0f4f8; margin: 16px; }}
+78: pre {{ background: #182028; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }}
+80: input {{ width: 72%; background: #1e242b; color: #fff; }}
+81: button {{ background: #2b7de9; color: #fff; cursor: pointer; }}
+91: <button type="submit">Send</button>
+
+FILE: coop_hustle_bridge.py
+25: return clean[:50] or "opportunity"
+49: def write_work_packet(lead_id, prospect_id, title, company, url, tags, read_summary, body) -> Path:
+51: fname = f"lead_{slugify(str(lead_id))}_p{prospect_id}_{slugify(company)}.md"
+56: f"- **Prospect ID:** {prospect_id}\n"
+61: f"- **Approval Gate:** Draft Only — Requires Owner Approval Before External Outreach or Submission\n\n"
+78: rows = leads_conn.execute(
+90: title = (lead["title"] or "Opportunity").strip()
+97: prospect_name = f"{company} — {title}"[:120]
+99: unknowns_note = "Verify exact pay/contract terms, application/proposal requirements, and owner approval before outreach."
+103: f"Opportunity: {title}\n"
+108: f"Action Plan (Draft Only - Requires Owner Approval Before Sending):\n"
+111: f"3. Submit or send only after explicit owner review."
+115: print(f"[DRY-RUN] Would process '{prospect_name}' and write packet.")
+120: existing = app_conn.execute(
+121: "SELECT id FROM prospects WHERE lower(name) = lower(?)",
+122: (prospect_name,),
+125: prospect_id = existing["id"]
+126: app_conn.execute(
+127: """UPDATE prospects
+135: (url, url, fit_note, unknowns_note, ts, prospect_id),
+138: cur = app_conn.execute(
+139: """INSERT INTO prospects
+142: (prospect_name, url, url, fit_note, unknowns_note, ts),
+144: prospect_id = cur.lastrowid
+146: app_conn.execute(
+147: """INSERT INTO drafts (prospect_id, channel, recipient, subject, body, status, created_at)
+149: (prospect_id, url or company, core.encrypt(subject), core.encrypt(body), ts),
+152: packet_path = write_work_packet(lead_id, prospect_id, title, company, url, tags, read_summary, body)
+153: leads_conn.execute("UPDATE leads SET status = 'drafted' WHERE id = ?", (lead_id,))
+155: print(f"[DONE] Prospect #{prospect_id} | Packet: {packet_path.name} | Lead -> 'drafted'")
+
+FILE: coop_payout_bridge.py
+2: """Stage and inspect earned or expected payouts in ~/coop/app/coop.sqlite3 (payout_queue)."""
+13: ALLOWED_DESTINATIONS = ("cash_app", "paypal", "echeck")
+20: def stage_payout(
+21: gross_payout: float,
+34: gross = round(float(gross_payout), 2)
+41: idem_key = "payout_" + hashlib.sha256(seed.encode("utf-8")).hexdigest()[:24]
+44: cur = conn.execute(
+45: """INSERT INTO payout_queue
+46: (source_db, source_task_id, idempotency_key, mode, gross_payout, actual_cost,
+47: coop_share_15, net_payout, destination, status, cashout_ref, created_at,
+49: VALUES (?, ?, ?, 'live', ?, ?, ?, ?, ?, 'ready', NULL, ?, 'not_submitted', ?)""",
+55: f"[STAGED PAYOUT #{row_id}] gross=${gross:.2f} | cost=${cost:.2f} | "
+61: def list_payouts(limit: int = 10) -> None:
+64: rows = conn.execute(
+65: """SELECT id, source_db, gross_payout, actual_cost, coop_share_15, net_payout,
+67: FROM payout_queue ORDER BY id DESC LIMIT ?""",
+71: print("No rows in payout_queue.")
+75: f"#{r['id']} | {r['status']} | {r['destination']} | gross=${r['gross_payout']:.2f} "
+76: f"| net=${r['net_payout']:.2f} | ver={r['verification_status']} | {r['created_at']}"
+82: parser = argparse.ArgumentParser(description="Stage and view payouts in payout_queue.")
+85: p_add = sub.add_parser("add", help="Stage a new payout entry")
+86: p_add.add_argument("--gross", type=float, required=True, help="Gross payout amount (e.g., 150.00)")
+88: p_add.add_argument("--dest", choices=ALLOWED_DESTINATIONS, default="cash_app", help="Payout destination")
+94: p_ls = sub.add_parser("list", help="List recent payout_queue records")
+99: stage_payout(
+100: gross_payout=args.gross,
+109: list_payouts(limit=args.limit)
+
+FILE: coop_payout_tracker.py
+16: rows = conn.execute(
+18: SELECT id, platform, title, rate, payout_method, status, updated_at
+20: WHERE status IN ('ready_for_submit', 'completed')
+25: print("No ready_for_submit or completed work_orders found.")
+37: parser.add_argument("--list", action="store_true", help="List ready_for_submit and completed items.")
+39: parser.add_argument("--paid-amount", type=str, help="Recorded payout amount (e.g., '$25').")
+54: row = conn.execute("SELECT id, title, status, evidence FROM work_orders WHERE id = ?", (args.id,)).fetchone()
+62: paid_tag = f" | payout_recorded={args.paid_amount} @ {ts}" if args.paid_amount else f" | completed_marked @ {ts}"
+67: conn.execute(
+
+FILE: coop_promotedby_feed.py
+2: """Read-only Promotedby.ai opportunity feed for Coop."""
+8: URL = "https://promotedby.ai/api/v1/opportunities"
+26: headers={"User-Agent": "Coop-ReadOnly-Opportunity-Reader/1.0"}
+32: print("COOP — READ-ONLY PAID OPPORTUNITY FEED")
+39: for item in data.get("opportunities", []):
+68: print("Past acceptance rate:",
+69: advertiser.get("acceptance_rate", "Unknown"), "%")
+72: print("Average payout time (hours):",
+79: print("PAYMENT WARNING:")
+81: print("need to be reconciled before any work is accepted.")
+
+FILE: coop_pulse.py
+4: db_path = Path("/data/data/com.termux/files/home/coop/output/real_earnings.sqlite3")
+12: opp_rows = conn.execute(
+13: "SELECT id, platform, title, expected_payout, actual_paid, status FROM opportunities ORDER BY id"
+16: snippet_count = conn.execute("SELECT COUNT(*) FROM app_answers").fetchone()[0]
+19: backups = sorted(backup_dir.glob("real_earnings_*.sqlite3"))
+25: print("Opportunities  :")
+
+FILE: coop_self_diagnostic.py
+12: "coop_background.py",
+13: "coop_worker.py",
+19: "coop_learning.py",
+20: "rank_opportunities.py",
+26: "coop_gig_discovery.py",
+68: for name in ("coop.sqlite3", "coop_worker.sqlite3", "coop_background.sqlite3"):
+76: result = con.execute("PRAGMA quick_check").fetchone()
+87: key = ROOT / "private" / "worker.key"
+90: print(f"PRESENT: private/worker.key (permissions {mode:04o})")
+94: print("OPTIONAL / NOT PRESENT: private/worker.key")
+96: print("\n=== Background evidence ===")
+97: for name in ("logs/background.log", "logs/background.jsonl",
+98: "logs/android_job.log", "logs/background.pid",
+
+FILE: coop_tasks.py
+2: """Coop's encrypted, persistent task assignment queue. Tasks are not executed externally."""
+14: c.execute("""CREATE TABLE IF NOT EXISTS assigned_tasks (
+17: created_at TEXT NOT NULL, updated_at TEXT NOT NULL, completion_note TEXT NOT NULL DEFAULT ''
+24: cur = c.execute(
+25: """UPDATE assigned_tasks
+35: """Atomically claim a queued task; only one worker can win."""
+38: cur = c.execute(
+39: """UPDATE assigned_tasks
+49: cur=c.execute('INSERT INTO assigned_tasks(title,details,priority,status,created_at,updated_at,completion_note) VALUES(?,?,?,?,?,?,?)',
+52: print(f'Task #{ident} assigned to Coop and saved encrypted locally. Status: queued. No external action was performed.')
+56: with core.connect() as c: rows=c.execute('SELECT * FROM assigned_tasks ORDER BY CASE priority WHEN "urgent" THEN 0 WHEN "high" THEN 1 WHEN "normal" THEN 2 ELSE 3 END, id').fetchall()
+57: if not rows: print('No assigned tasks yet. Add one with: python coop_tasks.py add --title "..." --details "..."'); return
+59: print(f"#{r['id']} | {r['status'].upper()} | {r['priority'].upper()} | {core.decrypt(r['title'])}\n  Details: {core.decrypt(r['details'])}\n  Created: {r['created_at']}\n  Result: {core.decrypt(r['completion_note']) or '(not completed)'}\n---")
+64: row=c.execute('SELECT id FROM assigned_tasks WHERE id=?',(a.task_id,)).fetchone()
+66: c.execute('UPDATE assigned_tasks SET status=?,updated_at=?,completion_note=? WHERE id=?',('completed',now(),core.encrypt(a.note.strip()),a.task_id))
+72: """Run only an explicitly supported local verification task; never fake completion."""
+77: rows = c.execute("SELECT * FROM assigned_tasks WHERE status='queued' ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,id").fetchall()
+79: rows = c.execute("SELECT * FROM assigned_tasks WHERE id=? AND status='queued'", (a.task_id,)).fetchall()
+100: c.execute("UPDATE assigned_tasks SET status=?,updated_at=?,completion_note=? WHERE id=? AND status='running'", (status, now(), core.encrypt(note), row['id']))
+108: import coop_git_worker
+109: note = coop_git_worker.prepare(int(row['id']), title, details)
+120: c.execute(
+121: "UPDATE assigned_tasks SET status=?,updated_at=?,completion_note=? "
+130: "NOT EXECUTED: no safe local capability is available for this task. "
+133: # COOP_BRAIN_TASK_REVIEW_V1 — review only; never changes task status.
+136: from coop_brain_task_adapter import review_waiting_task
+142: # Optional Qwen second pass. Brain remains authoritative.
+148: from coop_qwen_brain_review_bridge import review_task_with_local_qwen
+153: brain_review_fn=lambda *_args: base_note,
+163: f"{type(qwen_exc).__name__}; original Brain review retained."
+171: except Exception as brain_exc:
+172: # Preserve the existing capability hold if Brain review is unavailable.
+173: note += ("\n\nCOOP BRAIN REVIEW NOT RUN: "
+174: f"{type(brain_exc).__name__}; owner review remains required.")
+176: c.execute(
+177: "UPDATE assigned_tasks SET status=?, updated_at=?, completion_note=? WHERE id=? AND status='queued'",
+180: print(f"Task #{row['id']}: WAITING_CAPABILITY — not executed; owner review required.")
+184: print(f"Task #{row['id']}: another worker already claimed it.")
+197: "ok = c.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'; "
+225: 'This did not patch source code, perform external work, or prove background operation.\n' + out)
+230: c.execute("UPDATE assigned_tasks SET status=?,updated_at=?,completion_note=? WHERE id=? AND status='running'", (status, now(), core.encrypt(note), row['id']))
+231: print(f"Task #{row['id']}: {status.upper()} — local verification ran; this is not a repair or task completion.")
+236: p=argparse.ArgumentParser(description='Assign and track Coop tasks with encrypted local persistence. No external actions.')
+238: x=s.add_parser('add',help='assign a task to Coop'); x.add_argument('--title',required=True); x.add_argument('--details',required=True); x.add_argument('--priority',choices=['low','normal','high','urgent'],default='normal'); x.set_defaults(fn=add)
+239: x=s.add_parser('list',help='list assigned tasks'); x.set_defaults(fn=listing)
+241: x=s.add_parser('complete',help='record a completion note'); x.add_argument('--task-id',type=int,required=True); x.add_argument('--note',required=True); x.set_defaults(fn=complete)
+
+FILE: coop_worker.py
+2: """Coop's local opportunity tracker and approval ledger. No network actions."""
+8: 'COOP_WORKER_DB',
+9: os.path.join(os.path.dirname(os.path.abspath(__file__)), 'coop_worker.sqlite3')
+12: ACTIONS = {'send_email','submit_proposal','publish_content','issue_invoice','other_external_action'}
+23: c=sqlite3.connect(DB, factory=ClosingConnection); c.row_factory=sqlite3.Row; c.execute('PRAGMA foreign_keys=ON'); return c
+27: c.executescript('''
+35: CREATE TABLE IF NOT EXISTS approvals(
+39: created_at TEXT NOT NULL, approved_at TEXT, execution_status TEXT NOT NULL DEFAULT 'not_executed',
+53: with connect() as c: c.execute('INSERT INTO events(lead_id,event,detail,created_at) VALUES(?,?,?,?)',(lead_id,name,detail,now()))
+64: cur=c.execute('''INSERT INTO leads(name,norm_name,domain,source_url,checked_on,service,price_cents,status,contact,notes,created_at,updated_at)
+73: with connect() as c: rows=c.execute('SELECT * FROM leads ORDER BY id').fetchall()
+77: def create_approval(a):
+79: lead=c.execute('SELECT id FROM leads WHERE id=?',(a.lead_id,)).fetchone()
+84: cur=c.execute('INSERT INTO approvals(lead_id,action,destination,payload_json,payload_sha256,status,created_at) VALUES(?,?,?,?,?,?,?)',(a.lead_id,a.action,a.destination,raw,digest,'pending',now()))
+86: c.execute('INSERT INTO events(lead_id,event,detail,created_at) VALUES(?,?,?,?)',(a.lead_id,'approval_requested',f'request_id={rid}; action={a.action}; sha256={digest}',now()))
+87: print(f'Approval request #{rid} created (PENDING; not sent).'); print(f'Payload SHA-256: {digest}'); print('Review exact destination, subject, and body before approving.')
+89: def list_approvals(_):
+90: with connect() as c: rows=c.execute('SELECT * FROM approvals ORDER BY id').fetchall()
+91: if not rows: print('No approval requests.'); return
+97: r=c.execute('SELECT * FROM approvals WHERE id=?',(a.request_id,)).fetchone()
+99: if r['status']!='pending': raise ValueError('request is not pending; approval is one-time')
+101: c.execute("UPDATE approvals SET status='approved',approved_at=? WHERE id=?",(now(),a.request_id))
+102: c.execute('INSERT INTO events(lead_id,event,detail,created_at) VALUES(?,?,?,?)',(r['lead_id'],'owner_approved',f"request_id={a.request_id}; sha256={a.confirm_hash}",now()))
+103: print(f'Approval recorded for request #{a.request_id}. No message was sent; no external action was executed.')
+107: a=A(); a.name='Commissary Dallas'; a.domain='commissarydallas.com'; a.source_url='https://commissarydallas.com'; a.checked='2026-10-21'; a.service='3 custom social captions; one revision'; a.price_cents=3000; a.status='sent_unconfirmed'; a.contact='info@commissarydallas.com'; a.notes='One outreach a
+112: p=argparse.ArgumentParser(description='Coop local opportunity tracker (offline; no external actions)'); sub=p.add_subparsers(dest='cmd',required=True)
+116: x=sub.add_parser('approval-create'); x.add_argument('--lead-id',type=int,required=True); x.add_argument('--action',choices=sorted(ACTIONS),required=True); x.add_argument('--destination',required=True); x.add_argument('--subject',default=''); x.add_argument('--body',required=True); x.set_defaults(fn=
+117: sub.add_parser('approval-list').set_defaults(fn=list_approvals)
+118: x=sub.add_parser('approval-approve'); x.add_argument('--request-id',type=int,required=True); x.add_argument('--confirm-hash',required=True); x.set_defaults(fn=approve)
+
+FILE: coop_youtube_scout.py
+11: cur.execute("PRAGMA journal_mode=WAL;")
+13: cur.execute('''
+21: cur.execute("INSERT OR REPLACE INTO coop_system_config (key, value) VALUES ('youtube_ai_scout_mode', 'ACTIVE');")
+22: cur.execute("INSERT OR REPLACE INTO coop_system_config (key, value) VALUES ('auto_intake_youtube_gigs', 'ENABLED');")
+24: cur.execute('''
+27: 'Enforced YouTube AI Paid Opportunity Scouting & Auto-Intake Pipeline in coop.sqlite3');
+32: print("[+] System Policy Updated: YouTube AI Paid Opportunity Scout is ACTIVE.")
+35: def _is_duplicate_opportunity(conn, url, title):
+38: cur.execute(
+49: cur.execute(
+64: cur.execute(
+75: cur.execute(
+88: def ingest_youtube_opportunity(title, url, channel, payout_est=100.0, notes="Scouted from YouTube AI opportunities"):
+91: cur.execute("PRAGMA journal_mode=WAL;")
+95: print(f'[=] Skipping duplicate YouTube opportunity: {title}')
+104: "payout_est_usd": payout_est,
+109: cur.execute('''
+111: (task_uuid, target_name, channel_type, current_state, payload_json, requires_approval)
+117: cur.execute('''
+120: ''', (task_id, f"Auto-scouted YouTube AI paid opportunity from channel '{channel}' (${payout_est:.2f} est)"))
+124: print(f"[+] Ingested YouTube Opportunity: {title} (ID: {task_id})")
+128: ingest_youtube_opportunity(
+132: payout_est=2500.0,
+135: ingest_youtube_opportunity(
+136: title="The AI Career Opportunity Nobody is Talking About in 2026",
+139: payout_est=1500.0,
+
+FILE: execute_dynamic_deal.py
+13: prospect_val = payload.get("estimated_arr", 100000.0)
+14: return {"val_multiple": 4.5, "npv": prospect_val * 4.5, "terms": "Custom Enterprise Licensing & Data Integration"}
+21: return {"safety_rating": "PASS", "approval_required": True}
+31: def execute_dynamic_deal(target_name, target_url, estimated_arr=100000.0):
+34: cur.execute("PRAGMA journal_mode=WAL;")
+55: query = "INSERT OR REPLACE INTO coop_executive_decisions (deal_uuid, target_entity, strategic_intent, valuation_model, risk_score, deal_structure_json, approval_gate) VALUES (?, ?, ?, ?, ?, ?, 'staged_for_owner_review');"
+56: cur.execute(query, (deal_uuid, target_name, "Enterprise Technology Licensing", f"NPV: ${val['npv']:,.2f}", risk.get("liability_score", 0.0), deal_structure_json))
+61: cur.execute(audit_query, (decision_id, f"Logged decision entry for {target_name}"))
+72: execute_dynamic_deal(name, url, arr)
+
+FILE: execute_self_blueprint.py
+17: return {"safety_rating": "PASS", "approval_required": True}
+24: def execute_staged_blueprint(blueprint_id=1):
+27: cur.execute("PRAGMA journal_mode=WAL;")
+29: cur.execute(
+42: prospect_id = 101
+45: val = run_tool("FIN_VAL_01", {"prospect_id": prospect_id})
+54: cur.execute("UPDATE coop_self_blueprints SET status = 'verified_safe' WHERE id = ?;", (blueprint_id,))
+55: cur.execute(
+58: VALUES (?, ?, 'verified_safe', 'blueprint_runner', 'Executed multi-tool evolution chain successfully');
+68: execute_staged_blueprint(1)
+
+FILE: generate_self_blueprint.py
+13: cur.execute("PRAGMA journal_mode=WAL;")
+17: target_capability = "Automatically chain valuation, risk auditing, deal structuring, and pitch generation for Fortune 500 prospects"
+22: def execute_enterprise_evolution_chain(prospect_id, target_entity):
+24: val = run_tool("FIN_VAL_01", {"prospect_id": prospect_id})
+38: stage_for_owner_review(pitch, requires_approval=True)
+42: "bot_risk": "ZERO - Output staged for manual approval gate",
+43: "key_security": "Protected under private/worker.key (0o600)",
+45: "requires_owner_approval": True
+48: cur.execute('''
+
+FILE: import_taskr_to_coop.py
+64: existing = conn.execute(
+79: conn.execute(
+83: payout_method, payout_timing, fees, eligibility,
+
+FILE: manage_executive_decision.py
+12: cur.execute("PRAGMA journal_mode=WAL;")
+14: cur.execute(
+16: SELECT deal_uuid, target_entity, strategic_intent, valuation_model, deal_structure_json, approval_gate
+42: This proposal aligns with local-first security guardrails, owner key controls, and explicit approval gates. I welcome 15 minutes with your Cloud Architecture or Business Operations team to walk through our technical benchmarks.
+66: cur.execute("UPDATE coop_executive_decisions SET approval_gate = 'approved' WHERE id = ?;", (decision_id,))
+74: cur.execute(
+77: (task_uuid, target_name, channel_type, current_state, payload_json, requires_approval)
+82: cur.execute(
+85: VALUES (?, ?, 'approved', 'owner_approval', ?);
+87: (decision_id, current_gate, f"Owner explicitly approved deal & letter dispatch for {target_name}"),
+92: cur.execute("UPDATE coop_executive_decisions SET approval_gate = 'rejected' WHERE id = ?;", (decision_id,))
+93: cur.execute(
+96: VALUES (?, ?, 'rejected', 'owner_approval', ?);
+
+FILE: private/repair_backups/20261207_093211/coop_background.py
+4: """Coop background scheduler with atomic SQLite leases and crash recovery."""
+9: DB=Path(os.environ.get("COOP_BACKGROUND_DB",str(ROOT/"coop_background.sqlite3")))
+10: LOG=Path(os.environ.get("COOP_BACKGROUND_LOG",str(ROOT/"logs"/"background.jsonl")))
+21: "public_opportunity_research": {
+24: "argv": [_sys.executable, str(APP_DIR / "coop_discovery_pipeline.py"), "--output-json", str(ROOT / "gig_discovery_results.json")],
+46: "dispatcher_once": {
+49: "argv": [_sys.executable, str(ROOT / "coop_dispatcher.py"), "once"],
+56: "safe_discovery_sync": {
+59: "argv": [_sys.executable, str(APP_DIR / "coop_safe_discovery_sync.py"), "--apply"],
+69: c.execute("PRAGMA busy_timeout=30000")
+70: c.execute("""CREATE TABLE IF NOT EXISTS jobs(
+74: c.execute("""CREATE TABLE IF NOT EXISTS run_events(
+78: cols={r[1] for r in c.execute("PRAGMA table_info(jobs)")}
+80: if name not in cols: c.execute(f"ALTER TABLE jobs ADD COLUMN {name} {decl}")
+82: c.execute("INSERT OR IGNORE INTO jobs(name,interval_seconds,enabled,next_run) VALUES(?,?,?,?)",(name,int(cfg["interval"]),int(JOB_DEFAULTS.get(name,1)),stamp()))
+93: c.execute("BEGIN IMMEDIATE")
+94: row=c.execute("SELECT enabled,next_run,lease_until,running_since,running_token FROM jobs WHERE name=?",(name,)).fetchone()
+97: c.execute("ROLLBACK"); return None
+98: cur=c.execute("UPDATE jobs SET lease_owner=?,lease_until=?,running_since=?,running_token=[REDACTED],attempts=attempts+1,last_started=? WHERE name=? AND (lease_until IS NULL OR lease_until<=?) AND (running_token IS NULL OR (running_since IS NOT NULL AND running_since<=?))",(owner,expiry,current,owner
+99: if cur.rowcount!=1: c.execute("ROLLBACK"); return None
+100: c.execute("COMMIT"); return owner
+102: try:c.execute("ROLLBACK")
+109: c.execute("BEGIN IMMEDIATE")
+110: cur=c.execute("UPDATE jobs SET last_run=?,last_exit_code=?,last_summary=?,next_run=?,lease_owner=NULL,lease_until=NULL,running_since=NULL,running_token=[REDACTED] WHERE name=? AND lease_owner=? AND running_token=[REDACTED],(stamp(finished),code,summary[-3000:],stamp(finished+timedelta(seconds=int(JO
+112: c.execute("INSERT INTO run_events(job_name,started_at,finished_at,exit_code,summary) VALUES(?,?,?,?,?)",(name,stamp(started),stamp(finished),code,summary[-3000:]))
+113: c.execute("COMMIT")
+115: try:c.execute("ROLLBACK")
+131: code=124; output="Timed out; lease released and next run scheduled."
+139: try: rows=c.execute("SELECT * FROM jobs ORDER BY name").fetchall()
+146: print(f"Coop lease scheduler started. DB={DB}; poll={a.poll_seconds}s. Ctrl-C to stop.")
+147: log({"event":"scheduler_started","at":stamp(),"poll_seconds":a.poll_seconds})
+151: try: due=[r[0] for r in c.execute("SELECT name FROM jobs WHERE enabled=1 AND next_run<=? AND (lease_until IS NULL OR lease_until<=?) ORDER BY next_run",(stamp(),stamp())).fetchall()]
+164: log({"event": "scheduler_job_exception",
+167: print(f"Scheduler error logging failed: {log_exc}",
+171: log({"event": "scheduler_cycle_failed",
+174: print(f"Scheduler cycle log failed: {log_exc}",
+176: print(f"Scheduler cycle failures: {failures}",
+180: log({"event":"scheduler_stopped","at":stamp()}); print("Coop background scheduler stopped.")
+
+FILE: process_youtube_pipeline_task.py
+12: cur.execute("PRAGMA journal_mode=WAL;")
+15: cur.execute(
+23: cur.execute(
+44: payout_est = float(payload.get("payout_est_usd", 1000.0))
+46: val_npv = payout_est * 4.5
+47: pilot_fee = payout_est * 0.3
+48: annual_fee = payout_est * 1.5
+51: print("       PROCESSING STAGED YOUTUBE AI OPPORTUNITY")
+54: print(f"Opportunity     : {title}")
+57: print(f"Est. Payout     : ${payout_est:,.2f}")
+76: f"This aligns with local-first security guardrails, owner key controls (0o600), and explicit approval gates. Happy to walk through technical benchmarks with your team.\n\n"
+91: cur.execute(
+94: (deal_uuid, target_entity, strategic_intent, valuation_model, risk_score, deal_structure_json, approval_gate)
+102: cur.execute(
+105: SET current_state = 'ready_for_owner_approval',
+112: cur.execute(
+115: VALUES (?, 'staged_for_owner_review', 'ready_for_owner_approval', 'coop_pipeline_runner', ?);
+117: (task_id, f"Executed tool chain on YouTube opportunity '{title[:30]}...' from {channel}"),
+126: print("[+] Updated task state to 'ready_for_owner_approval' in coop_pipeline_tasks.")
+
+FILE: prune_backups.py
+17: backups = sorted(backup_dir.glob("real_earnings_*.sqlite3"))
+
+FILE: run_coop_daemon.py
+11: cur.execute("PRAGMA journal_mode=WAL;")
+13: cur.execute(
+26: title = payload.get("title", "YouTube AI Opportunity")
+29: payout_est = float(payload.get("payout_est_usd", 1000.0))
+31: val_npv = payout_est * 4.5
+32: pilot_fee = payout_est * 0.3
+33: annual_fee = payout_est * 1.5
+56: cur.execute(
+59: (deal_uuid, target_entity, strategic_intent, valuation_model, risk_score, deal_structure_json, approval_gate)
+67: cur.execute(
+70: SET current_state = 'dispatched_and_active',
+77: cur.execute(
+80: VALUES (?, 'staged_for_owner_review', 'dispatched_and_active', 'coop_live_daemon', ?);
+82: (task_id, f"Live autonomous pipeline processed & dispatched '{title[:30]}...' (${payout_est:.2f} est)"),
+85: print(f"[LIVE CYCLE] Autonomously processed & dispatched Task {task_id} ({channel}).")
+
+FILE: set_paid_only_policy.py
+10: cur.execute("PRAGMA journal_mode=WAL;")
+13: cur.execute('''
+22: cur.execute("INSERT OR REPLACE INTO coop_system_config (key, value) VALUES ('opportunity_qualification_mode', 'PAID_ONLY');")
+23: cur.execute("INSERT OR REPLACE INTO coop_system_config (key, value) VALUES ('min_paid_opportunity_threshold', '0.01');")
+26: cur.execute('''
+28: VALUES (0, 'config_update', 'policy_enforced', 'owner_command', 'Configured Coop scout & intake engines to strictly require PAID opportunities');
+33: print("[+] Policy Updated: Coop is now locked to PAID_ONLY opportunities.")
+
+FILE: setup_action_dispatcher.py
+9: def build_action_dispatcher():
+12: cur.execute("PRAGMA journal_mode=WAL;")
+15: cur.execute('''
+23: cur.execute("INSERT OR REPLACE INTO coop_system_config (key, value) VALUES ('execution_mode', 'AUTONOMOUS_ACTION');")
+24: cur.execute("INSERT OR REPLACE INTO coop_system_config (key, value) VALUES ('auto_dispatch_approved_tasks', 'ENABLED');")
+26: # 2. Build coop_action_dispatcher.py
+27: dispatcher_code = '''#!/usr/bin/env python3
+35: def dispatch_next_ready_action():
+38: cur.execute("PRAGMA journal_mode=WAL;")
+41: cur.execute('''
+44: WHERE current_state IN ('ready_for_owner_approval', 'approved')
+50: print("[*] No tasks currently queued for active dispatch.")
+58: print(f"         EXECUTING AUTONOMOUS ACTION DISPATCH")
+66: # Simulate active execution/dispatch logic based on channel type
+71: print(f"[ACTION] Simulating Direct Pitch Submission / Email Dispatch:")
+75: print(f"[ACTION] Payload rendered and pushed to active dispatch buffer.")
+79: # Update State in coop_pipeline_tasks -> 'dispatched_and_active'
+80: cur.execute('''
+82: SET current_state = 'dispatched_and_active'
+87: cur.execute('''
+89: VALUES (?, ?, 'dispatched_and_active', 'coop_action_dispatcher', ?);
+90: ''', (task_id, current_state, f"Autonomously executed active dispatch action for {target_name}"))
+96: print(f"[+] Task {task_id} state updated to 'dispatched_and_active'.")
+102: dispatch_next_ready_action()
+105: with open("coop_action_dispatcher.py", "w") as f:
+106: f.write(dispatcher_code)
+109: cur.execute('''
+112: 'Enforced AUTONOMOUS_ACTION mode: Coop will execute active dispatch on qualified paid opportunities');
+117: print("[+] Created coop_action_dispatcher.py and updated system config to AUTONOMOUS_ACTION.")
+120: build_action_dispatcher()
+
+FILE: setup_coop_governance.py
+14: cur.execute("PRAGMA journal_mode=WAL;")
+16: cur.execute('''
+23: current_state TEXT NOT NULL DEFAULT 'discovered',
+26: requires_approval INTEGER DEFAULT 1,
+32: cur.execute('''
+45: cur.execute('''
+
+FILE: setup_executive_suite.py
+13: cur.execute("PRAGMA journal_mode=WAL;")
+16: cur.execute('''
+29: cur.execute('''
+37: deal_structure_json TEXT, -- Terms, milestone payouts, IP licensing model
+38: approval_gate TEXT DEFAULT 'staged_for_owner_review',
+45: ('FIN_VAL_01', 'Enterprise Valuation & ROI Engine', 'financial', 'Calculates ARR multiples, net present value, and enterprise licensing revenue models.'),
+53: cur.executemany('''
+
+FILE: setup_live_daemon.py
+21: cur.execute("PRAGMA journal_mode=WAL;")
+23: # 1. Fetch any pending staged YouTube opportunities
+24: cur.execute("""
+36: title = payload.get("title", "YouTube AI Opportunity")
+39: payout_est = float(payload.get("payout_est_usd", 1000.0))
+41: val_npv = payout_est * 4.5
+42: pilot_fee = payout_est * 0.3
+43: annual_fee = payout_est * 1.5
+66: cur.execute("""
+68: (deal_uuid, target_entity, strategic_intent, valuation_model, risk_score, deal_structure_json, approval_gate)
+74: cur.execute("""
+76: SET current_state = 'dispatched_and_active',
+81: cur.execute("""
+83: VALUES (?, 'staged_for_owner_review', 'dispatched_and_active', 'coop_live_daemon', ?);
+84: """, (task_id, f"Live autonomous pipeline processed & dispatched '{title[:30]}...' (${payout_est:.2f} est)"))
+87: print(f"[LIVE CYCLE] Autonomously processed & dispatched Task {task_id} ({channel}).")
+92: print("[+] Starting Coop Continuous Live Dispatch Daemon...")
+
+FILE: setup_self_evolution.py
+13: cur.execute("PRAGMA journal_mode=WAL;")
+16: cur.execute('''
+30: cur.execute('''
+46: ('FIN_VAL_01', '{"prospect_id": "int", "asking_price": "float"}', '{"val_multiple": "float", "npv": "float"}', '["DEAL_STR_03"]'),
+49: ('RISK_AUD_04', '{"action_type": "string", "target_url": "string"}', '{"safety_rating": "string", "approval_required": "bool"}', '["DISP_AUD_06"]'),
+54: cur.executemany('''
+
+FILE: show_answers.py
+5: db = Path("/data/data/com.termux/files/home/coop/output/real_earnings.sqlite3")
+10: rows = conn.execute(
+16: rows = conn.execute(
+
+FILE: verify_blueprint_execution.py
+13: cur.execute("PRAGMA journal_mode=WAL;")
+16: cur.execute("SELECT id, blueprint_uuid, status FROM coop_self_blueprints WHERE id = 1;")
+24: cur.execute('''
+31: cur.execute('''
+33: VALUES (?, 'proposed_draft', 'staged_for_owner_review', 'coop_brain', 'Self-blueprint validated across capability matrix')
+
+===== 3. DATABASE INVENTORY (READ ONLY) =====
+
+DATABASE: coop.sqlite3 BYTES: 1105920
+INTEGRITY: ('ok',)
+TABLE: assigned_tasks ROWS: 1 COLUMNS: ['id', 'title', 'details', 'priority', 'status', 'created_at', 'updated_at', 'completion_note']
+TABLE: coop_audit_log ROWS: 796 COLUMNS: ['id', 'task_id', 'from_state', 'to_state', 'triggered_by', 'notes', 'timestamp']
+TABLE: coop_business_tools ROWS: 6 COLUMNS: ['id', 'tool_code', 'name', 'category', 'description', 'is_active', 'created_at']
+TABLE: coop_dead_letter_queue ROWS: 0 COLUMNS: ['id', 'task_id', 'error_stage', 'error_message', 'retry_count', 'resolved', 'timestamp']
+TABLE: coop_executive_decisions ROWS: 187 COLUMNS: ['id', 'deal_uuid', 'target_entity', 'strategic_intent', 'valuation_model', 'risk_score', 'deal_structure_json', 'approval_gate', 'timestamp']
+TABLE: coop_outreach_queue ROWS: 185 COLUMNS: ['id', 'task_id', 'deal_uuid', 'target_entity', 'channel_type', 'proposal_text', 'approval_status', 'created_at', 'approved_at']
+TABLE: coop_pipeline_tasks ROWS: 187 COLUMNS: ['id', 'task_uuid', 'target_name', 'channel_type', 'target_url', 'current_state', 'payload_json', 'attachments_json', 'requires_approval', 'created_at', 'updated_at']
+TABLE: coop_repair_jobs ROWS: 0 COLUMNS: ['task_id', 'patch_path', 'status', 'approved_at', 'updated_at', 'result', 'patch_sha256']
+TABLE: coop_self_blueprints ROWS: 1 COLUMNS: ['id', 'blueprint_uuid', 'title', 'target_capability', 'required_tools_json', 'proposed_code_spec', 'risk_evaluation_json', 'status', 'created_at']
+TABLE: coop_system_config ROWS: 6 COLUMNS: ['key', 'value', 'updated_at']
+TABLE: coop_tool_capabilities ROWS: 6 COLUMNS: ['id', 'tool_code', 'input_schema_json', 'output_schema_json', 'chainable_tools_json', 'version', 'last_inspected']
+TABLE: drafts ROWS: 11 COLUMNS: ['id', 'prospect_id', 'channel', 'recipient', 'subject', 'body', 'status', 'created_at']
+TABLE: memory ROWS: 0 COLUMNS: ['id', 'topic', 'content', 'source', 'verified', 'active', 'created_at', 'updated_at']
+TABLE: notes ROWS: 0 COLUMNS: ['id', 'prospect_id', 'kind', 'note', 'source', 'verified', 'created_at']
+TABLE: outcomes ROWS: 0 COLUMNS: ['id', 'prospect_id', 'outcome', 'evidence', 'lesson', 'verified', 'created_at']
+TABLE: payout_queue ROWS: 1 COLUMNS: ['id', 'source_db', 'source_task_id', 'idempotency_key', 'mode', 'gross_payout', 'actual_cost', 'coop_share_15', 'net_payout', 'destination', 'status', 'cashout_ref', 'created_at', 'notified_at', 'cashed_out_at', 'evidence_path', 'evidence_sha256', 'evidence_submitted_at', 'payment_transaction_ref', 'payment_amount', 'payment_date', 'verification_status', 'verified_at', 'verification_notes']
+TABLE: prospects ROWS: 19 COLUMNS: ['id', 'name', 'website', 'source_url', 'contact_route', 'fit_evidence', 'unknowns', 'status', 'already_contacted', 'paid_buyer_confirmed', 'score', 'tier', 'last_updated']
+TABLE: schema_migrations ROWS: 1 COLUMNS: ['version', 'applied_at']
+TABLE: sqlite_sequence ROWS: 11 COLUMNS: ['name', 'seq']
+TABLE: target_limits ROWS: 4 COLUMNS: ['target_key', 'cooldown_until', 'consecutive_failures', 'last_error', 'updated_at']
+TABLE: tasks ROWS: 23 COLUMNS: ['id', 'idempotency_key', 'task_type', 'target_key', 'payload_json', 'status', 'priority', 'attempt_count', 'max_attempts', 'run_after', 'lease_expires_at', 'worker_id', 'last_error', 'created_at', 'updated_at', 'est_payout', 'est_cost', 'actual_payout', 'actual_cost', 'coop_share_15']
+TABLE: tasks_dlq ROWS: 0 COLUMNS: ['id', 'task_id', 'idempotency_key', 'task_type', 'target_key', 'payload_json', 'attempt_count', 'error_reason', 'error_detail', 'dead_lettered_at', 'replayed_at']
+
+DATABASE: coop_background.sqlite3 BYTES: 7372800
+INTEGRITY: ('ok',)
+TABLE: jobs ROWS: 6 COLUMNS: ['name', 'interval_seconds', 'enabled', 'next_run', 'last_run', 'last_exit_code', 'last_summary', 'lease_owner', 'lease_until', 'attempts', 'last_started', 'running_since', 'running_token']
+TABLE: run_events ROWS: 5455 COLUMNS: ['id', 'job_name', 'started_at', 'finished_at', 'exit_code', 'summary']
+
+DATABASE: coop_worker.sqlite3 BYTES: 20480
+INTEGRITY: ('ok',)
+TABLE: approvals ROWS: 1 COLUMNS: ['id', 'lead_id', 'action', 'destination', 'payload_json', 'payload_sha256', 'status', 'created_at', 'approved_at', 'execution_status', 'execution_note']
+TABLE: events ROWS: 17 COLUMNS: ['id', 'lead_id', 'event', 'detail', 'created_at']
+TABLE: leads ROWS: 3 COLUMNS: ['id', 'name', 'norm_name', 'domain', 'source_url', 'checked_on', 'service', 'price_cents', 'status', 'contact', 'notes', 'created_at', 'updated_at']
+
+DATABASE: private/checkpoints/gig_discovery_to_prospects_20261209T002915172022Z.sqlite3 BYTES: 77824
+INTEGRITY: ('ok',)
+TABLE: payout_queue ROWS: 1 COLUMNS: ['id', 'source_db', 'source_task_id', 'idempotency_key', 'mode', 'gross_payout', 'actual_cost', 'coop_share_15', 'net_payout', 'destination', 'status', 'cashout_ref', 'created_at', 'notified_at', 'cashed_out_at', 'evidence_path', 'evidence_sha256', 'evidence_submitted_at', 'payment_transaction_ref', 'payment_amount', 'payment_date', 'verification_status', 'verified_at', 'verification_notes']
+TABLE: prospects ROWS: 0 COLUMNS: ['id', 'name', 'website', 'source_url', 'contact_route', 'fit_evidence', 'unknowns', 'status', 'already_contacted', 'paid_buyer_confirmed', 'score', 'tier', 'last_updated']
+TABLE: schema_migrations ROWS: 1 COLUMNS: ['version', 'applied_at']
+TABLE: sqlite_sequence ROWS: 3 COLUMNS: ['name', 'seq']
+TABLE: target_limits ROWS: 4 COLUMNS: ['target_key', 'cooldown_until', 'consecutive_failures', 'last_error', 'updated_at']
+TABLE: tasks ROWS: 23 COLUMNS: ['id', 'idempotency_key', 'task_type', 'target_key', 'payload_json', 'status', 'priority', 'attempt_count', 'max_attempts', 'run_after', 'lease_expires_at', 'worker_id', 'last_error', 'created_at', 'updated_at', 'est_payout', 'est_cost', 'actual_payout', 'actual_cost', 'coop_share_15']
+TABLE: tasks_dlq ROWS: 0 COLUMNS: ['id', 'task_id', 'idempotency_key', 'task_type', 'target_key', 'payload_json', 'attempt_count', 'error_reason', 'error_detail', 'dead_lettered_at', 'replayed_at']
+
+DATABASE: private/coop_scout.sqlite3 BYTES: 12288
+INTEGRITY: ('ok',)
+TABLE: opportunities ROWS: 4 COLUMNS: ['id', 'source', 'title', 'url', 'payout_info', 'status', 'created_at']
+
+DATABASE: private/repair_backups/app_coop_before_sync_20261208_153235.sqlite3 BYTES: 0
+INTEGRITY: ('ok',)
+
+DATABASE: private/repair_backups/work_driver_before_safe_sync_20261207_182350_701889.sqlite3 BYTES: 24576
+INTEGRITY: ('ok',)
+TABLE: work_orders ROWS: 21 COLUMNS: ['id', 'platform', 'title', 'url', 'details', 'rate', 'payout_method', 'payout_timing', 'fees', 'eligibility', 'terms_reviewed', 'status', 'evidence', 'created_at', 'updated_at']
+
+===== 4. BACKGROUND PROCESS EVIDENCE =====
+ 2999 python /data/data/com.termux/files/usr/bin/python -
+
+===== 5. RECENT LOG EVIDENCE =====
+
+LOG: logs/background.jsonl BYTES: 6616973
+{"job": "public_opportunity_research", "started_at": "2026-12-09T08:02:22+00:00", "finished_at": "2026-12-09T08:02:37+00:00", "exit_code": 0, "summary": "om/products/connect-for-participants/\n  - Public page mentions 'ai training' (+4)\n  - Public page mentions 'labeling' (+3)\n  - Public page mentions 'study' (+1)\n  - Public page mentions 'paypal' (+2)\n  Candidate only; no task or earnings con
+{"job": "health_check", "started_at": "2026-12-09T08:02:37+00:00", "finished_at": "2026-12-09T08:02:37+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T08:02:37+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "self_repair_audit", "started_at": "2026-12-09T08:02:37+00:00", "finished_at": "2026-12-09T08:02:38+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\nPASS syntax: coop.py\nPASS syntax: coop_actions.py\nPASS syntax: coop_background.py\nPASS syntax: coop_brain.py\nPASS syntax: coop_brain_system_awareness.py\nPASS syntax: coop_brain_task_adapter.py\nPASS syntax: coop_control.py\nPASS s
+{"job": "dispatcher_once", "started_at": "2026-12-09T08:02:38+00:00", "finished_at": "2026-12-09T08:02:40+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nREPAIR_QUEUE_BRIDGE_REPORT=/data/data/com.termux/files/home/coop/app/private/repair_reports/dispatch_queue_latest.json\nREPAIR_QUEUE_BRIDGE_STATUS=no_queued_repair_task\nREPAIR_QUEUE_BRIDGE_COUNT=0\nREPAIR_REVIEW_REPORT_BEGIN\nREPAIR_TAS
+{"job": "project_audit", "started_at": "2026-12-09T08:02:40+00:00", "finished_at": "2026-12-09T08:02:40+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "safe_discovery_sync", "started_at": "2026-12-09T08:02:40+00:00", "finished_at": "2026-12-09T08:02:40+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nDiscovery candidates: 9\nEXISTS: Earnie — Earnie — Paid AI Training Tasks\nEXISTS: Prolific — Prolific | Easily collect high-quality data from real people\nEXISTS: UserTesting — UserTesting Human Insight Platform | Customer Experienc
+{"job": "public_opportunity_research", "started_at": "2026-12-09T08:03:41+00:00", "finished_at": "2026-12-09T08:03:54+00:00", "exit_code": 0, "summary": "om/products/connect-for-participants/\n  - Public page mentions 'ai training' (+4)\n  - Public page mentions 'labeling' (+3)\n  - Public page mentions 'study' (+1)\n  - Public page mentions 'paypal' (+2)\n  Candidate only; no task or earnings con
+{"job": "health_check", "started_at": "2026-12-09T08:03:54+00:00", "finished_at": "2026-12-09T08:03:55+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T08:03:55+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "self_repair_audit", "started_at": "2026-12-09T08:03:55+00:00", "finished_at": "2026-12-09T08:03:55+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\nPASS syntax: coop.py\nPASS syntax: coop_actions.py\nPASS syntax: coop_background.py\nPASS syntax: coop_brain.py\nPASS syntax: coop_brain_system_awareness.py\nPASS syntax: coop_brain_task_adapter.py\nPASS syntax: coop_control.py\nPASS s
+{"job": "dispatcher_once", "started_at": "2026-12-09T08:03:55+00:00", "finished_at": "2026-12-09T08:03:57+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nREPAIR_QUEUE_BRIDGE_REPORT=/data/data/com.termux/files/home/coop/app/private/repair_reports/dispatch_queue_latest.json\nREPAIR_QUEUE_BRIDGE_STATUS=no_queued_repair_task\nREPAIR_QUEUE_BRIDGE_COUNT=0\nREPAIR_REVIEW_REPORT_BEGIN\nREPAIR_TAS
+{"job": "project_audit", "started_at": "2026-12-09T08:03:57+00:00", "finished_at": "2026-12-09T08:03:57+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "safe_discovery_sync", "started_at": "2026-12-09T08:03:57+00:00", "finished_at": "2026-12-09T08:03:58+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nDiscovery candidates: 9\nEXISTS: Earnie — Earnie — Paid AI Training Tasks\nEXISTS: Prolific — Prolific | Easily collect high-quality data from real people\nEXISTS: UserTesting — UserTesting Human Insight Platform | Customer Experienc
+{"job": "public_opportunity_research", "started_at": "2026-12-09T08:04:58+00:00", "finished_at": "2026-12-09T08:05:14+00:00", "exit_code": 0, "summary": "om/products/connect-for-participants/\n  - Public page mentions 'ai training' (+4)\n  - Public page mentions 'labeling' (+3)\n  - Public page mentions 'study' (+1)\n  - Public page mentions 'paypal' (+2)\n  Candidate only; no task or earnings con
+{"job": "health_check", "started_at": "2026-12-09T08:05:14+00:00", "finished_at": "2026-12-09T08:05:14+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T08:05:14+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "self_repair_audit", "started_at": "2026-12-09T08:05:14+00:00", "finished_at": "2026-12-09T08:05:14+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\nPASS syntax: coop.py\nPASS syntax: coop_actions.py\nPASS syntax: coop_background.py\nPASS syntax: coop_brain.py\nPASS syntax: coop_brain_system_awareness.py\nPASS syntax: coop_brain_task_adapter.py\nPASS syntax: coop_control.py\nPASS s
+{"job": "dispatcher_once", "started_at": "2026-12-09T08:05:15+00:00", "finished_at": "2026-12-09T08:05:16+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nREPAIR_QUEUE_BRIDGE_REPORT=/data/data/com.termux/files/home/coop/app/private/repair_reports/dispatch_queue_latest.json\nREPAIR_QUEUE_BRIDGE_STATUS=no_queued_repair_task\nREPAIR_QUEUE_BRIDGE_COUNT=0\nREPAIR_REVIEW_REPORT_BEGIN\nREPAIR_TAS
+{"job": "project_audit", "started_at": "2026-12-09T08:05:16+00:00", "finished_at": "2026-12-09T08:05:17+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "safe_discovery_sync", "started_at": "2026-12-09T08:05:17+00:00", "finished_at": "2026-12-09T08:05:17+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nDiscovery candidates: 9\nEXISTS: Earnie — Earnie — Paid AI Training Tasks\nEXISTS: Prolific — Prolific | Easily collect high-quality data from real people\nEXISTS: UserTesting — UserTesting Human Insight Platform | Customer Experienc
+{"job": "public_opportunity_research", "started_at": "2026-12-09T08:06:17+00:00", "finished_at": "2026-12-09T08:06:31+00:00", "exit_code": 0, "summary": "om/products/connect-for-participants/\n  - Public page mentions 'ai training' (+4)\n  - Public page mentions 'labeling' (+3)\n  - Public page mentions 'study' (+1)\n  - Public page mentions 'paypal' (+2)\n  Candidate only; no task or earnings con
+{"job": "health_check", "started_at": "2026-12-09T08:06:31+00:00", "finished_at": "2026-12-09T08:06:31+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T08:06:31+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "self_repair_audit", "started_at": "2026-12-09T08:06:32+00:00", "finished_at": "2026-12-09T08:06:32+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\nPASS syntax: coop.py\nPASS syntax: coop_actions.py\nPASS syntax: coop_background.py\nPASS syntax: coop_brain.py\nPASS syntax: coop_brain_system_awareness.py\nPASS syntax: coop_brain_task_adapter.py\nPASS syntax: coop_control.py\nPASS s
+{"job": "dispatcher_once", "started_at": "2026-12-09T08:06:32+00:00", "finished_at": "2026-12-09T08:06:34+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nREPAIR_QUEUE_BRIDGE_REPORT=/data/data/com.termux/files/home/coop/app/private/repair_reports/dispatch_queue_latest.json\nREPAIR_QUEUE_BRIDGE_STATUS=no_queued_repair_task\nREPAIR_QUEUE_BRIDGE_COUNT=0\nREPAIR_REVIEW_REPORT_BEGIN\nREPAIR_TAS
+{"job": "project_audit", "started_at": "2026-12-09T08:06:34+00:00", "finished_at": "2026-12-09T08:06:35+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "safe_discovery_sync", "started_at": "2026-12-09T08:06:35+00:00", "finished_at": "2026-12-09T08:06:35+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nDiscovery candidates: 9\nEXISTS: Earnie — Earnie — Paid AI Training Tasks\nEXISTS: Prolific — Prolific | Easily collect high-quality data from real people\nEXISTS: UserTesting — UserTesting Human Insight Platform | Customer Experienc
+{"job": "public_opportunity_research", "started_at": "2026-12-09T08:07:35+00:00", "finished_at": "2026-12-09T08:07:49+00:00", "exit_code": 0, "summary": "om/products/connect-for-participants/\n  - Public page mentions 'ai training' (+4)\n  - Public page mentions 'labeling' (+3)\n  - Public page mentions 'study' (+1)\n  - Public page mentions 'paypal' (+2)\n  Candidate only; no task or earnings con
+{"job": "health_check", "started_at": "2026-12-09T08:07:49+00:00", "finished_at": "2026-12-09T08:07:50+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T08:07:50+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "self_repair_audit", "started_at": "2026-12-09T08:07:50+00:00", "finished_at": "2026-12-09T08:07:50+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\nPASS syntax: coop.py\nPASS syntax: coop_actions.py\nPASS syntax: coop_background.py\nPASS syntax: coop_brain.py\nPASS syntax: coop_brain_system_awareness.py\nPASS syntax: coop_brain_task_adapter.py\nPASS syntax: coop_control.py\nPASS s
+{"job": "dispatcher_once", "started_at": "2026-12-09T08:07:50+00:00", "finished_at": "2026-12-09T08:07:52+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nREPAIR_QUEUE_BRIDGE_REPORT=/data/data/com.termux/files/home/coop/app/private/repair_reports/dispatch_queue_latest.json\nREPAIR_QUEUE_BRIDGE_STATUS=no_queued_repair_task\nREPAIR_QUEUE_BRIDGE_COUNT=0\nREPAIR_REVIEW_REPORT_BEGIN\nREPAIR_TAS
+{"job": "project_audit", "started_at": "2026-12-09T08:07:52+00:00", "finished_at": "2026-12-09T08:07:53+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "safe_discovery_sync", "started_at": "2026-12-09T08:07:53+00:00", "finished_at": "2026-12-09T08:07:53+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nDiscovery candidates: 9\nEXISTS: Earnie — Earnie — Paid AI Training Tasks\nEXISTS: Prolific — Prolific | Easily collect high-quality data from real people\nEXISTS: UserTesting — UserTesting Human Insight Platform | Customer Experienc
+{"job": "public_opportunity_research", "started_at": "2026-12-09T08:08:54+00:00", "finished_at": "2026-12-09T08:09:07+00:00", "exit_code": 0, "summary": "om/products/connect-for-participants/\n  - Public page mentions 'ai training' (+4)\n  - Public page mentions 'labeling' (+3)\n  - Public page mentions 'study' (+1)\n  - Public page mentions 'paypal' (+2)\n  Candidate only; no task or earnings con
+{"job": "health_check", "started_at": "2026-12-09T08:09:07+00:00", "finished_at": "2026-12-09T08:09:07+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T08:09:07+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "self_repair_audit", "started_at": "2026-12-09T08:09:07+00:00", "finished_at": "2026-12-09T08:09:08+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\nPASS syntax: coop.py\nPASS syntax: coop_actions.py\nPASS syntax: coop_background.py\nPASS syntax: coop_brain.py\nPASS syntax: coop_brain_system_awareness.py\nPASS syntax: coop_brain_task_adapter.py\nPASS syntax: coop_control.py\nPASS s
+{"job": "dispatcher_once", "started_at": "2026-12-09T08:09:08+00:00", "finished_at": "2026-12-09T08:09:10+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nREPAIR_QUEUE_BRIDGE_REPORT=/data/data/com.termux/files/home/coop/app/private/repair_reports/dispatch_queue_latest.json\nREPAIR_QUEUE_BRIDGE_STATUS=no_queued_repair_task\nREPAIR_QUEUE_BRIDGE_COUNT=0\nREPAIR_REVIEW_REPORT_BEGIN\nREPAIR_TAS
+{"job": "project_audit", "started_at": "2026-12-09T08:09:10+00:00", "finished_at": "2026-12-09T08:09:10+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "safe_discovery_sync", "started_at": "2026-12-09T08:09:11+00:00", "finished_at": "2026-12-09T08:09:11+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nDiscovery candidates: 9\nEXISTS: Earnie — Earnie — Paid AI Training Tasks\nEXISTS: Prolific — Prolific | Easily collect high-quality data from real people\nEXISTS: UserTesting — UserTesting Human Insight Platform | Customer Experienc
+{"job": "public_opportunity_research", "started_at": "2026-12-09T15:12:16+00:00", "finished_at": "2026-12-09T15:12:16+00:00", "exit_code": 2, "summary": "Attempt 1/1: exit=2\nBLOCKED: required bridge script not present at /data/data/com.termux/files/home/coop/app/coop_discovery_prospect_bridge.py"}
+{"job": "health_check", "started_at": "2026-12-09T15:12:16+00:00", "finished_at": "2026-12-09T15:12:16+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T15:12:16+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "self_repair_audit", "started_at": "2026-12-09T15:12:16+00:00", "finished_at": "2026-12-09T15:12:21+00:00", "exit_code": 2, "summary": "Attempt 1/2: exit=2\n/data/data/com.termux/files/usr/bin/python3: can't open file '/data/data/com.termux/files/home/coop/app/coop_repair_engine.py': [Errno 2] No such file or directory\n\n\nAttempt 2/2: exit=2\n/data/data/com.termux/files/usr/bin/python3: 
+{"job": "dispatcher_once", "started_at": "2026-12-09T15:12:21+00:00", "finished_at": "2026-12-09T15:12:21+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\n#1 | DIAGNOSTIC_ATTENTION | URGENT | Find and prepare verified paid AI work\n  Details: Find legitimate remote paid AI training, evaluation, and annotation opportunities. Verify the employer, current opening, rate, eligibility, fees, and
+{"job": "project_audit", "started_at": "2026-12-09T15:12:21+00:00", "finished_at": "2026-12-09T15:12:22+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "safe_discovery_sync", "started_at": "2026-12-09T15:12:22+00:00", "finished_at": "2026-12-09T15:12:22+00:00", "exit_code": 2, "summary": "Attempt 1/1: exit=2\n/data/data/com.termux/files/usr/bin/python3: can't open file '/data/data/com.termux/files/home/coop/app/coop_safe_discovery_sync.py': [Errno 2] No such file or directory"}
+{"job": "public_opportunity_research", "started_at": "2026-12-09T15:19:06+00:00", "finished_at": "2026-12-09T15:19:06+00:00", "exit_code": 2, "summary": "Attempt 1/1: exit=2\nBLOCKED: required bridge script not present at /data/data/com.termux/files/home/coop/app/coop_discovery_prospect_bridge.py"}
+{"job": "health_check", "started_at": "2026-12-09T15:19:06+00:00", "finished_at": "2026-12-09T15:19:06+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T15:19:06+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "dispatcher_once", "started_at": "2026-12-09T15:19:06+00:00", "finished_at": "2026-12-09T15:19:06+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\n#1 | DIAGNOSTIC_ATTENTION | URGENT | Find and prepare verified paid AI work\n  Details: Find legitimate remote paid AI training, evaluation, and annotation opportunities. Verify the employer, current opening, rate, eligibility, fees, and
+{"job": "project_audit", "started_at": "2026-12-09T15:19:06+00:00", "finished_at": "2026-12-09T15:19:07+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "public_opportunity_research", "started_at": "2026-12-09T15:22:19+00:00", "finished_at": "2026-12-09T15:22:19+00:00", "exit_code": 2, "summary": "Attempt 1/1: exit=2\nBLOCKED: required bridge script not present at /data/data/com.termux/files/home/coop/app/coop_discovery_prospect_bridge.py"}
+{"job": "health_check", "started_at": "2026-12-09T15:22:19+00:00", "finished_at": "2026-12-09T15:22:19+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T15:22:19+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "dispatcher_once", "started_at": "2026-12-09T15:22:19+00:00", "finished_at": "2026-12-09T15:22:19+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\n#1 | DIAGNOSTIC_ATTENTION | URGENT | Find and prepare verified paid AI work\n  Details: Find legitimate remote paid AI training, evaluation, and annotation opportunities. Verify the employer, current opening, rate, eligibility, fees, and
+{"job": "project_audit", "started_at": "2026-12-09T15:22:19+00:00", "finished_at": "2026-12-09T15:22:20+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "public_opportunity_research", "started_at": "2026-12-09T15:23:59+00:00", "finished_at": "2026-12-09T15:23:59+00:00", "exit_code": 2, "summary": "Attempt 1/1: exit=2\nBLOCKED: required bridge script not present at /data/data/com.termux/files/home/coop/app/coop_discovery_prospect_bridge.py"}
+{"job": "health_check", "started_at": "2026-12-09T15:23:59+00:00", "finished_at": "2026-12-09T15:23:59+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T15:23:59+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "dispatcher_once", "started_at": "2026-12-09T15:23:59+00:00", "finished_at": "2026-12-09T15:24:00+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\n#1 | DIAGNOSTIC_ATTENTION | URGENT | Find and prepare verified paid AI work\n  Details: Find legitimate remote paid AI training, evaluation, and annotation opportunities. Verify the employer, current opening, rate, eligibility, fees, and
+{"job": "project_audit", "started_at": "2026-12-09T15:24:00+00:00", "finished_at": "2026-12-09T15:24:00+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "health_check", "started_at": "2026-12-09T15:24:34+00:00", "finished_at": "2026-12-09T15:24:34+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T15:24:34+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "dispatcher_once", "started_at": "2026-12-09T15:24:34+00:00", "finished_at": "2026-12-09T15:24:35+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\n#1 | DIAGNOSTIC_ATTENTION | URGENT | Find and prepare verified paid AI work\n  Details: Find legitimate remote paid AI training, evaluation, and annotation opportunities. Verify the employer, current opening, rate, eligibility, fees, and
+{"job": "project_audit", "started_at": "2026-12-09T15:24:35+00:00", "finished_at": "2026-12-09T15:24:35+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+{"job": "health_check", "started_at": "2026-12-09T15:27:16+00:00", "finished_at": "2026-12-09T15:27:16+00:00", "exit_code": 0, "summary": "Attempt 1/2: exit=0\n{\n  \"checked_at\": \"2026-12-09T15:27:16+00:00\",\n  \"foundation_version\": \"1.0.0\",\n  \"increment\": 18,\n  \"project_root\": \"/data/data/com.termux/files/home/coop/app\",\n  \"database\": {\n    \"exists\": true,\n    \"path\": \"c
+{"job": "dispatcher_once", "started_at": "2026-12-09T15:27:16+00:00", "finished_at": "2026-12-09T15:27:16+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\n#1 | DIAGNOSTIC_ATTENTION | URGENT | Find and prepare verified paid AI work\n  Details: Find legitimate remote paid AI training, evaluation, and annotation opportunities. Verify the employer, current opening, rate, eligibility, fees, and
+{"job": "project_audit", "started_at": "2026-12-09T15:27:16+00:00", "finished_at": "2026-12-09T15:27:17+00:00", "exit_code": 0, "summary": "Attempt 1/1: exit=0\nCOOP LIGHTWEIGHT SELF-DIAGNOSTIC\nMode: read-only checks; full test suite is NOT launched\nProject: /data/data/com.termux/files/home/coop/app\n\n=== Core files & Python syntax checks ===\nOK: coop_control.py\nOK: coop_tasks.py\nOK: coop_ba
+
+LOG: logs/coop_live_loop.log BYTES: 484224
+self_repair_audit: exit=0; finished=2026-12-09T08:01:19+00:00
+repair_advisor: skipped (not due, disabled, or already leased)
+dispatcher_once: exit=0; finished=2026-12-09T08:01:21+00:00
+project_audit: exit=0; finished=2026-12-09T08:01:22+00:00
+safe_discovery_sync: exit=0; finished=2026-12-09T08:01:22+00:00
+[2026-12-09T08:01:03Z] tick_exit=0
+public_opportunity_research: exit=0; finished=2026-12-09T08:02:37+00:00
+health_check: exit=0; finished=2026-12-09T08:02:37+00:00
+verify_tests: skipped (not due, disabled, or already leased)
+self_repair_audit: exit=0; finished=2026-12-09T08:02:38+00:00
+repair_advisor: skipped (not due, disabled, or already leased)
+dispatcher_once: exit=0; finished=2026-12-09T08:02:40+00:00
+project_audit: exit=0; finished=2026-12-09T08:02:40+00:00
+safe_discovery_sync: exit=0; finished=2026-12-09T08:02:40+00:00
+[2026-12-09T08:02:22Z] tick_exit=0
+public_opportunity_research: exit=0; finished=2026-12-09T08:03:54+00:00
+health_check: exit=0; finished=2026-12-09T08:03:55+00:00
+verify_tests: skipped (not due, disabled, or already leased)
+self_repair_audit: exit=0; finished=2026-12-09T08:03:55+00:00
+repair_advisor: skipped (not due, disabled, or already leased)
+dispatcher_once: exit=0; finished=2026-12-09T08:03:57+00:00
+project_audit: exit=0; finished=2026-12-09T08:03:57+00:00
+safe_discovery_sync: exit=0; finished=2026-12-09T08:03:58+00:00
+[2026-12-09T08:03:40Z] tick_exit=0
+public_opportunity_research: exit=0; finished=2026-12-09T08:05:14+00:00
+health_check: exit=0; finished=2026-12-09T08:05:14+00:00
+verify_tests: skipped (not due, disabled, or already leased)
+self_repair_audit: exit=0; finished=2026-12-09T08:05:14+00:00
+repair_advisor: skipped (not due, disabled, or already leased)
+dispatcher_once: exit=0; finished=2026-12-09T08:05:16+00:00
+project_audit: exit=0; finished=2026-12-09T08:05:17+00:00
+safe_discovery_sync: exit=0; finished=2026-12-09T08:05:17+00:00
+[2026-12-09T08:04:58Z] tick_exit=0
+public_opportunity_research: exit=0; finished=2026-12-09T08:06:31+00:00
+health_check: exit=0; finished=2026-12-09T08:06:32+00:00
+verify_tests: skipped (not due, disabled, or already leased)
+self_repair_audit: exit=0; finished=2026-12-09T08:06:32+00:00
+repair_advisor: skipped (not due, disabled, or already leased)
+dispatcher_once: exit=0; finished=2026-12-09T08:06:34+00:00
+project_audit: exit=0; finished=2026-12-09T08:06:35+00:00
+safe_discovery_sync: exit=0; finished=2026-12-09T08:06:35+00:00
+[2026-12-09T08:06:17Z] tick_exit=0
+public_opportunity_research: exit=0; finished=2026-12-09T08:07:49+00:00
+health_check: exit=0; finished=2026-12-09T08:07:50+00:00
+verify_tests: skipped (not due, disabled, or already leased)
+self_repair_audit: exit=0; finished=2026-12-09T08:07:50+00:00
+repair_advisor: skipped (not due, disabled, or already leased)
+dispatcher_once: exit=0; finished=2026-12-09T08:07:52+00:00
+project_audit: exit=0; finished=2026-12-09T08:07:53+00:00
+safe_discovery_sync: exit=0; finished=2026-12-09T08:07:53+00:00
+[2026-12-09T08:07:35Z] tick_exit=0
+public_opportunity_research: exit=0; finished=2026-12-09T08:09:07+00:00
+health_check: exit=0; finished=2026-12-09T08:09:07+00:00
+verify_tests: skipped (not due, disabled, or already leased)
+self_repair_audit: exit=0; finished=2026-12-09T08:09:08+00:00
+repair_advisor: skipped (not due, disabled, or already leased)
+dispatcher_once: exit=0; finished=2026-12-09T08:09:10+00:00
+project_audit: exit=0; finished=2026-12-09T08:09:11+00:00
+safe_discovery_sync: exit=0; finished=2026-12-09T08:09:11+00:00
+[2026-12-09T08:08:54Z] tick_exit=0
+
+LOG: logs/coop_background_console.log BYTES: 9701
+dispatcher_once: exit=0; finished=2026-12-07T18:18:47+00:00
+health_check: exit=0; finished=2026-12-07T18:19:48+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:19:48+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:20:48+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:21:49+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:22:50+00:00
+safe_discovery_sync: exit=0; finished=2026-12-07T18:23:50+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:23:50+00:00
+self_repair_audit: exit=0; finished=2026-12-07T18:24:51+00:00
+repair_advisor: exit=1; finished=2026-12-07T18:24:59+00:00
+project_audit: exit=1; finished=2026-12-07T18:25:05+00:00
+health_check: exit=0; finished=2026-12-07T18:25:05+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:25:06+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:26:06+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:27:06+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:28:07+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:29:07+00:00
+health_check: exit=0; finished=2026-12-07T18:30:07+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:30:07+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:31:08+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:32:08+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:33:09+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:34:09+00:00
+health_check: exit=0; finished=2026-12-07T18:35:10+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:35:10+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:36:10+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:37:10+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:38:11+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:39:11+00:00
+self_repair_audit: exit=0; finished=2026-12-07T18:40:12+00:00
+repair_advisor: exit=1; finished=2026-12-07T18:40:18+00:00
+project_audit: exit=1; finished=2026-12-07T18:40:24+00:00
+health_check: exit=0; finished=2026-12-07T18:40:24+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:40:24+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:41:24+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:42:25+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:43:25+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:44:25+00:00
+health_check: exit=0; finished=2026-12-07T18:45:26+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:45:26+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:46:26+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:47:26+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:48:27+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:49:27+00:00
+health_check: exit=0; finished=2026-12-07T18:50:28+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:50:28+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:51:28+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:52:28+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:53:29+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:54:29+00:00
+self_repair_audit: exit=0; finished=2026-12-07T18:55:30+00:00
+repair_advisor: exit=1; finished=2026-12-07T18:55:36+00:00
+project_audit: exit=1; finished=2026-12-07T18:55:42+00:00
+health_check: exit=0; finished=2026-12-07T18:55:42+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:55:43+00:00
+dispatcher_once: exit=0; finished=2026-12-07T18:56:43+00:00Scheduler cycle failures: [{'job': 'repair_advisor', 'exit_code': 1}, {'job': 'project_audit', 'exit_code': 1}]
+Scheduler cycle failures: [{'job': 'repair_advisor', 'exit_code': 1}, {'job': 'project_audit', 'exit_code': 1}]
+Scheduler cycle failures: [{'job': 'repair_advisor', 'exit_code': 1}, {'job': 'project_audit', 'exit_code': 1}]
+Scheduler cycle failures: [{'job': 'repair_advisor', 'exit_code': 1}, {'job': 'project_audit', 'exit_code': 1}]
+Scheduler cycle failures: [{'job': 'repair_advisor', 'exit_code': 1}, {'job': 'project_audit', 'exit_code': 1}]
+
+===== 6. INSPECTION COMPLETE =====
+READ ONLY: No application or database writes requested.

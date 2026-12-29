@@ -1,0 +1,11 @@
+{
+  "star_id": "bellatrix",
+  "display_name": "Bellatrix",
+  "identity_status": "REGISTERED_PRIVATE",
+  "business_function": "PENDING_OWNER_APPROVED_ROSTER",
+  "star_path": "bellatrix/star/index.html",
+  "moon_path": "bellatrix/moon/index.html",
+  "wireless_first": true,
+  "owner_approval_required": true,
+  "deployment": "PRIVATE_NOT_DEPLOYED"
+}

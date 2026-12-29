@@ -1,0 +1,134 @@
+#!/data/data/com.termux/files/usr/bin/python
+import os, glob, sqlite3, subprocess, urllib.request
+from pathlib import Path
+from datetime import datetime, timezone
+
+ROOT = Path.home() / "coop"
+os.chdir(ROOT)
+out = []
+def section(s):
+    out.extend(["", "===== " + s + " ====="])
+def say(s):
+    out.append(str(s))
+
+say("COOP SYSTEM READINESS AUDIT")
+say("Time UTC: " + datetime.now(timezone.utc).isoformat())
+say("Mode: READ-ONLY (report file is the only output)")
+section("BUSINESSES")
+try:
+    c = sqlite3.connect("file:office_ledger.sqlite3?mode=ro", uri=True)
+    rows = c.execute(
+        "SELECT slug,name,zone,partner,rate FROM businesses ORDER BY slug"
+    ).fetchall()
+    say("Registered businesses: " + str(len(rows)))
+    for r in rows:
+        say(" | ".join(map(str, r)))
+        if r[3] in ("RealPartnerName", "PartnerNameHere", "DiscountPartner"):
+            say("  NOT VERIFIED: partner field appears to be a placeholder")
+    for table in ("visits", "sign_ins"):
+        try:
+            say(table + " rows: " + str(
+                c.execute("SELECT COUNT(*) FROM " + table).fetchone()[0]))
+        except sqlite3.Error:
+            say(table + ": UNKNOWN")
+    c.close()
+except Exception as e:
+    say("FAILED: Office database check: " + str(e))
+
+section("DATABASE INTEGRITY")
+dbs = sorted(set(
+    glob.glob("*.sqlite*") + glob.glob("*.db") +
+    glob.glob("app/*.sqlite*") + glob.glob("app/*.db") +
+    glob.glob("data/*.sqlite*") + glob.glob("data/*.db") +
+    glob.glob("watch_lounge/*.db") +
+    glob.glob("coop_direct_publish/**/*.sqlite*", recursive=True)
+))
+for db in dbs:
+    try:
+        c = sqlite3.connect("file:" + str(Path(db).resolve()) + "?mode=ro", uri=True)
+        result = c.execute("PRAGMA quick_check").fetchone()[0]
+        c.close()
+        say(("VERIFIED: " if result == "ok" else "FAILED: ") + db + " " + result)
+    except Exception as e:
+        say("UNKNOWN: " + db + " " + str(e))
+say("Database files checked: " + str(len(dbs)))
+
+section("DISPATCH QUEUE")
+try:
+    c = sqlite3.connect("file:launch_registry.sqlite3?mode=ro", uri=True)
+    for r in c.execute("""
+        SELECT status,COALESCE(gate_status,'(none)'),COUNT(*)
+        FROM dispatch_outbox GROUP BY status,gate_status ORDER BY status
+    """):
+        say(str(r))
+    say("Latest queue record:")
+    say(str(c.execute(
+        "SELECT id,status,created_at FROM dispatch_outbox ORDER BY id DESC LIMIT 1"
+    ).fetchone()))
+    c.close()
+except Exception as e:
+    say("UNKNOWN: " + str(e))
+
+section("SCHEDULED JOBS")
+try:
+    p = subprocess.run(["crontab", "-l"], capture_output=True, text=True, timeout=5)
+    say(p.stdout.strip() or "(no crontab entries returned)")
+    if p.returncode:
+        say("UNKNOWN: crontab returned " + str(p.returncode))
+except Exception as e:
+    say("UNKNOWN: " + str(e))
+
+section("AUTOMATION SAFETY")
+for f in ("tower_hourly_tick.sh", "coop_hourly_campaign_coordinator.py",
+          "coop_launch.py", "watch_lounge/launch_watch_lounge.sh"):
+    p = Path(f)
+    say(("FOUND: " if p.is_file() else "MISSING: ") + f)
+if Path("tower_hourly_tick.sh").exists():
+    t = Path("tower_hourly_tick.sh").read_text(errors="replace")
+    say("Tower dispatch-hourly call: " +
+        ("FOUND - INVESTIGATE" if "dispatch-hourly" in t else "NOT FOUND"))
+    say("Tower dry-run call: " +
+        ("FOUND" if "drain-outbox dry-run" in t else "NOT FOUND"))
+if Path("coop_launch.py").exists():
+    t = Path("coop_launch.py").read_text(errors="replace")
+    say("Explicit approval guard: " +
+        ("FOUND" if "explicit owner authorization is not implemented" in t
+         else "NOT VERIFIED"))
+
+section("WEBSITE FILE INVENTORY")
+excluded = ("/backups/", "/_backups/", "/_quarantine_", "/staging/",
+            "/.git/", "/_archive_")
+pages = sorted(
+    str(p) for p in ROOT.rglob("index.html")
+    if not any(x in str(p.relative_to(ROOT)) for x in excluded)
+)
+say("HTML entry points found: " + str(len(pages)))
+for p in pages:
+    say(p)
+say("Distinct public websites: NOT VERIFIED - file count is not domain count")
+
+section("PUBLIC CONNECTIVITY")
+url = "https://coop-public-deploy.netlify.app"
+try:
+    req = urllib.request.Request(url, method="HEAD",
+        headers={"User-Agent":"Coop-Readiness-Check/1.0"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        say("Homepage HTTP response: " + str(r.status))
+        say("Final URL: " + r.geturl())
+except Exception as e:
+    say("UNKNOWN/FAILED: " + str(e))
+
+section("OFFICE AND READINESS COMMAND")
+for f in ("office.html", "office_server.py", "ops/coop_preflight.sh"):
+    say(("FOUND: " if Path(f).is_file() else "MISSING: ") + f)
+say("Full customer deduplication: NOT VERIFIED")
+say("Verified real revenue and payments: NOT VERIFIED")
+say("Backup restoration: NOT VERIFIED")
+say("All 47 public websites: NOT VERIFIED")
+say("Production launch readiness: NOT VERIFIED")
+
+report = "\n".join(out) + "\n"
+target = ROOT / "coop_readiness_report.txt"
+target.write_text(report)
+print(report)
+print("REPORT SAVED:", target)

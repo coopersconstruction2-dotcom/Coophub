@@ -1,0 +1,25 @@
+{
+  "tenant_id": "coop_clone_01",
+  "owner_name": "Steven Cooper",
+  "status": "active",
+  "float_rules": {
+    "buffer_pct": 0.15,
+    "fallback_routing": "queue_retry_then_manual_review"
+  },
+  "rate_limit_per_min": 60,
+  "verification": {
+    "require_trace_id": true,
+    "require_settlement_ref_for_settled": true,
+    "allowed_rails": [
+      "cash_app",
+      "paypal",
+      "echeck"
+    ]
+  },
+  "credentials": {
+    "api_key_placeholder": "coop_live_802443b7d32a55ed9ab9c344",
+    "webhook_secret": "a7cdc37e0a434909aefae80b4bf99276ac5a0351cc46ea94",
+    "oauth_tokens": null
+  },
+  "ledger_seeded_rows": 0
+}

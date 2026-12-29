@@ -1,0 +1,192 @@
+<!doctype html>
+<html data-division="main" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Coop Portal</title>
+  <style>
+    body { margin:0; font-family:system-ui,sans-serif; background:#030712; color:#f9fafb; padding:20px; }
+    .wrap { max-width:1100px; margin:0 auto; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+    .badge { padding:5px 12px; border-radius:999px; background:rgba(6,182,212,0.15); border:1px solid #06b6d4; color:#67e8f9; font-size:0.85rem; }
+    .panel { background:#111827; border:1px solid #1f2937; border-radius:10px; padding:12px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .inp { background:#030712; color:#f9fafb; border:1px solid #1f2937; padding:8px 10px; border-radius:8px; }
+    .btn { background:#111827; color:#f9fafb; border:1px solid #1f2937; padding:8px 12px; border-radius:8px; cursor:pointer; }
+    .btn.pri { background:rgba(6,182,212,0.18); border-color:#06b6d4; color:#cffafe; font-weight:600; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .tab { background:#111827; color:#9ca3af; border:1px solid #1f2937; padding:8px 12px; border-radius:8px; cursor:pointer; }
+    .tab.active { color:#f9fafb; border-color:#06b6d4; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+    .card { background:#111827; border:1px solid #1f2937; border-radius:10px; padding:14px; cursor:pointer; transition:transform 0.2s,border-color 0.2s; }
+    .card:hover { transform:translateY(-2px); border-color:#06b6d4; }
+    .meta { color:#9ca3af; font-size:0.85rem; margin-top:4px; }
+    .pill { display:inline-block; margin-top:8px; margin-right:6px; padding:3px 8px; border-radius:6px; font-size:0.75rem; background:#1f2937; }
+    .pill.yes { background:rgba(6,182,212,0.2); border:1px solid #06b6d4; color:#67e8f9; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal-bg.open { display:flex; }
+    .modal { background:#111827; border:1px solid #06b6d4; border-radius:12px; max-width:660px; width:100%; max-height:80vh; overflow:auto; padding:18px; }
+    pre { background:#030712; padding:12px; border-radius:8px; overflow:auto; font-size:0.8rem; }
+  </style>
+<style id="coop-division-theme">
+  :root {
+    --bg: #070b14; --surface: #0e1626; --surface-2: #152036;
+    --text: #f3f7ff; --muted: #93a6c4; --border: rgba(255,255,255,0.14);
+    --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.16); --radius: 14px;
+  }
+  .coop-mast {
+    display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 0 14px 0;
+    border:1px solid var(--border); border-radius:var(--radius);
+    background:linear-gradient(135deg, var(--surface-2), var(--surface));
+    color:var(--text); font-family:system-ui,-apple-system,sans-serif;
+  }
+  .coop-mast-badge {
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent);
+    font-weight:700; flex:0 0 auto;
+  }
+  .coop-mast-title { font-size:0.95rem; font-weight:700; letter-spacing:0.03em; }
+  .coop-mast-sub { font-size:0.75rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="coop-mast" data-brand="coop-lion-earth">
+  <div class="coop-mast-badge">🦁🌍</div>
+  <div><div class="coop-mast-title">COOP INDEX</div><div class="coop-mast-sub">Shared $1M+ Design Standard · Gold/Obsidian Division</div></div>
+</div>
+
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h2 style="margin:0;">Project Coop Portal</h2>
+        <div class="meta">Sign-In Required to Unlock Record Details - Two-Way YES & Verified Receipt Gated</div>
+      </div>
+      <span class="badge" id="badge">Signed Out</span>
+    </div>
+    <div class="panel">
+      <input id="uName" class="inp" type="text" placeholder="Your name..." />
+      <select id="uRole" class="inp">
+        <option value="Owner / Operator">Owner / Operator</option>
+        <option value="Partner / Host">Partner / Host</option>
+        <option value="Investor / Brand">Investor / Brand</option>
+      </select>
+      <button class="btn pri" onclick="doSignIn()">Sign In</button>
+      <button class="btn" onclick="doSignOut()">Sign Out</button>
+      <span id="sMsg" class="meta"></span>
+    </div>
+    <div class="panel">
+      <input id="qBox" class="inp" type="search" placeholder="Search records..." />
+      <button class="btn" onclick="pickRail('Cash App')">Cash App</button>
+      <button class="btn" onclick="pickRail('PayPal')">PayPal</button>
+      <button class="btn" onclick="pickRail('eCheck')">eCheck</button>
+      <span id="rMsg" class="meta"></span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="all">All</button>
+      <button class="tab" data-tab="travel">Travel</button>
+      <button class="tab" data-tab="agreements">Deals</button>
+      <button class="tab" data-tab="commercials">Pitches & Specs</button>
+      <button class="tab" data-tab="ops">Logs & Briefs</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="modal-bg" id="mBg" onclick="closeM()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="btn" style="float:right;" onclick="closeM()">Close</button>
+      <h3 id="mTitle" style="margin-top:0;"></h3>
+      <div id="mNote" class="meta" style="margin-bottom:10px;color:#67e8f9;"></div>
+      <div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn pri" onclick="flagAct('counterparty_yes_clicked')">Click to Confirm Two-Way YES</button>
+        <button class="btn" onclick="flagAct('receipt_review_clicked')">Click to Flag Verified Receipt Check</button>
+      </div>
+      <pre id="mBody"></pre>
+    </div>
+  </div>
+  <script>
+    const KNOWN = ["travel_desk.json","coop_discount_stay_travel.json","brief_1.json","brief_2.json","brief_3.json","brief_4.json","brief_5.json","brief_6.json"];
+    let rows = [], tab = "all", q = "", signer = null, curIdx = null;
+    function refreshUI() {
+      document.getElementById("badge").textContent = signer ? ("Signed In: " + signer.name) : "Signed Out";
+      document.getElementById("sMsg").textContent = signer ? ("Session: " + signer.name + " (" + signer.role + ")") : "Sign in first to unlock card details.";
+      draw();
+    }
+    function doSignIn() {
+      const n = (document.getElementById("uName").value || "").trim();
+      if (!n) { document.getElementById("sMsg").textContent = "Enter a name first."; return; }
+      signer = { name: n, role: document.getElementById("uRole").value };
+      refreshUI();
+    }
+    function doSignOut() { signer = null; refreshUI(); }
+    function pickRail(r) {
+      navigator.clipboard?.writeText(r).catch(() => {});
+      document.getElementById("rMsg").textContent = "Rail: " + r + " (settled only upon verified receipt)";
+    }
+    function openCard(i) {
+      const it = rows[i]; if (!it) return;
+      if (!signer) { document.getElementById("sMsg").textContent = "Sign in first to inspect this record."; return; }
+      curIdx = i;
+      document.getElementById("mTitle").textContent = it.title;
+      document.getElementById("mNote").textContent = "Signed in: " + signer.name + " | Two-Way YES: " + (it.bothYes ? "ACTIVE" : "PENDING") + " | Settlement: Verified receipt only";
+      document.getElementById("mBody").textContent = JSON.stringify(it.raw, null, 2);
+      document.getElementById("mBg").classList.add("open");
+    }
+    function flagAct(act) {
+      if (!signer || curIdx === null) return;
+      const it = rows[curIdx];
+      document.getElementById("mNote").textContent = "Action '" + act + "' flagged by " + signer.name + " at " + new Date().toISOString() + ". Persist with CLI confirm-yes or verify-receipt.";
+      if (it && typeof it.raw === "object") {
+        it.raw.last_portal_click = { action: act, actor: signer.name, clicked_at: new Date().toISOString() };
+        document.getElementById("mBody").textContent = JSON.stringify(it.raw, null, 2);
+      }
+    }
+    function closeM() { document.getElementById("mBg").classList.remove("open"); }
+    async function loadAll() {
+      const names = new Set(KNOWN);
+      try {
+        const txt = await (await fetch("./")).text();
+        [...txt.matchAll(/href="([^"]+\.json)"/g)].forEach(m => names.add(m[1].split("/").pop()));
+      } catch (e) {}
+      const out = [];
+      for (const fn of [...names].sort().reverse()) {
+        try {
+          const res = await fetch("./" + fn + "?t=" + Date.now());
+          if (!res.ok) continue;
+          const j = await res.json();
+          let cat = "ops";
+          if (/^(airport)_/.test(fn)) cat = "travel";
+          else if (/^(garage|deal)_/.test(fn)) cat = "agreements";
+          else if (/^(pitch|commercial|endorse)_/.test(fn)) cat = "commercials";
+          const lbl = j.label || j.investor || j.brand || j.signed_in_user || fn;
+          out.push({
+            cat,
+            title: lbl + " (" + fn + ")",
+            sub: (j.type || "Coop Record") + " - Rail: " + (j.preferred_rail || "Cash App"),
+            bothYes: j.coop_yes === true && (j.counterparty_yes === true || j.partner_yes === true),
+            raw: j
+          });
+        } catch (e) {}
+      }
+      rows = out; draw();
+    }
+    function draw() {
+      const g = document.getElementById("grid");
+      const ql = q.trim().toLowerCase();
+      const list = rows.filter(x => (tab === "all" || x.cat === tab) && (!ql || (x.title + " " + x.sub + " " + JSON.stringify(x.raw)).toLowerCase().includes(ql)));
+      if (!list.length) { g.innerHTML = '<div class="card"><b>No records yet</b><div class="meta">Run sign-in, pitch, commercial, endorse, or entry to create records.</div></div>'; return; }
+      g.innerHTML = list.map(x => {
+        const idx = rows.indexOf(x);
+        return '<div class="card" onclick="openCard(' + idx + ')"><b>' + x.title + '</b><div class="meta">' + x.sub + '</div><span class="pill ' + (x.bothYes ? "yes" : "") + '">' + (x.bothYes ? "BOTH YES" : "PENDING") + '</span><span class="pill">' + (signer ? "Open" : "Sign In") + '</span></div>';
+      }).join("");
+    }
+    document.getElementById("tabs").addEventListener("click", e => {
+      const b = e.target.closest(".tab"); if (!b) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      b.classList.add("active"); tab = b.dataset.tab; draw();
+    });
+    document.getElementById("qBox").addEventListener("input", e => { q = e.target.value || ""; draw(); });
+    loadAll();
+  </script>
+
+
+
+:root{--bg:#070b14;--sf:#0d1424;--cd:#121c30;--bd:#24324d;--tx:#f8fafc;--mu:#cbd5e1;--pl:#38bdf8;--ca:#f59e0b;--r:14px;--rs:10px;--ez:cubic-bezier(.22,1,.36,1)}@keyframes coopFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}#coop-game-split{max-width:1120px;margin:24px auto;padding:22px;border-radius:var(--r);background:var(--sf);border:1px solid var(--bd);color:var(--tx);animation:coopFadeUp .26s var(--ez) both}.coop-arena-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}.coop-arena-title{margin:0;font-size:1.35rem}.coop-arena-sub{margin:4px 0 0;color:var(--mu);font-size:.92rem}.coop-btn-group{display:flex;gap:10px;flex-wrap:wrap}.coop-btn{padding:9px 14px;border-radius:var(--rs);border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-weight:700;font-size:.88rem;cursor:pointer;transition:transform .17s var(--ez),border-color .17s}.coop-btn:hover{transform:translateY(-2px);border-color:var(--pl)}.coop-btn-play{border-color:rgba(56,189,248,.55);color:#7dd3fc}.coop-btn-cash{border-color:rgba(245,158,11,.65);color:#fde68a}#arena-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}.coop-arena-panel{padding:20px;border-radius:var(--r);background:var(--cd);border:1px solid var(--bd);display:flex;flex-direction:column;gap:12px;transition:transform .2s var(--ez),border-color .2s}#play-game-arena{border-top:3px solid var(--pl)}#cash-game-arena{border-top:3px solid var(--ca)}.coop-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;background:var(--bg);border:1px solid var(--bd)}.coop-room-card{padding:13px 14px;border-radius:var(--rs);background:var(--bg);border:1px solid var(--bd);cursor:pointer;transition:transform .17s var(--ez),border-color .17s}.coop-room-card:hover,.coop-room-card.is-selected{transform:translateY(-2px);border-color:var(--pl)}#cash-game-arena .coop-room-card:hover,#cash-game-arena .coop-room-card.is-selected{border-color:var(--ca)}.coop-room-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.coop-room-copy{margin:4px 0 0;color:var(--mu);font-size:.86rem}.coop-invite-chip{padding:4px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-size:.75rem;font-weight:700;cursor:pointer}#arena-active-banner,.coop-note-box{padding:10px 12px;border-radius:var(--rs);background:var(--bg);border:1px solid var(--bd);font-size:.84rem;color:var(--mu)}<section id="coop-game-split"><div class="coop-arena-header"><div><h2 class="coop-arena-title">Coop Game Arenas: Direct Room Invites</h2><p class="coop-arena-sub">Unified cards, smooth transitions, and direct room links.</p></div><div class="coop-btn-group"><button type="button" class="coop-btn" onclick="setArenaView('all')">Both Arenas</button><button type="button" class="coop-btn coop-btn-play" onclick="setArenaView('play')">Play Games</button><button type="button" class="coop-btn coop-btn-cash" onclick="setArenaView('cash')">Cash Game Arena</button></div></div><div id="arena-grid"><div id="play-game-arena" class="coop-arena-panel"><span class="coop-badge">FREE PLAY</span><h3 style="margin:0">Play Games &amp; Word Stage</h3><div id="room-word-stage" class="coop-room-card" onclick="selectArenaRoom('Play Zone','Word and Animation Stage','Free-play word and voice stage.','word-stage')"><div class="coop-room-head"><strong>Word &amp; Animation Stage</strong><button type="button" class="coop-invite-chip" onclick="event.stopPropagation();copyRoomInvite('word-stage')">Copy Invite</button></div><p class="coop-room-copy">Animate words and test prompts.</p></div><div id="room-domain-explorer" class="coop-room-card" onclick="selectArenaRoom('Play Zone','Domain and Spec Explorer','Browse domains and project cards.','domain-explorer')"><div class="coop-room-head"><strong>Domain &amp; Spec Explorer</strong><button type="button" class="coop-invite-chip" onclick="event.stopPropagation();copyRoomInvite('domain-explorer')">Copy Invite</button></div><p class="coop-room-copy">Open briefs and specs with one tap.</p></div></div><div id="cash-game-arena" class="coop-arena-panel"><span class="coop-badge">CASH GAME ARENA</span><h3 style="margin:0">Cash Game Rooms</h3><div id="room-cash-showdown" class="coop-room-card" onclick="selectArenaRoom('Cash Game Arena','Featured Cash Room 1','Clear rules and direct settlement via Cash App, PayPal, or eCheck.','cash-showdown')"><div class="coop-room-head"><strong>Featured Room 1: Cash Showdown</strong><button type="button" class="coop-invite-chip" onclick="event.stopPropagation();copyRoomInvite('cash-showdown')">Copy Invite</button></div><p class="coop-room-copy">Structured rules and direct payout rails.</p></div><div id="room-quick-match" class="coop-room-card" onclick="selectArenaRoom('Cash Game Arena','Featured Room 2','Fast-paced room layout and direct settlement via Cash App, PayPal, or eCheck.','quick-match')"><div class="coop-room-head"><strong>Featured Room 2: Quick-Match Table</strong><button type="button" class="coop-invite-chip" onclick="event.stopPropagation();copyRoomInvite('quick-match')">Copy Invite</button></div><p class="coop-room-copy">Transparent terms and direct rails.</p></div><div id="arena-active-banner">Active Selection: <strong>Both Arenas</strong></div><div class="coop-note-box">Follow local/state rules and platform terms; only verified cleared funds count as real payouts.</div></div></div></section><script id="coop-arena-controls">const COOP_ROOMS={"word-stage":{zone:"Play Zone",room:"Word & Animation Stage",detail:"Free-play word and voice stage.",elId:"room-word-stage",arena:"play"},"domain-explorer":{zone:"Play Zone",room:"Domain & Spec Explorer",detail:"Browse domains and project cards.",elId:"room-domain-explorer",arena:"play"},"cash-showdown":{zone:"Cash Game Arena",room:"Featured Cash Room 1",detail:"Clear rules and direct settlement via Cash App, PayPal, or eCheck.",elId:"room-cash-showdown",arena:"cash"},"quick-match":{zone:"Cash Game Arena",room:"Featured Room 2",detail:"Fast-paced room layout and direct settlement via Cash App, PayPal, or eCheck.",elId:"room-quick-match",arena:"cash"}};function getRoomInviteUrl(s){const b=window.location.href.split('#')[0].split('?')[0];return b+'?room='+encodeURIComponent(s)+'#coop-game-split'}function copyRoomInvite(s){const u=getRoomInviteUrl(s),m=COOP_ROOMS[s],b=document.getElementById('arena-active-banner');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).catch(function(){});if(b)b.innerHTML='Invite Link (<strong>'+(m?m.room:s)+'</strong>): <code>'+u+'</code>'}function selectArenaRoom(z,r,d,s){document.querySelectorAll('.coop-room-card').forEach(function(c){c.classList.remove('is-selected')});if(s&&COOP_ROOMS[s]){const e=document.getElementById(COOP_ROOMS[s].elId);if(e)e.classList.add('is-selected')}const u=s?getRoomInviteUrl(s):'',b=document.getElementById('arena-active-banner');if(b)b.innerHTML='Active: <strong>'+z+' — '+r+'</strong>: '+d+(u?'<br><small>Invite: <code>'+u+'</code></small>':'')}function setArenaView(m){const p=document.getElementById('play-game-arena'),c=document.getElementById('cash-game-arena'),b=document.getElementById('arena-active-banner');if(!p||!c)return;p.style.display=(m==='cash')?'none':'flex';c.style.display=(m==='play')?'none':'flex';if(b)b.innerHTML='Active Arena: <strong>'+(m==='play'?'Play Games Zone':m==='cash'?'Cash Game Arena':'Both Arenas')+'</strong>'}(function(){const qy=new URLSearchParams(window.location.search),a=(qy.get('arena')||'').toLowerCase(),r=(qy.get('room')||'').toLowerCase();if(['play','cash','all'].includes(a))setArenaView(a);if(r&&COOP_ROOMS[r]){setArenaView(COOP_ROOMS[r].arena);selectArenaRoom(COOP_ROOMS[r].zone,COOP_ROOMS[r].room,COOP_ROOMS[r].detail,r)}})();</script></body>
+</html>

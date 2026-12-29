@@ -1,0 +1,186 @@
+{
+  "generated_at": "2026-12-13T22:49:24.169355+00:00",
+  "accepted_payment_rails": [
+    "cash_app",
+    "paypal",
+    "echeck"
+  ],
+  "places": [
+    {
+      "id": 1,
+      "name": "Local Taco & Grill Spot",
+      "category": "restaurant",
+      "is_free_couples": 0,
+      "city": "Dallas",
+      "state": "TX",
+      "address": "Downtown / Oak Cliff",
+      "lat": 32.7767,
+      "lon": -96.797,
+      "vibe_tags": "tacos,casual,local",
+      "created_at": "2026-12-13T22:35:14.992283+00:00"
+    },
+    {
+      "id": 2,
+      "name": "Neighborhood Lounge & Bar",
+      "category": "bar",
+      "is_free_couples": 0,
+      "city": "Arlington",
+      "state": "TX",
+      "address": "Entertainment / Main Corridor",
+      "lat": 32.7357,
+      "lon": -97.1081,
+      "vibe_tags": "drinks,live_music,nightlife",
+      "created_at": "2026-12-13T22:35:14.992283+00:00"
+    },
+    {
+      "id": 3,
+      "name": "Late Night Dance Club",
+      "category": "club",
+      "is_free_couples": 0,
+      "city": "Dallas",
+      "state": "TX",
+      "address": "Design / Deep Ellum Area",
+      "lat": 32.7845,
+      "lon": -96.7836,
+      "vibe_tags": "club,music,late_night",
+      "created_at": "2026-12-13T22:35:14.992283+00:00"
+    },
+    {
+      "id": 4,
+      "name": "Community Park Free Screenings",
+      "category": "free_theater",
+      "is_free_couples": 1,
+      "city": "Dallas",
+      "state": "TX",
+      "address": "Klyde Warren / Park Lawn",
+      "lat": 32.7895,
+      "lon": -96.8017,
+      "vibe_tags": "free,outdoor_theater,couples",
+      "created_at": "2026-12-13T22:35:14.992283+00:00"
+    },
+    {
+      "id": 5,
+      "name": "Sunset Overlook & Walk Trail",
+      "category": "couples_free",
+      "is_free_couples": 1,
+      "city": "Arlington",
+      "state": "TX",
+      "address": "Lake / Park Trail",
+      "lat": 32.695,
+      "lon": -97.115,
+      "vibe_tags": "free,couples,sunset,walk",
+      "created_at": "2026-12-13T22:35:14.992283+00:00"
+    },
+    {
+      "id": 6,
+      "name": "Downtown Taco & Kitchen",
+      "category": "restaurant",
+      "is_free_couples": 0,
+      "city": "Arlington",
+      "state": "TX",
+      "address": "Main St / Downtown",
+      "lat": 32.7356,
+      "lon": -97.1081,
+      "vibe_tags": "tacos,casual,lunch_dinner",
+      "created_at": "2026-12-13T22:39:29.174320+00:00"
+    },
+    {
+      "id": 7,
+      "name": "Fort Worth Stockyards Cantina",
+      "category": "restaurant",
+      "is_free_couples": 0,
+      "city": "Fort Worth",
+      "state": "TX",
+      "address": "Exchange Ave Corridor",
+      "lat": 32.7886,
+      "lon": -97.3474,
+      "vibe_tags": "tacos,tex_mex,casual",
+      "created_at": "2026-12-13T22:39:29.174320+00:00"
+    },
+    {
+      "id": 8,
+      "name": "West 7th Craft & Cocktail Bar",
+      "category": "bar",
+      "is_free_couples": 0,
+      "city": "Fort Worth",
+      "state": "TX",
+      "address": "W 7th St District",
+      "lat": 32.7524,
+      "lon": -97.3626,
+      "vibe_tags": "cocktails,patio,nightlife",
+      "created_at": "2026-12-13T22:39:29.174320+00:00"
+    },
+    {
+      "id": 9,
+      "name": "Deep Ellum Live Lounge",
+      "category": "club",
+      "is_free_couples": 0,
+      "city": "Dallas",
+      "state": "TX",
+      "address": "Main St / Deep Ellum",
+      "lat": 32.7842,
+      "lon": -96.7817,
+      "vibe_tags": "music,dance,late_night",
+      "created_at": "2026-12-13T22:39:29.174320+00:00"
+    },
+    {
+      "id": 10,
+      "name": "Levitt Pavilion Lawn & Free Shows",
+      "category": "free_theater",
+      "is_free_couples": 1,
+      "city": "Arlington",
+      "state": "TX",
+      "address": "Founders Plaza / Center St",
+      "lat": 32.7379,
+      "lon": -97.1072,
+      "vibe_tags": "free,outdoor_theater,couples,music",
+      "created_at": "2026-12-13T22:39:29.174320+00:00"
+    },
+    {
+      "id": 11,
+      "name": "Lady Bird Lake Trail & Overlook",
+      "category": "couples_free",
+      "is_free_couples": 1,
+      "city": "Austin",
+      "state": "TX",
+      "address": "Shoreline Trail",
+      "lat": 30.2642,
+      "lon": -97.7468,
+      "vibe_tags": "free,couples,walk,scenic",
+      "created_at": "2026-12-13T22:39:29.174320+00:00"
+    }
+  ],
+  "checkins": [
+    {
+      "id": 1,
+      "place_id": 1,
+      "member_name": "Steven Cooper",
+      "lat": 32.7767,
+      "lon": -96.797,
+      "photo_ref": "photos/sample_checkin.jpg",
+      "caption": "Testing local spot photo & GPS check-in flow",
+      "created_at": "2026-12-13T22:35:14.992283+00:00"
+    },
+    {
+      "id": 2,
+      "place_id": 10,
+      "member_name": "Steven Cooper",
+      "lat": 32.7379,
+      "lon": -97.1072,
+      "photo_ref": "photos/levitt_lawn_check.jpg",
+      "caption": "Evening free lawn spot check",
+      "created_at": "2026-12-13T22:42:02.171702+00:00"
+    },
+    {
+      "id": 3,
+      "place_id": 10,
+      "member_name": "Steven Cooper",
+      "lat": 32.7379,
+      "lon": -97.1072,
+      "photo_ref": "photos/free_theater_check.jpg",
+      "caption": "Checking out free theater / lawn spot",
+      "created_at": "2026-12-13T22:49:24.046604+00:00"
+    }
+  ],
+  "approved_member_count": 2
+}

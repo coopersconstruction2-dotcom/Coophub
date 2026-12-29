@@ -1,0 +1,6 @@
+PLATFORM=Braintrust AI Training
+ROLE=AI Evaluation / RLHF / Data Labeling
+URL=https://www.usebraintrust.com
+PAY_RANGE=$20-$200/hr (varies by task)
+TARGET_WORKER=superbuddy71
+ACTION=open_and_stage

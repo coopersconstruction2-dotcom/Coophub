@@ -1,0 +1,45 @@
+{
+  "checked_at": "2026-12-20T20:30:46+00:00",
+  "overall": "PASS",
+  "checks": [
+    {
+      "check": "python_compile",
+      "passed": true,
+      "files": 8
+    },
+    {
+      "check": "unit_tests_isolated_copy",
+      "passed": true,
+      "exit_code": 0,
+      "output": "test_core_scripts_compile (tests.test_smoke.CoopSmokeTests.test_core_scripts_compile) ... ok\ntest_sqlite_temp_integrity (tests.test_smoke.CoopSmokeTests.test_sqlite_temp_integrity) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.033s\n\nOK\n"
+    },
+    {
+      "check": "database_integrity",
+      "passed": true,
+      "detail": {
+        "exists": true,
+        "path": "/data/data/com.termux/files/home/coop/coop.sqlite3",
+        "bytes": 17571840,
+        "counts": {
+          "prospects": 0,
+          "drafts": 0,
+          "outcomes": 0,
+          "memory": 0,
+          "notes": 0
+        },
+        "integrity": "ok"
+      }
+    },
+    {
+      "check": "encryption_key_permissions",
+      "passed": true,
+      "detail": {
+        "exists": true,
+        "path": "private/worker.key",
+        "bytes": 44,
+        "secure_permissions": true,
+        "mode": "0o600"
+      }
+    }
+  ]
+}

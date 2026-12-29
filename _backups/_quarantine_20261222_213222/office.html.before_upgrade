@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coop Office — App Metrics</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; }
+    button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    .label { font-size: 12px; color: #94a3b8; text-transform: uppercase; }
+    .num { font-size: 32px; font-weight: 700; margin-top: 6px; }
+    .meta { margin-top: 14px; font-size: 13px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <h2>Coop Office Metrics</h2>
+  <div class="bar">
+    <input id="endpoint" value="http://127.0.0.1:8765/api/office-stats" style="min-width:260px;flex:1" />
+    <button id="refresh">Refresh</button>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="label">In App Now (Active)</div><div class="num" id="active">—</div></div>
+    <div class="card"><div class="label">Have It (Installs / Users)</div><div class="num" id="owners">—</div></div>
+    <div class="card"><div class="label">Settled Purchases</div><div class="num" id="purchases">—</div></div>
+    <div class="card"><div class="label">Settled Revenue</div><div class="num" id="revenue">—</div></div>
+  </div>
+  <div class="meta" id="status">Waiting…</div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    async function loadStats() {
+      const url = $("endpoint").value.trim();
+      $("status").textContent = "Loading…";
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        const d = await res.json();
+        $("active").textContent = d.active_in_app ?? 0;
+        $("owners").textContent = d.total_owners ?? 0;
+        $("purchases").textContent = d.settled_purchases ?? 0;
+        $("revenue").textContent = "$" + Number(d.settled_revenue ?? 0).toFixed(2);
+        $("status").textContent = "Updated: " + new Date().toLocaleTimeString();
+      } catch (e) {
+        $("status").textContent = "Error: " + e.message;
+      }
+    }
+    $("refresh").addEventListener("click", loadStats);
+    loadStats();
+    setInterval(loadStats, 15000);
+  </script>
+</body>
+</html>

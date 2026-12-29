@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<!-- ThePit · Copyright (C) 2026 abel0x
+     SPDX-License-Identifier: AGPL-3.0-or-later
+     Free software with ABSOLUTELY NO WARRANTY; see LICENSE for the terms. -->
+<html data-division="casino" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3d2e" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ThePit" />
+  <meta name="application-name" content="ThePit" />
+  <meta name="description" content="A free, play-money casino of table games that works completely offline."
+        data-i18n-content="appDescription" />
+  <title>ThePit</title>
+  <meta name="google-site-verification" content="XacY5y52KIxRIvYicwvR-VJYq8Yw1od7nXy4N9m9evI" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ThePit" />
+  <meta property="og:title" content="ThePit" />
+  <meta property="og:description" content="A free, play-money casino of table games that works completely offline." />
+  <meta property="og:url" content="https://abel0x.github.io/thepit/" />
+  <meta property="og:image" content="https://abel0x.github.io/thepit/assets/social-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The fourteen tables of ThePit on green felt: blackjack, roulette, baccarat, poker, slots, craps, sic bo, keno, the big six wheel, red dog, a peg board and fan-tan" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="alternate" hreflang="en" href="https://abel0x.github.io/thepit/" />
+  <link rel="alternate" hreflang="tr" href="https://abel0x.github.io/thepit/?lang=tr" />
+  <link rel="alternate" hreflang="x-default" href="https://abel0x.github.io/thepit/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ThePit",
+    "url": "https://abel0x.github.io/thepit/",
+    "description": "A free, play-money casino of table games that works completely offline.",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "softwareVersion": "1.0.10",
+    "inLanguage": ["en", "tr"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "image": "https://abel0x.github.io/thepit/assets/social-preview.jpg",
+    "author": { "@type": "Person", "name": "abel0x", "url": "https://github.com/abel0x" },
+    "license": "https://www.gnu.org/licenses/agpl-3.0.html"
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="shared/css/pit.css" />
+  <link rel="stylesheet" href="lobby/css/styles.css" />
+<style id="coop-division-theme">
+  :root {
+    --bg: #070b14; --surface: #0e1626; --surface-2: #152036;
+    --text: #f3f7ff; --muted: #93a6c4; --border: rgba(255,255,255,0.14);
+    --accent: #e11d48; --accent-soft: rgba(225, 29, 72, 0.18); --radius: 14px;
+  }
+  .coop-mast {
+    display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 0 14px 0;
+    border:1px solid var(--border); border-radius:var(--radius);
+    background:linear-gradient(135deg, var(--surface-2), var(--surface));
+    color:var(--text); font-family:system-ui,-apple-system,sans-serif;
+  }
+  .coop-mast-badge {
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent);
+    font-weight:700; flex:0 0 auto;
+  }
+  .coop-mast-title { font-size:0.95rem; font-weight:700; letter-spacing:0.03em; }
+  .coop-mast-sub { font-size:0.75rem; color:var(--muted); }
+</style>
+</head>
+<body data-theme="emerald">
+<div class="coop-mast" data-brand="coop-lion-earth">
+  <div class="coop-mast-badge">🦁🌍</div>
+  <div><div class="coop-mast-title">VEGAS CASINO 03</div><div class="coop-mast-sub">Shared $1M+ Design Standard · Crimson Division</div></div>
+</div>
+
+  <div class="ambient"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 405 394.1" width="44" height="44" focusable="false">
+          <defs>
+            <linearGradient id="pitGold" x1="0" y1="0" x2=".35" y2="1">
+              <stop offset="0%" stop-color="#fbf1c8"/><stop offset="42%" stop-color="#e7c869"/>
+              <stop offset="78%" stop-color="#b8902f"/><stop offset="100%" stop-color="#8c6a1c"/>
+            </linearGradient>
+          </defs>
+          <!-- The pit's spade, as in icon.svg -->
+          <path fill="url(#pitGold)" d="M244.7 0L387 195.7A94 94 0 0 1 275 337.9L245 325.1L273.3 394.1L179.8 394.1L293 109.4L55.7 296.6L206.8 227.5L161.8 394.1L119 394.1L144 344.1L63.9 344.1A63.9 63.9 0 0 1 17.8 235.9Z"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1 aria-label="ThePit" data-i18n-aria-label="brandName">
+          <span class="brand-word">THE</span><span class="brand-number" aria-hidden="true">PIT</span>
+        </h1>
+        <p class="subtitle" data-i18n="subtitle">Offline Casino</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="balance-pill" id="balancePill">
+        <span class="balance-label" data-i18n="balance">Balance</span>
+        <span class="balance-value"><span class="currency">$</span><span id="bankroll">0</span></span>
+      </div>
+
+      <div class="lang-switch" role="group" aria-label="Language selection" data-i18n-aria-label="languageSelector">
+        <button class="lang-btn" data-lang="en" type="button" lang="en">EN</button>
+        <button class="lang-btn" data-lang="tr" type="button" lang="tr">TR</button>
+      </div>
+
+      <button id="statsBtn" class="icon-btn" type="button" aria-label="Your play" title="Your play"
+              data-i18n-title="statsTitle" data-i18n-aria-label="statsTitle" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 20h16M7 17v-5M12 17V7M17 17v-8" />
+        </svg>
+      </button>
+
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings"
+              data-i18n-title="settings" data-i18n-aria-label="settings" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="3.2" />
+          <path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="floor">
+    <div class="floor-intro">
+      <h2 data-i18n="floorTitle">Choose your table</h2>
+      <p data-i18n="floorLead">Every table plays from the same play-money balance, entirely on this device.</p>
+    </div>
+
+    <ul class="table-list" aria-label="Tables" data-i18n-aria-label="tablesLabel">
+      <li class="table-card" data-game="blackjack">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <g class="art-card" transform="translate(70 22) rotate(-9 30 42)">
+              <rect width="60" height="84" rx="6" />
+              <text class="art-rank black" x="7" y="17">A</text>
+              <text class="art-suit black" x="7" y="29">♠</text>
+              <text class="art-pip black" x="30" y="55">♠</text>
+            </g>
+            <g class="art-card" transform="translate(112 24) rotate(8 30 42)">
+              <rect width="60" height="84" rx="6" />
+              <text class="art-rank red" x="7" y="17">K</text>
+              <text class="art-suit red" x="7" y="29">♥</text>
+              <text class="art-pip red" x="30" y="55">♥</text>
+            </g>
+            <g class="art-chips" transform="translate(184 104)">
+              <ellipse class="art-chip chip-a" cx="0" cy="12" rx="17" ry="6" />
+              <ellipse class="art-chip chip-a" cx="0" cy="7" rx="17" ry="6" />
+              <ellipse class="art-chip chip-b" cx="0" cy="2" rx="17" ry="6" />
+              <ellipse class="art-chip-face" cx="0" cy="2" rx="10" ry="3.4" />
+            </g>
+            <path class="art-print" d="M28 128 Q120 150 212 128" />
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/blackjack/index.html">
+              <span class="table-lockup"><span class="table-word">TABLE</span><span class="table-number">21</span></span>
+              <span class="table-game" data-i18n="blackjackGame">Blackjack</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="blackjackSummary">Blackjack pays 3:2. Las Vegas, Atlantic City and European rules, Perfect Pairs and 21+3, a basic-strategy coach and a card counting trainer.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$100</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+
+      <li class="table-card" data-game="roulette">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <g transform="translate(120 75)">
+              <circle class="art-bowl" r="62" />
+              <circle class="art-brass" r="62" />
+              <g transform="rotate(-94.865)">
+                <circle class="art-pockets black" r="46" />
+                <circle class="art-pockets red" r="46" stroke-dasharray="7.812 7.812" />
+                <circle class="art-pockets green" r="46" stroke-dasharray="7.812 281.21" />
+              </g>
+              <circle class="art-fret" r="53" />
+              <circle class="art-fret" r="39" />
+              <circle class="art-cone" r="38" />
+              <path class="art-turret" d="M0 -16V16M-16 0H16" />
+              <circle class="art-hub" r="6" />
+              <circle class="art-ball" cx="30" cy="-36" r="5" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/roulette/index.html">
+              <span class="table-lockup"><span class="table-word">TABLE</span><span class="table-number">37</span></span>
+              <span class="table-game" data-i18n="rouletteGame">Roulette</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="rouletteSummary">A single-zero wheel with European and French rules, the racetrack and all 157 bets.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$5</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="baccarat">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <path class="art-print" d="M120 22 V108" />
+            <text class="art-side player" x="66" y="30">PLAYER</text>
+            <text class="art-side banker" x="174" y="30">BANKER</text>
+            <g class="art-card" transform="translate(36 44) rotate(-6 22 31)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">K</text>
+              <text class="art-pip black" x="22" y="40">♠</text>
+            </g>
+            <g class="art-card" transform="translate(70 46) rotate(5 22 31)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank red" x="5" y="13">9</text>
+              <text class="art-pip red" x="22" y="40">♥</text>
+            </g>
+            <g class="art-card" transform="translate(130 46) rotate(-4 22 31)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank red" x="5" y="13">4</text>
+              <text class="art-pip red" x="22" y="40">♦</text>
+            </g>
+            <g class="art-card" transform="translate(164 44) rotate(7 22 31)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">2</text>
+              <text class="art-pip black" x="22" y="40">♣</text>
+            </g>
+            <g class="art-chips" transform="translate(120 128)">
+              <ellipse class="art-chip chip-a" cx="0" cy="6" rx="15" ry="5" />
+              <ellipse class="art-chip chip-b" cx="0" cy="1" rx="15" ry="5" />
+              <ellipse class="art-chip-face" cx="0" cy="1" rx="9" ry="3" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/baccarat/index.html">
+              <span class="table-lockup"><span class="table-word">TABLE</span><span class="table-number">9</span></span>
+              <span class="table-game" data-i18n="baccaratGame">Baccarat</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="baccaratSummary">Punto Banco from an eight-deck shoe: Player, Banker, Tie, both pairs and the Dragon Bonus, with the bead plate and the big road.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$5</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="threecard">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <text class="art-side dealer" x="120" y="22">DEALER</text>
+            <g class="art-card" transform="translate(62 30) rotate(-14 22 31)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank red" x="5" y="13">Q</text>
+              <text class="art-pip red" x="22" y="40">♥</text>
+            </g>
+            <g class="art-card" transform="translate(98 26)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank red" x="5" y="13">K</text>
+              <text class="art-pip red" x="22" y="40">♥</text>
+            </g>
+            <g class="art-card" transform="translate(134 30) rotate(14 22 31)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank red" x="5" y="13">A</text>
+              <text class="art-pip red" x="22" y="40">♥</text>
+            </g>
+            <path class="art-print" d="M40 108 H200" />
+            <g class="art-chips" transform="translate(120 128)">
+              <ellipse class="art-chip chip-a" cx="0" cy="6" rx="15" ry="5" />
+              <ellipse class="art-chip chip-b" cx="0" cy="1" rx="15" ry="5" />
+              <ellipse class="art-chip-face" cx="0" cy="1" rx="9" ry="3" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/threecard/index.html">
+              <span class="table-lockup"><span class="table-word">TABLE</span><span class="table-number">3</span></span>
+              <span class="table-game" data-i18n="threecardGame">Three Card Poker</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="threecardSummary">Ante and Play against the dealer, with the Ante Bonus, the Pair Plus and the 6-Card Bonus, from a deck shuffled for every hand.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$10</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="slot">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <rect class="art-reels" x="42" y="34" width="156" height="78" rx="9" />
+            <rect class="art-reel" x="50" y="41" width="44" height="64" rx="4" />
+            <rect class="art-reel" x="98" y="41" width="44" height="64" rx="4" />
+            <rect class="art-reel" x="146" y="41" width="44" height="64" rx="4" />
+            <text class="art-seven" x="72" y="88">7</text>
+            <text class="art-seven" x="120" y="88">7</text>
+            <text class="art-seven" x="168" y="88">7</text>
+            <path class="art-print" d="M50 73 H190" />
+            <g class="art-chips" transform="translate(120 128)">
+              <ellipse class="art-chip chip-a" cx="0" cy="6" rx="15" ry="5" />
+              <ellipse class="art-chip chip-b" cx="0" cy="1" rx="15" ry="5" />
+              <ellipse class="art-chip-face" cx="0" cy="1" rx="9" ry="3" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/slot/index.html">
+              <span class="table-lockup"><span class="table-word">SLOT</span><span class="table-number">5</span></span>
+              <span class="table-game" data-i18n="slotGame">Slot machine</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="slotSummary">Five reels and 20 lines, a wild, scattered stars, ten free spins at triple pay and autoplay with stops. Returns 95.82%.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$20</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="craps">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <path class="art-print" d="M30 104 H210" />
+            <text class="art-side dealer" x="120" y="120">PASS LINE</text>
+            <g transform="translate(78 38) rotate(-14 22 22)">
+              <rect class="art-die" width="44" height="44" rx="9" />
+              <circle class="art-pip" cx="11" cy="11" r="4" /><circle class="art-pip" cx="22" cy="22" r="4" /><circle class="art-pip" cx="33" cy="33" r="4" />
+            </g>
+            <g transform="translate(124 34) rotate(12 22 22)">
+              <rect class="art-die" width="44" height="44" rx="9" />
+              <circle class="art-pip" cx="11" cy="11" r="4" /><circle class="art-pip" cx="33" cy="11" r="4" /><circle class="art-pip" cx="11" cy="33" r="4" /><circle class="art-pip" cx="33" cy="33" r="4" />
+            </g>
+            <g class="art-chips" transform="translate(186 92)">
+              <ellipse class="art-chip chip-a" cx="0" cy="6" rx="15" ry="5" />
+              <ellipse class="art-chip chip-b" cx="0" cy="1" rx="15" ry="5" />
+              <ellipse class="art-chip-face" cx="0" cy="1" rx="9" ry="3" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/craps/index.html">
+              <span class="table-lockup"><span class="table-word">TABLE</span><span class="table-number">7</span></span>
+              <span class="table-game" data-i18n="crapsGame">Craps</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="crapsSummary">Pass and Don't pass with odds, Come and Put, Place, the Field, the Hardways, hop bets and the Fire Bet, with real dice rules.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$5</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="holdem">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <g class="art-card" transform="translate(30 50) scale(.78)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">J</text>
+              <text class="art-pip black" x="22" y="40">♣</text>
+            </g>
+            <g class="art-card" transform="translate(68 50) scale(.78)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank red" x="5" y="13">10</text>
+              <text class="art-pip red" x="22" y="40">♦</text>
+            </g>
+            <g class="art-card" transform="translate(106 50) scale(.78)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">2</text>
+              <text class="art-pip black" x="22" y="40">♠</text>
+            </g>
+            <g class="art-card" transform="translate(150 36) rotate(-8 22 31)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">A</text>
+              <text class="art-pip black" x="22" y="40">♠</text>
+            </g>
+            <g class="art-card" transform="translate(172 40) rotate(8 22 31)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank red" x="5" y="13">A</text>
+              <text class="art-pip red" x="22" y="40">♥</text>
+            </g>
+            <g class="art-chips" transform="translate(120 128)">
+              <ellipse class="art-chip chip-a" cx="0" cy="6" rx="15" ry="5" />
+              <ellipse class="art-chip chip-b" cx="0" cy="1" rx="15" ry="5" />
+              <ellipse class="art-chip-face" cx="0" cy="1" rx="9" ry="3" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/holdem/index.html">
+              <span class="table-lockup"><span class="table-word">TABLE</span><span class="table-number">2</span></span>
+              <span class="table-game" data-i18n="holdemGame">Casino Hold'em</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="holdemSummary">Two cards against the dealer's, a board of five, call or fold after the flop, with the AA Bonus.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$5</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="videopoker">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <rect class="art-reels" x="22" y="30" width="196" height="76" rx="9" />
+            <g class="art-card" transform="translate(30 45) scale(.8)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">10</text>
+              <text class="art-pip black" x="22" y="40">♠</text>
+            </g>
+            <g class="art-card" transform="translate(68 45) scale(.8)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">J</text>
+              <text class="art-pip black" x="22" y="40">♠</text>
+            </g>
+            <g class="art-card" transform="translate(106 45) scale(.8)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">Q</text>
+              <text class="art-pip black" x="22" y="40">♠</text>
+            </g>
+            <g class="art-card" transform="translate(144 45) scale(.8)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">K</text>
+              <text class="art-pip black" x="22" y="40">♠</text>
+            </g>
+            <g class="art-card" transform="translate(182 45) scale(.8)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">A</text>
+              <text class="art-pip black" x="22" y="40">♠</text>
+            </g>
+            <g class="art-chips" transform="translate(120 128)">
+              <ellipse class="art-chip chip-a" cx="0" cy="6" rx="15" ry="5" />
+              <ellipse class="art-chip chip-b" cx="0" cy="1" rx="15" ry="5" />
+              <ellipse class="art-chip-face" cx="0" cy="1" rx="9" ry="3" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/videopoker/index.html">
+              <span class="table-lockup"><span class="table-word">POKER</span><span class="table-number">11</span></span>
+              <span class="table-game" data-i18n="videopokerGame">Video poker</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="videopokerSummary">Jacks or Better, Double Bonus and Deuces Wild: five cards, hold and draw once, with an exact strategy hint and the value of every hold. Returns up to 99.73%.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$1</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="sicbo">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <path class="art-print" d="M30 112 H210" />
+            <text class="art-side player" x="76" y="128">SMALL</text>
+            <text class="art-side banker" x="164" y="128">BIG</text>
+            <g transform="translate(60 44) rotate(-12 18 18)">
+              <rect class="art-die" width="36" height="36" rx="7" />
+              <circle class="art-pip" cx="9" cy="9" r="3.2" /><circle class="art-pip" cx="27" cy="9" r="3.2" /><circle class="art-pip" cx="9" cy="18" r="3.2" /><circle class="art-pip" cx="27" cy="18" r="3.2" /><circle class="art-pip" cx="9" cy="27" r="3.2" /><circle class="art-pip" cx="27" cy="27" r="3.2" />
+            </g>
+            <g transform="translate(102 26) rotate(-2 18 18)">
+              <rect class="art-die" width="36" height="36" rx="7" />
+              <circle class="art-pip" cx="9" cy="9" r="3.2" /><circle class="art-pip" cx="27" cy="9" r="3.2" /><circle class="art-pip" cx="9" cy="18" r="3.2" /><circle class="art-pip" cx="27" cy="18" r="3.2" /><circle class="art-pip" cx="9" cy="27" r="3.2" /><circle class="art-pip" cx="27" cy="27" r="3.2" />
+            </g>
+            <g transform="translate(144 44) rotate(10 18 18)">
+              <rect class="art-die" width="36" height="36" rx="7" />
+              <circle class="art-pip" cx="9" cy="9" r="3.2" /><circle class="art-pip" cx="27" cy="9" r="3.2" /><circle class="art-pip" cx="9" cy="18" r="3.2" /><circle class="art-pip" cx="27" cy="18" r="3.2" /><circle class="art-pip" cx="9" cy="27" r="3.2" /><circle class="art-pip" cx="27" cy="27" r="3.2" />
+            </g>
+            <g class="art-chips" transform="translate(120 98)">
+              <ellipse class="art-chip chip-a" cx="0" cy="6" rx="15" ry="5" />
+              <ellipse class="art-chip chip-b" cx="0" cy="1" rx="15" ry="5" />
+              <ellipse class="art-chip-face" cx="0" cy="1" rx="9" ry="3" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/sicbo/index.html">
+              <span class="table-lockup"><span class="table-word">TABLE</span><span class="table-number">18</span></span>
+              <span class="table-game" data-i18n="sicboGame">Sic Bo</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="sicboSummary">Three dice decide Small and Big, the totals, the triples, the doubles, the combinations and the single numbers, all in one roll.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$5</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="keno">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <rect class="art-keno-ball" x="36" y="30" width="30" height="30" rx="15" /><text class="art-keno-number on" x="51" y="50">3</text>
+            <rect class="art-keno-cell" x="72" y="30" width="30" height="30" rx="5" /><text class="art-keno-number" x="87" y="50">7</text>
+            <rect class="art-keno-ball" x="108" y="30" width="30" height="30" rx="15" /><text class="art-keno-number on" x="123" y="50">12</text>
+            <rect class="art-keno-cell" x="144" y="30" width="30" height="30" rx="5" /><text class="art-keno-number" x="159" y="50">18</text>
+            <rect class="art-keno-ball" x="180" y="30" width="30" height="30" rx="15" /><text class="art-keno-number on" x="195" y="50">24</text>
+            <rect class="art-keno-cell" x="36" y="70" width="30" height="30" rx="5" /><text class="art-keno-number" x="51" y="90">29</text>
+            <rect class="art-keno-cell" x="72" y="70" width="30" height="30" rx="5" /><text class="art-keno-number" x="87" y="90">33</text>
+            <rect class="art-keno-ball" x="108" y="70" width="30" height="30" rx="15" /><text class="art-keno-number on" x="123" y="90">38</text>
+            <rect class="art-keno-cell" x="144" y="70" width="30" height="30" rx="5" /><text class="art-keno-number" x="159" y="90">41</text>
+            <rect class="art-keno-ball" x="180" y="70" width="30" height="30" rx="15" /><text class="art-keno-number on" x="195" y="90">46</text>
+            <g class="art-chips" transform="translate(120 128)">
+              <ellipse class="art-chip chip-a" cx="0" cy="6" rx="15" ry="5" />
+              <ellipse class="art-chip chip-b" cx="0" cy="1" rx="15" ry="5" />
+              <ellipse class="art-chip-face" cx="0" cy="1" rx="9" ry="3" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/keno/index.html">
+              <span class="table-lockup"><span class="table-word">KENO</span><span class="table-number">80</span></span>
+              <span class="table-game" data-i18n="kenoGame">Keno</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="kenoSummary">Mark up to 10 of 80 numbers and watch 20 balls drawn, for one draw or up to 20 in a row, with a pay table for every count of marks. Returns up to 92.96%.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$1</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="bigsix">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <g transform="translate(120 78) rotate(-20)">
+              <circle class="art-wheel-rim" r="58" />
+              <path class="art-wedge joker" d="M -0.8 -14.0 L -3.1 -53.9 A 54 54 0 0 1 3.1 -53.9 L 0.8 -14.0 Z" />
+              <path class="art-wedge two" d="M 0.8 -14.0 L 3.1 -53.9 A 54 54 0 0 1 9.4 -53.2 L 2.4 -13.8 Z" />
+              <path class="art-wedge one" d="M 2.4 -13.8 L 9.4 -53.2 A 54 54 0 0 1 15.5 -51.7 L 4.0 -13.4 Z" />
+              <path class="art-wedge five" d="M 4.0 -13.4 L 15.5 -51.7 A 54 54 0 0 1 21.4 -49.6 L 5.5 -12.9 Z" />
+              <path class="art-wedge one" d="M 5.5 -12.9 L 21.4 -49.6 A 54 54 0 0 1 27.0 -46.8 L 7.0 -12.1 Z" />
+              <path class="art-wedge two" d="M 7.0 -12.1 L 27.0 -46.8 A 54 54 0 0 1 32.2 -43.3 L 8.4 -11.2 Z" />
+              <path class="art-wedge ten" d="M 8.4 -11.2 L 32.2 -43.3 A 54 54 0 0 1 37.1 -39.3 L 9.6 -10.2 Z" />
+              <path class="art-wedge one" d="M 9.6 -10.2 L 37.1 -39.3 A 54 54 0 0 1 41.4 -34.7 L 10.7 -9.0 Z" />
+              <path class="art-wedge two" d="M 10.7 -9.0 L 41.4 -34.7 A 54 54 0 0 1 45.1 -29.7 L 11.7 -7.7 Z" />
+              <path class="art-wedge one" d="M 11.7 -7.7 L 45.1 -29.7 A 54 54 0 0 1 48.3 -24.2 L 12.5 -6.3 Z" />
+              <path class="art-wedge one" d="M 12.5 -6.3 L 48.3 -24.2 A 54 54 0 0 1 50.7 -18.5 L 13.2 -4.8 Z" />
+              <path class="art-wedge five" d="M 13.2 -4.8 L 50.7 -18.5 A 54 54 0 0 1 52.5 -12.5 L 13.6 -3.2 Z" />
+              <path class="art-wedge two" d="M 13.6 -3.2 L 52.5 -12.5 A 54 54 0 0 1 53.6 -6.3 L 13.9 -1.6 Z" />
+              <path class="art-wedge twenty" d="M 13.9 -1.6 L 53.6 -6.3 A 54 54 0 0 1 54.0 0.0 L 14.0 0.0 Z" />
+              <path class="art-wedge one" d="M 14.0 0.0 L 54.0 0.0 A 54 54 0 0 1 53.6 6.3 L 13.9 1.6 Z" />
+              <path class="art-wedge two" d="M 13.9 1.6 L 53.6 6.3 A 54 54 0 0 1 52.5 12.5 L 13.6 3.2 Z" />
+              <path class="art-wedge one" d="M 13.6 3.2 L 52.5 12.5 A 54 54 0 0 1 50.7 18.5 L 13.2 4.8 Z" />
+              <path class="art-wedge one" d="M 13.2 4.8 L 50.7 18.5 A 54 54 0 0 1 48.3 24.2 L 12.5 6.3 Z" />
+              <path class="art-wedge five" d="M 12.5 6.3 L 48.3 24.2 A 54 54 0 0 1 45.1 29.7 L 11.7 7.7 Z" />
+              <path class="art-wedge two" d="M 11.7 7.7 L 45.1 29.7 A 54 54 0 0 1 41.4 34.7 L 10.7 9.0 Z" />
+              <path class="art-wedge ten" d="M 10.7 9.0 L 41.4 34.7 A 54 54 0 0 1 37.1 39.3 L 9.6 10.2 Z" />
+              <path class="art-wedge one" d="M 9.6 10.2 L 37.1 39.3 A 54 54 0 0 1 32.2 43.3 L 8.4 11.2 Z" />
+              <path class="art-wedge one" d="M 8.4 11.2 L 32.2 43.3 A 54 54 0 0 1 27.0 46.8 L 7.0 12.1 Z" />
+              <path class="art-wedge two" d="M 7.0 12.1 L 27.0 46.8 A 54 54 0 0 1 21.4 49.6 L 5.5 12.9 Z" />
+              <path class="art-wedge one" d="M 5.5 12.9 L 21.4 49.6 A 54 54 0 0 1 15.5 51.7 L 4.0 13.4 Z" />
+              <path class="art-wedge one" d="M 4.0 13.4 L 15.5 51.7 A 54 54 0 0 1 9.4 53.2 L 2.4 13.8 Z" />
+              <path class="art-wedge five" d="M 2.4 13.8 L 9.4 53.2 A 54 54 0 0 1 3.1 53.9 L 0.8 14.0 Z" />
+              <path class="art-wedge logo" d="M 0.8 14.0 L 3.1 53.9 A 54 54 0 0 1 -3.1 53.9 L -0.8 14.0 Z" />
+              <path class="art-wedge two" d="M -0.8 14.0 L -3.1 53.9 A 54 54 0 0 1 -9.4 53.2 L -2.4 13.8 Z" />
+              <path class="art-wedge one" d="M -2.4 13.8 L -9.4 53.2 A 54 54 0 0 1 -15.5 51.7 L -4.0 13.4 Z" />
+              <path class="art-wedge two" d="M -4.0 13.4 L -15.5 51.7 A 54 54 0 0 1 -21.4 49.6 L -5.5 12.9 Z" />
+              <path class="art-wedge one" d="M -5.5 12.9 L -21.4 49.6 A 54 54 0 0 1 -27.0 46.8 L -7.0 12.1 Z" />
+              <path class="art-wedge one" d="M -7.0 12.1 L -27.0 46.8 A 54 54 0 0 1 -32.2 43.3 L -8.4 11.2 Z" />
+              <path class="art-wedge ten" d="M -8.4 11.2 L -32.2 43.3 A 54 54 0 0 1 -37.1 39.3 L -9.6 10.2 Z" />
+              <path class="art-wedge five" d="M -9.6 10.2 L -37.1 39.3 A 54 54 0 0 1 -41.4 34.7 L -10.7 9.0 Z" />
+              <path class="art-wedge two" d="M -10.7 9.0 L -41.4 34.7 A 54 54 0 0 1 -45.1 29.7 L -11.7 7.7 Z" />
+              <path class="art-wedge one" d="M -11.7 7.7 L -45.1 29.7 A 54 54 0 0 1 -48.3 24.2 L -12.5 6.3 Z" />
+              <path class="art-wedge two" d="M -12.5 6.3 L -48.3 24.2 A 54 54 0 0 1 -50.7 18.5 L -13.2 4.8 Z" />
+              <path class="art-wedge one" d="M -13.2 4.8 L -50.7 18.5 A 54 54 0 0 1 -52.5 12.5 L -13.6 3.2 Z" />
+              <path class="art-wedge one" d="M -13.6 3.2 L -52.5 12.5 A 54 54 0 0 1 -53.6 6.3 L -13.9 1.6 Z" />
+              <path class="art-wedge twenty" d="M -13.9 1.6 L -53.6 6.3 A 54 54 0 0 1 -54.0 0.0 L -14.0 0.0 Z" />
+              <path class="art-wedge two" d="M -14.0 0.0 L -54.0 0.0 A 54 54 0 0 1 -53.6 -6.3 L -13.9 -1.6 Z" />
+              <path class="art-wedge five" d="M -13.9 -1.6 L -53.6 -6.3 A 54 54 0 0 1 -52.5 -12.5 L -13.6 -3.2 Z" />
+              <path class="art-wedge one" d="M -13.6 -3.2 L -52.5 -12.5 A 54 54 0 0 1 -50.7 -18.5 L -13.2 -4.8 Z" />
+              <path class="art-wedge two" d="M -13.2 -4.8 L -50.7 -18.5 A 54 54 0 0 1 -48.3 -24.2 L -12.5 -6.3 Z" />
+              <path class="art-wedge one" d="M -12.5 -6.3 L -48.3 -24.2 A 54 54 0 0 1 -45.1 -29.7 L -11.7 -7.7 Z" />
+              <path class="art-wedge one" d="M -11.7 -7.7 L -45.1 -29.7 A 54 54 0 0 1 -41.4 -34.7 L -10.7 -9.0 Z" />
+              <path class="art-wedge ten" d="M -10.7 -9.0 L -41.4 -34.7 A 54 54 0 0 1 -37.1 -39.3 L -9.6 -10.2 Z" />
+              <path class="art-wedge two" d="M -9.6 -10.2 L -37.1 -39.3 A 54 54 0 0 1 -32.2 -43.3 L -8.4 -11.2 Z" />
+              <path class="art-wedge five" d="M -8.4 -11.2 L -32.2 -43.3 A 54 54 0 0 1 -27.0 -46.8 L -7.0 -12.1 Z" />
+              <path class="art-wedge one" d="M -7.0 -12.1 L -27.0 -46.8 A 54 54 0 0 1 -21.4 -49.6 L -5.5 -12.9 Z" />
+              <path class="art-wedge two" d="M -5.5 -12.9 L -21.4 -49.6 A 54 54 0 0 1 -15.5 -51.7 L -4.0 -13.4 Z" />
+              <path class="art-wedge one" d="M -4.0 -13.4 L -15.5 -51.7 A 54 54 0 0 1 -9.4 -53.2 L -2.4 -13.8 Z" />
+              <path class="art-wedge one" d="M -2.4 -13.8 L -9.4 -53.2 A 54 54 0 0 1 -3.1 -53.9 L -0.8 -14.0 Z" />
+              <circle class="art-wheel-hub" r="14" />
+            </g>
+            <path class="art-wheel-pointer" d="M120 24 L113 12 H127 Z" />
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/bigsix/index.html">
+              <span class="table-lockup"><span class="table-word">WHEEL</span><span class="table-number">54</span></span>
+              <span class="table-game" data-i18n="bigsixGame">Big Six</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="bigsixSummary">A money wheel of 54 segments: bet on $1 to $20, the Joker or the logo, and win the number to one when the wheel stops there.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$5</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="reddog">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <g class="art-card" transform="translate(52 34)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">4</text>
+              <text class="art-pip black" x="22" y="40">♠</text>
+            </g>
+            <g class="art-card" transform="translate(144 34)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank black" x="5" y="13">J</text>
+              <text class="art-pip black" x="22" y="40">♣</text>
+            </g>
+            <g class="art-card" transform="translate(98 24)">
+              <rect width="44" height="62" rx="5" />
+              <text class="art-rank red" x="5" y="13">8</text>
+              <text class="art-pip red" x="22" y="40">♥</text>
+            </g>
+            <path class="art-print" d="M40 110 H200" />
+            <g class="art-chips" transform="translate(120 128)">
+              <ellipse class="art-chip chip-a" cx="0" cy="6" rx="15" ry="5" />
+              <ellipse class="art-chip chip-b" cx="0" cy="1" rx="15" ry="5" />
+              <ellipse class="art-chip-face" cx="0" cy="1" rx="9" ry="3" />
+            </g>
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/reddog/index.html">
+              <span class="table-lockup"><span class="table-word">TABLE</span><span class="table-number">13</span></span>
+              <span class="table-game" data-i18n="reddogGame">Red Dog</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="reddogSummary">Two cards set the spread. Raise or call, and win up to 5 to 1 when the third card falls between them, or 11 to 1 on three of a kind.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$10</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="pegboard">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <g>
+              <circle class="art-peg" cx="98" cy="22" r="2.6" />
+              <circle class="art-peg" cx="120" cy="22" r="2.6" />
+              <circle class="art-peg" cx="142" cy="22" r="2.6" />
+              <circle class="art-peg" cx="87" cy="40" r="2.6" />
+              <circle class="art-peg" cx="109" cy="40" r="2.6" />
+              <circle class="art-peg" cx="131" cy="40" r="2.6" />
+              <circle class="art-peg" cx="153" cy="40" r="2.6" />
+              <circle class="art-peg" cx="76" cy="58" r="2.6" />
+              <circle class="art-peg" cx="98" cy="58" r="2.6" />
+              <circle class="art-peg" cx="120" cy="58" r="2.6" />
+              <circle class="art-peg" cx="142" cy="58" r="2.6" />
+              <circle class="art-peg" cx="164" cy="58" r="2.6" />
+              <circle class="art-peg" cx="65" cy="76" r="2.6" />
+              <circle class="art-peg" cx="87" cy="76" r="2.6" />
+              <circle class="art-peg" cx="109" cy="76" r="2.6" />
+              <circle class="art-peg" cx="131" cy="76" r="2.6" />
+              <circle class="art-peg" cx="153" cy="76" r="2.6" />
+              <circle class="art-peg" cx="175" cy="76" r="2.6" />
+              <circle class="art-peg" cx="54" cy="94" r="2.6" />
+              <circle class="art-peg" cx="76" cy="94" r="2.6" />
+              <circle class="art-peg" cx="98" cy="94" r="2.6" />
+              <circle class="art-peg" cx="120" cy="94" r="2.6" />
+              <circle class="art-peg" cx="142" cy="94" r="2.6" />
+              <circle class="art-peg" cx="164" cy="94" r="2.6" />
+              <circle class="art-peg" cx="186" cy="94" r="2.6" />
+              <rect class="art-slot top" x="55.5" y="114" width="19" height="14" rx="3" />
+              <rect class="art-slot mid" x="77.5" y="114" width="19" height="14" rx="3" />
+              <rect class="art-slot low" x="99.5" y="114" width="19" height="14" rx="3" />
+              <rect class="art-slot low" x="121.5" y="114" width="19" height="14" rx="3" />
+              <rect class="art-slot mid" x="143.5" y="114" width="19" height="14" rx="3" />
+              <rect class="art-slot top" x="165.5" y="114" width="19" height="14" rx="3" />
+            </g>
+            <circle class="art-drop" cx="131" cy="45" r="6" />
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/pegboard/index.html">
+              <span class="table-lockup"><span class="table-word">DROP</span><span class="table-number">16</span></span>
+              <span class="table-game" data-i18n="pegboardGame">Peg board</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="pegboardSummary">Drop balls down 8, 12 or 16 rows of pegs at low, medium or high risk, and win up to 1000 times the bet in the slot they land in. Returns about 97%.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$10</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+      <li class="table-card" data-game="fantan">
+        <div class="table-card-felt" aria-hidden="true">
+          <svg class="table-card-art" viewBox="0 0 240 150" focusable="false">
+            <circle class="art-plate" cx="112" cy="76" r="44" />
+            <circle class="art-bead" cx="115.7" cy="76.0" r="4.2" />
+            <circle class="art-bead" cx="107.3" cy="80.3" r="4.2" />
+            <circle class="art-bead" cx="112.7" cy="67.8" r="4.2" />
+            <circle class="art-bead" cx="117.9" cy="83.7" r="4.2" />
+            <circle class="art-bead" cx="101.1" cy="74.1" r="4.2" />
+            <circle class="art-bead" cx="122.3" cy="69.5" r="4.2" />
+            <circle class="art-bead" cx="108.6" cy="88.8" r="4.2" />
+            <circle class="art-bead" cx="105.4" cy="63.4" r="4.2" />
+            <circle class="art-bead" cx="126.2" cy="81.2" r="4.2" />
+            <circle class="art-bead" cx="97.2" cy="82.1" r="4.2" />
+            <circle class="art-bead" cx="119.1" cy="60.7" r="4.2" />
+            <circle class="art-bead" cx="117.3" cy="92.8" r="4.2" />
+            <circle class="art-bead" cx="96.1" cy="66.8" r="4.2" />
+            <circle class="art-bead" cx="130.7" cy="71.9" r="4.2" />
+            <circle class="art-bead" cx="100.6" cy="92.2" r="4.2" />
+            <circle class="art-bead" cx="109.4" cy="55.7" r="4.2" />
+            <circle class="art-bead" cx="128.2" cy="89.6" r="4.2" />
+            <circle class="art-bead" cx="90.3" cy="76.9" r="4.2" />
+            <circle class="art-bead" cx="127.9" cy="60.2" r="4.2" />
+            <circle class="art-bead" cx="110.9" cy="98.9" r="4.2" />
+            <circle class="art-bead" cx="96.9" cy="57.9" r="4.2" />
+            <circle class="art-bead" cx="135.9" cy="79.2" r="4.2" />
+            <circle class="art-bead" cx="91.8" cy="90.1" r="4.2" />
+            <circle class="art-bead taken" cx="170" cy="96" r="4" />
+            <circle class="art-bead taken" cx="180" cy="90" r="4" />
+            <circle class="art-bead taken" cx="178" cy="101" r="4" />
+            <circle class="art-bead taken" cx="188" cy="96" r="4" />
+            <path class="art-stick" d="M60 128 L206 52" />
+          </svg>
+        </div>
+        <div class="table-card-body">
+          <h3>
+            <a class="table-card-link" href="games/fantan/index.html">
+              <span class="table-lockup"><span class="table-word">TABLE</span><span class="table-number">4</span></span>
+              <span class="table-game" data-i18n="fantanGame">Fan-Tan</span>
+            </a>
+          </h3>
+          <p class="table-card-summary" data-i18n="fantanSummary">The croupier counts a pile of beads off in fours: bet on the one to four left, on Fan, Kwok, Nim, Nga Tan or Sheh Sam Hong, paid at their odds less 5%.</p>
+          <div class="table-card-foot">
+            <span class="table-limit"><small data-i18n="tableMinLabel">MIN</small> <strong>$5</strong></span>
+            <span class="table-card-status" data-i18n="roundOpen">Unfinished round</span>
+            <span class="table-card-cta" aria-hidden="true"><span data-i18n="takeSeat">Take a seat</span></span>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <p class="floor-note" data-i18n="footerNote">Play money only. Chips have no cash value and can never be bought or exchanged for money.</p>
+  </main>
+
+  <!-- Settings -->
+  <!-- Your play, table by table -->
+  <div id="statsModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card stats-card" role="dialog" aria-modal="true" aria-labelledby="statsHeading">
+      <div class="modal-head">
+        <h2 id="statsHeading" data-i18n="statsTitle">Your play</h2>
+        <button class="icon-btn" data-close type="button" aria-label="Close" data-i18n-aria-label="close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-hint" data-i18n="statsLead">What every table has taken and paid back, from its own statistics.</p>
+        <div class="play-table-wrap" tabindex="0" role="region" aria-labelledby="statsHeading">
+          <table class="play-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="statsTable">Table</th>
+                <th scope="col" data-i18n="statsRounds">Rounds</th>
+                <th scope="col" data-i18n="statsWagered">Wagered</th>
+                <th scope="col" data-i18n="statsReturned">Returned</th>
+                <th scope="col" data-i18n="statsNet">Net</th>
+                <th scope="col" data-i18n="statsReturn">Return</th>
+              </tr>
+            </thead>
+            <tbody id="playRows"></tbody>
+            <tfoot id="playTotal"></tfoot>
+          </table>
+        </div>
+        <p class="settings-hint" data-i18n="statsHint">Return is what came back for every dollar staked. Over a short run it can sit far from a table's long-run return either way; only a very long run comes close to it. Resetting a table's statistics clears its line here.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
+        <button class="icon-btn" data-close type="button" aria-label="Close" data-i18n-aria-label="close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-row">
+          <span class="setting-label" id="settingsLanguageLabel" data-i18n="language">Language</span>
+          <div class="seg" role="group" aria-labelledby="settingsLanguageLabel">
+            <button class="seg-btn" data-set-lang="en" type="button" lang="en">English</button>
+            <button class="seg-btn" data-set-lang="tr" type="button" lang="tr">Türkçe</button>
+          </div>
+        </div>
+
+        <div class="theme-setting">
+          <div class="setting-section-label" id="themeLabel" data-i18n="tableCloth">Table cloth</div>
+          <div class="theme-picker" role="radiogroup" aria-labelledby="themeLabel" aria-describedby="clothHint">
+            <button class="theme-option" data-set-theme="emerald" type="button" role="radio" aria-checked="true">
+              <span class="theme-preview" aria-hidden="true"></span>
+              <span class="theme-name" data-i18n="themeEmerald">Emerald</span>
+            </button>
+            <button class="theme-option" data-set-theme="midnight" type="button" role="radio" aria-checked="false" tabindex="-1">
+              <span class="theme-preview" aria-hidden="true"></span>
+              <span class="theme-name" data-i18n="themeMidnight">Midnight</span>
+            </button>
+            <button class="theme-option" data-set-theme="bordeaux" type="button" role="radio" aria-checked="false" tabindex="-1">
+              <span class="theme-preview" aria-hidden="true"></span>
+              <span class="theme-name" data-i18n="themeBordeaux">Bordeaux</span>
+            </button>
+            <button class="theme-option" data-set-theme="onyx" type="button" role="radio" aria-checked="false" tabindex="-1">
+              <span class="theme-preview" aria-hidden="true"></span>
+              <span class="theme-name" data-i18n="themeOnyx">Onyx</span>
+            </button>
+            <button class="theme-option" data-set-theme="amethyst" type="button" role="radio" aria-checked="false" tabindex="-1">
+              <span class="theme-preview" aria-hidden="true"></span>
+              <span class="theme-name" data-i18n="themeAmethyst">Amethyst</span>
+            </button>
+          </div>
+          <p class="settings-hint" id="clothHint" data-i18n="clothHint">The cloth you choose dresses every table in the pit.</p>
+        </div>
+
+        <div class="setting-row deposit-row">
+          <label for="depositAmount" data-i18n="addFunds">Add play money</label>
+          <div class="deposit-field">
+            <span class="deposit-currency">$</span>
+            <input id="depositAmount" class="deposit-input" type="number" min="1" step="1"
+                   inputmode="numeric" placeholder="0" aria-label="Amount" data-i18n-aria-label="amount" />
+            <button id="btnDeposit" class="btn btn-primary deposit-btn" type="button" data-i18n="deposit">Add</button>
+          </div>
+        </div>
+        <div class="deposit-presets" role="group" aria-label="Quick add" data-i18n-aria-label="quickAdd">
+          <button class="preset-btn" data-deposit="1000" type="button">+$1K</button>
+          <button class="preset-btn" data-deposit="5000" type="button">+$5K</button>
+          <button class="preset-btn" data-deposit="25000" type="button">+$25K</button>
+          <button class="preset-btn" data-deposit="100000" type="button">+$100K</button>
+        </div>
+
+        <div class="backup-setting">
+          <div class="setting-section-label" data-i18n="backupTitle">Your save</div>
+          <p class="settings-hint" data-i18n="backupHint">The balance, every table's statistics and settings and any unfinished round live in this browser only. Download them to a file to keep them safe or to move them to another browser.</p>
+          <div class="backup-actions">
+            <button id="btnBackup" class="btn btn-ghost" type="button" data-i18n="backupDownload">Download a backup</button>
+            <label class="btn btn-ghost backup-file" for="restoreFile" data-i18n="backupRestore">Restore from a file</label>
+            <input id="restoreFile" class="sr-only" type="file" accept=".json,application/json" />
+          </div>
+          <div class="backup-confirm" id="restoreConfirm" role="group" aria-labelledby="restoreQuestion" hidden>
+            <p id="restoreQuestion"></p>
+            <div class="backup-actions">
+              <button id="btnRestore" class="btn btn-primary" type="button" data-i18n="backupReplace">Replace everything</button>
+              <button id="btnRestoreCancel" class="btn btn-ghost" type="button" data-i18n="cancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="about" aria-labelledby="disclaimerTitle">
+          <h3 id="disclaimerTitle" data-i18n="disclaimerTitle">Disclaimer</h3>
+          <p data-i18n="disclaimerPlayMoney">ThePit is a collection of casino table simulations for entertainment only. Chips and balances are play money with no cash value: they cannot be bought, sold or exchanged for money or prizes, and no real-money gambling is offered.</p>
+          <p data-i18n="disclaimerOdds">Every card and every spin is drawn at random on your device. Results here do not predict play at a real table. If gambling is causing problems for you or someone close to you, please seek help.</p>
+          <p data-i18n="disclaimerWarranty">Intended for adults. Not affiliated with any casino. Provided as is, without warranty of any kind.</p>
+          <p class="about-meta">
+            <span><span data-i18n="versionLabel">Version</span> 1.0.10</span>
+            <span data-i18n="licenseNotice">Free software under the GNU AGPL v3</span>
+            <a href="https://github.com/abel0x/thepit" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="shared/js/pit.js"></script>
+  <script src="shared/js/i18n.js"></script>
+  <script src="lobby/js/strings.js"></script>
+  <script src="lobby/js/lobby.js"></script>
+  <script src="shared/js/pwa.js"></script>
+</body>
+</html>

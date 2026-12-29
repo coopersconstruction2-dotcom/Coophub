@@ -1,0 +1,11 @@
+INVOICE / RECEIPT — COOP
+Invoice ID: INV-YYYY-MMDD-XX
+Date: YYYY-MM-DD
+Vendor: Steven Cooper / COOP (Dallas, TX)
+Client: <CLIENT_NAME>
+Lane / Tier: <drift_watchtower | signed_receipts | module_licensing>
+Amount (USD): $<AMOUNT>
+Payout Rail: <Cash App | PayPal | eCheck>
+Settlement / Tx Ref: <REQUIRED_TX_ID>
+Status: <PENDING | PAID>
+Terms: Payable to Steven Cooper / COOP. Verification receipts reflect deterministic check output at run time only.

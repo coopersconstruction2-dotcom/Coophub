@@ -1,0 +1,18 @@
+{
+  "cash_app": {
+    "count": 0,
+    "total_usd": 0.0
+  },
+  "paypal": {
+    "count": 0,
+    "total_usd": 0.0
+  },
+  "echeck": {
+    "count": 0,
+    "total_usd": 0.0
+  },
+  "bank_ach": {
+    "count": 0,
+    "total_usd": 0.0
+  }
+}

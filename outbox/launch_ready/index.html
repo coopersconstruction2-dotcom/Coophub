@@ -1,0 +1,220 @@
+<!doctype html>
+<html data-division="main" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coop Global Rooms</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.5; max-width: 720px; }
+    #coop-lang-bar, #coop-room-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    button { padding: 0.5rem 0.85rem; cursor: pointer; border: 1px solid #444; border-radius: 6px; background: #fff; }
+    button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
+    #coop-room-status { padding: 0.85rem 1rem; border: 1px solid #ccc; border-radius: 8px; background: #f8f8f8; margin-top: 0.75rem; }
+  </style>
+<style id="coop-division-theme">
+  :root {
+    --bg: #070b14; --surface: #0e1626; --surface-2: #152036;
+    --text: #f3f7ff; --muted: #93a6c4; --border: rgba(255,255,255,0.14);
+    --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.16); --radius: 14px;
+  }
+  .coop-mast {
+    display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 0 14px 0;
+    border:1px solid var(--border); border-radius:var(--radius);
+    background:linear-gradient(135deg, var(--surface-2), var(--surface));
+    color:var(--text); font-family:system-ui,-apple-system,sans-serif;
+  }
+  .coop-mast-badge {
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent);
+    font-weight:700; flex:0 0 auto;
+  }
+  .coop-mast-title { font-size:0.95rem; font-weight:700; letter-spacing:0.03em; }
+  .coop-mast-sub { font-size:0.75rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="coop-mast" data-brand="coop-lion-earth">
+  <div class="coop-mast-badge">🦁🌍</div>
+  <div><div class="coop-mast-title">COOP LAUNCH READY</div><div class="coop-mast-sub">Shared $1M+ Design Standard · Gold/Obsidian Division</div></div>
+</div>
+
+  <div id="coop-lang-bar" role="group" aria-label="Country and language selector">
+    <button type="button" data-lang="en-US">English (US)</button>
+    <button type="button" data-lang="es-MX">Español (MX)</button>
+    <button type="button" data-lang="es-ES">Español (ES)</button>
+    <button type="button" data-lang="es-CO">Español (CO)</button>
+    <button type="button" data-lang="pt-BR">Português (BR)</button>
+    <button type="button" data-lang="fr-FR">Français (FR)</button>
+  </div>
+
+  <p id="coop-region-badge"></p>
+  <h1 id="coop-headline"></h1>
+  <p id="coop-subhead"></p>
+
+  <div id="coop-room-bar" role="group" aria-label="Room selector"></div>
+  <div id="coop-room-status"></div>
+
+  <script>
+    const COOP_LOCALES = {
+      "en-US": {
+        badge: "Market: United States (en-US)",
+        headline: "Coop is live—pick your language and enter a room.",
+        subhead: "Change language or country anytime using the top bar.",
+        selectedPrefix: "Selected room",
+        rooms: {
+          "word-stage": "Fast word challenges and live stage rounds.",
+          "domain-explorer": "Discover and test domain ideas in real time.",
+          "cash-showdown": "Head-to-head live room matchups.",
+          "quick-match": "Rapid entry into open rooms."
+        }
+      },
+      "es-MX": {
+        badge: "Mercado: México (es-MX)",
+        headline: "Coop está en vivo: elige tu idioma y entra a una sala.",
+        subhead: "Cambia de idioma cuando quieras con los botones de arriba.",
+        selectedPrefix: "Sala seleccionada",
+        rooms: {
+          "word-stage": "Retos rápidos de palabras y rondas en vivo.",
+          "domain-explorer": "Explora y prueba ideas de dominio al instante.",
+          "cash-showdown": "Duelos directos en sala en vivo.",
+          "quick-match": "Entrada rápida a salas disponibles."
+        }
+      },
+      "es-ES": {
+        badge: "Mercado: España (es-ES)",
+        headline: "Coop ya está activo: selecciona tu idioma y únete a una sala.",
+        subhead: "Puedes cambiar de idioma en cualquier momento arriba.",
+        selectedPrefix: "Sala elegida",
+        rooms: {
+          "word-stage": "Desafíos ágiles de palabras y turnos en directo.",
+          "domain-explorer": "Explora y valida ideas de dominio en tiempo real.",
+          "cash-showdown": "Enfrentamientos directos en sala.",
+          "quick-match": "Acceso rápido a salas abiertas."
+        }
+      },
+      "es-CO": {
+        badge: "Mercado: Colombia (es-CO)",
+        headline: "Coop está activo: escoge tu idioma y entra a una sala.",
+        subhead: "Usa los botones superiores para cambiar el idioma cuando quieras.",
+        selectedPrefix: "Sala activa",
+        rooms: {
+          "word-stage": "Dinámicas rápidas de palabras y rondas en vivo.",
+          "domain-explorer": "Explora y revisa ideas de dominio al instante.",
+          "cash-showdown": "Encuentros directos en sala en vivo.",
+          "quick-match": "Entrada rápida a salas activas."
+        }
+      },
+      "pt-BR": {
+        badge: "Mercado: Brasil (pt-BR)",
+        headline: "O Coop está no ar: escolha seu idioma e entre em uma sala.",
+        subhead: "Troque o idioma a qualquer hora nos botões acima.",
+        selectedPrefix: "Sala selecionada",
+        rooms: {
+          "word-stage": "Desafios rápidos de palavras e rodadas ao vivo.",
+          "domain-explorer": "Explore e teste ideias de domínio em tempo real.",
+          "cash-showdown": "Confrontos diretos na sala ao vivo.",
+          "quick-match": "Entrada rápida nas salas abertas."
+        }
+      },
+      "fr-FR": {
+        badge: "Marché : France (fr-FR)",
+        headline: "Coop est en ligne : choisissez votre langue et rejoignez un salon.",
+        subhead: "Changez de langue à tout moment grâce aux boutons ci-dessus.",
+        selectedPrefix: "Salon sélectionné",
+        rooms: {
+          "word-stage": "Défis rapides de mots et manches en direct.",
+          "domain-explorer": "Explorez et testez des idées de domaine en direct.",
+          "cash-showdown": "Confrontations directes en salon.",
+          "quick-match": "Entrée rapide dans les salons ouverts."
+        }
+      }
+    };
+
+    let currentLocale = "en-US";
+    let currentRoom = "word-stage";
+
+    function renderCoop() {
+      const data = COOP_LOCALES[currentLocale] || COOP_LOCALES["en-US"];
+      document.documentElement.lang = currentLocale.split("-")[0];
+      document.getElementById("coop-region-badge").textContent = data.badge;
+      document.getElementById("coop-headline").textContent = data.headline;
+      document.getElementById("coop-subhead").textContent = data.subhead;
+
+      document.querySelectorAll("#coop-lang-bar button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.lang === currentLocale));
+      });
+
+      const roomBar = document.getElementById("coop-room-bar");
+      roomBar.innerHTML = "";
+      Object.keys(data.rooms).forEach((roomKey) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = roomKey;
+        btn.setAttribute("aria-pressed", String(roomKey === currentRoom));
+        btn.addEventListener("click", () => {
+          currentRoom = roomKey;
+          localStorage.setItem("coop_room", currentRoom);
+          renderCoop();
+        });
+        roomBar.appendChild(btn);
+      });
+
+      const desc = data.rooms[currentRoom] || "";
+      document.getElementById("coop-room-status").textContent = `${data.selectedPrefix}: ${currentRoom} — ${desc}`;
+      localStorage.setItem("coop_locale", currentLocale);
+    }
+
+    document.querySelectorAll("#coop-lang-bar button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentLocale = btn.dataset.lang;
+        renderCoop();
+      });
+    });
+
+    const savedLocale = localStorage.getItem("coop_locale");
+    const savedRoom = localStorage.getItem("coop_room");
+    const browserLang = navigator.language || "en-US";
+    const baseMatch = Object.keys(COOP_LOCALES).find(
+      (k) => k.split("-")[0] === browserLang.split("-")[0].toLowerCase()
+    );
+    currentLocale = savedLocale || (COOP_LOCALES[browserLang] ? browserLang : (baseMatch || "en-US"));
+    if (savedRoom && COOP_LOCALES[currentLocale].rooms[savedRoom]) {
+      currentRoom = savedRoom;
+    }
+    renderCoop();
+
+    fetch("/api/locales")
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((items) => {
+        if (!Array.isArray(items)) return;
+        items.forEach((item) => {
+          if (item.locale && COOP_LOCALES[item.locale]) {
+            if (item.headline) COOP_LOCALES[item.locale].headline = item.headline;
+            if (item.default_room && COOP_LOCALES[item.locale].rooms[item.default_room] && !localStorage.getItem("coop_room")) {
+              currentRoom = item.default_room;
+            }
+          }
+        });
+        renderCoop();
+      })
+      .catch(() =>
+        fetch("./locales.json")
+          .then((res) => (res.ok ? res.json() : Promise.reject()))
+          .then((items) => {
+            if (!Array.isArray(items)) return;
+            items.forEach((item) => {
+              if (item.locale && COOP_LOCALES[item.locale]) {
+                if (item.headline) COOP_LOCALES[item.locale].headline = item.headline;
+                if (item.default_room && COOP_LOCALES[item.locale].rooms[item.default_room] && !localStorage.getItem("coop_room")) {
+                  currentRoom = item.default_room;
+                }
+              }
+            });
+            renderCoop();
+          })
+          .catch(() => {})
+      );
+
+  </script>
+</body>
+</html>

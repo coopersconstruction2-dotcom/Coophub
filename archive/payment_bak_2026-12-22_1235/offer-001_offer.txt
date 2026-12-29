@@ -1,0 +1,22 @@
+OFFER & PAYMENT BRIEF — Python Data Cleanup & Automation Script
+Reference: OFFER-001
+Prepared For: Local Small Business Client
+Generated (UTC): 2026-12-14T14:22:43.992519+00:00
+
+- Clean and normalize input data (CSV/JSON/text) into structured output
+- Deliver working Python script + simple run instructions
+- One round of adjustments based on sample output
+
+Total Price: $50.00
+
+How to Pay:
+Direct Settlement (100% to Coop Owner — 0% middleman cut):
+  - Cash App: $YOUR_CASHTAG
+  - PayPal: your-real-paypal@example.com
+  - eCheck: eCheck details sent upon invoice approval
+Amount Due: $50.00
+Reference / Invoice ID: OFFER-001
+Note: Please include 'OFFER-001' in the payment note.
+Settlement Rule: Only cleared, verified funds count as settled payouts.
+
+Direct Settlement: 100% to Cash App / PayPal / eCheck (0% middleman cut; cleared verified funds only).

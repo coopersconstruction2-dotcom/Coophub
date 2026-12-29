@@ -1,0 +1,49 @@
+==========================================
+RUN AT: 2026-12-23T08:36:46-06:00
+=== COOP DAILY PAY ACTION & CASH BOARD ===
+
+1. VERIFIED CLEARED CASH (confirmed settled only): $0.00
+   (Rule: only cleared, verified funds count as settled; confirm Cash App / PayPal / eCheck balances externally)
+
+2. AWAITING PAYMENT PIPELINE: payment_requests=$600.00 (6 rows) | payout_queue=$0.00 (6 rows)
+   - [REQ] LEAD-OPP-26 | rail=cash_app | Controller @ Kaizen | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-27 | rail=cash_app | SDE - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sa | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-28 | rail=cash_app | Software Engineer III - AI SDLC Engineer (Remote) @ CrowdStrike | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-29 | rail=cash_app | AI Solutions Specialist Editor @ Thomson Reuters | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-30 | rail=cash_app | Frontend Engineer @ Airalo | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-31 | rail=cash_app | Quality Engineer II @ AllTrails | $150.00 | status=awaiting_payment
+
+3. QUARANTINED / NEEDS-CONFIRMATION ROWS:
+   - live_qvc.db test/unverified total: $0.00
+   - watch_lounge ledger raw gross: $0.00 across 0 split rows (check external clearance)
+
+4. TODAY'S DAILY PAY PUSH ACTIONS:
+   - Push pending payment requests ($800.00 total across Cash App / PayPal, led by LEAD-1138629 Urrly & OFFER-001)
+   - Verify any incoming Cash App / PayPal / eCheck receipt and record tx_ref / verification before marking settled
+   - Keep Netlify deploy (stalwart-narwhal-ed5417) and lounge/phone/tunnel processes aligned with real offers
+==========================================
+RUN AT: 2026-12-24T08:35:07-06:00
+=== COOP DAILY PAY ACTION & CASH BOARD ===
+
+1. VERIFIED CLEARED CASH (confirmed settled only): $150.00
+   (Rule: only cleared, verified funds count as settled; confirm Cash App / PayPal / eCheck balances externally)
+
+2. AWAITING PAYMENT PIPELINE: payment_requests=$1050.00 (9 rows) | payout_queue=$0.00 (9 rows)
+   - [REQ] LEAD-OPP-26 | rail=cash_app | Controller @ Kaizen | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-27 | rail=cash_app | SDE - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sa | $150.00 | status=cancelled
+   - [REQ] LEAD-OPP-28 | rail=cash_app | Software Engineer III - AI SDLC Engineer (Remote) @ CrowdStrike | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-29 | rail=cash_app | AI Solutions Specialist Editor @ Thomson Reuters | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-30 | rail=cash_app | Frontend Engineer @ Airalo | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-31 | rail=cash_app | Quality Engineer II @ AllTrails | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-32 | rail=cash_app | Paid Search Associate Planner @ EVERSANA | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-33 | rail=cash_app | Audit/Accounting AI Solutions Specialist @ Thomson Reuters | $150.00 | status=awaiting_payment
+   - [REQ] LEAD-OPP-34 | rail=cash_app | VP, AI Safety @ CrowdStrike | $150.00 | status=awaiting_payment
+
+3. QUARANTINED / NEEDS-CONFIRMATION ROWS:
+   - live_qvc.db test/unverified total: $0.00
+   - watch_lounge ledger raw gross: $0.00 across 0 split rows (check external clearance)
+
+4. TODAY'S DAILY PAY PUSH ACTIONS:
+   - Push pending payment requests ($800.00 total across Cash App / PayPal, led by LEAD-1138629 Urrly & OFFER-001)
+   - Verify any incoming Cash App / PayPal / eCheck receipt and record tx_ref / verification before marking settled
+   - Keep Netlify deploy (stalwart-narwhal-ed5417) and lounge/phone/tunnel processes aligned with real offers
