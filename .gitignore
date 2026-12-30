@@ -13,3 +13,18 @@ __pycache__/
 receipts/
 proof_*.csv
 queue_clean.csv
+
+# Private ledgers, databases, logs, and backups
+approved_payouts.csv
+DILIGENCE_LEDGER.json
+INV-*.txt
+*.db*
+*.sqlite3*
+audit_db.txt
+data/
+logs/
+audit/
+BANK/
+_backups/
+_quarantine*/
+LEDGER*/

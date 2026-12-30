@@ -1,4 +1,0 @@
-0 * * * * python3 /data/data/com.termux/files/home/coop/coop_hourly_campaign_coordinator.py
-0 * * * * /data/data/com.termux/files/usr/bin/python /data/data/com.termux/files/home/coop/watch_lounge/rotate_catalog.py >> /data/data/com.termux/files/home/coop/watch_lounge/rotation_cron.log 2>&1
-0 * * * * /data/data/com.termux/files/home/coop/watch_lounge/launch_watch_lounge.sh
-0 * * * * /data/data/com.termux/files/home/coop/tower_hourly_tick.sh

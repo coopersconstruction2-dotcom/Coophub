@@ -1,3 +1,0 @@
-proposal_id,partner_id,name,payout_rail,period_label,gross_usd,clawback_usd,commission_usd,status
-prop-8c22dce6ea,star_campaign_01,All Stars Promo,cashapp,2026-12-W5,125.00,25.00,15.00,approved
-prop-d3e6352efd,star_campaign_01,All Stars Promo,cashapp,2026-12-W4,25.00,0.00,3.75,held_clawback
