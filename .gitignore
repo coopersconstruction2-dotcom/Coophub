@@ -28,3 +28,13 @@ BANK/
 _backups/
 _quarantine*/
 LEDGER*/
+*.env
+office_payout.env
+*.db
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.bak*
+tenants/
+__pycache__/
+*.pyc
