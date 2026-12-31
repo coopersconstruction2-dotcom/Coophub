@@ -62,7 +62,7 @@
 <script>
 (function(){
   const src = new URLSearchParams(location.search).get('src') || localStorage.getItem('coop_src') || 'direct';
-  fetch('https://posts-query-suite-psp.trycloudflare.com/api/ecosystem/ping', {
+  fetch('https://exercises-rec-decision-jews.trycloudflare.com/api/ecosystem/ping', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({src: src, event: 'view'})
