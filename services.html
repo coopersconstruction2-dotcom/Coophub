@@ -26,7 +26,7 @@
 <script>
 (function(){
   const src = new URLSearchParams(location.search).get('src') || localStorage.getItem('coop_src') || 'direct';
-  fetch('https://armstrong-trial-auctions-label.trycloudflare.com/api/ecosystem/ping', {
+  fetch('https://induced-residents-coupon-cubic.trycloudflare.com/api/ecosystem/ping', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({src: src, event: 'view'})
@@ -42,7 +42,7 @@ document.addEventListener('click', function(e) {
   const h = a.getAttribute('href') || '';
   if (h.startsWith('sms:') || h.includes('cash.app') || h.includes('paypal')) {
     const src = new URLSearchParams(location.search).get('src') || localStorage.getItem('coop_src') || 'direct';
-    navigator.sendBeacon('https://armstrong-trial-auctions-label.trycloudflare.com/api/ecosystem/ping', new Blob([JSON.stringify({src: src, event: 'order'})], {type: 'application/json'}));
+    navigator.sendBeacon('https://induced-residents-coupon-cubic.trycloudflare.com/api/ecosystem/ping', new Blob([JSON.stringify({src: src, event: 'order'})], {type: 'application/json'}));
   }
 });
 </script>
