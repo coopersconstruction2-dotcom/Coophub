@@ -1,0 +1,3 @@
+invoice_id	client	amount_usd	rail	status	tx_ref	notes
+INV-001	PENDING_CLIENT	0.00	cashapp	draft		Pilot quote template
+INV-002	Acme Local	500.00	cashapp	sent		50% pilot deposit quote

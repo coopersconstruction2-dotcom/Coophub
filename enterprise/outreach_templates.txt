@@ -1,0 +1,9 @@
+[Short DM / Text]
+Hey [Name] — I built Coop, a single PWA hub that combines client slot booking (Star) with internal kitchen/studio/service queue control (Moon) and receipt-backed payout logs. Happy to send a 60-second demo link and run a $500 pilot on one lane this week.
+
+[Email Pitch]
+Subject: Faster slot & queue control for [Company/Venue]
+Hi [Name],
+Most operators juggle separate booking links, spreadsheets, and unverified payout notes. Coop puts client intake, lane queues, and reference-checked settlement tracking into one installable hub—starting with a $500 setup / $150 mo single-lane pilot or $1,500 / $499 mo multi-lane rollout.
+Open to a 10-minute walkthrough?
+— Steven Cooper (Dallas, TX)

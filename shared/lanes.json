@@ -1,0 +1,26 @@
+{
+  "hub": "coop_all_in_one",
+  "owner": "Steven Cooper",
+  "timezone": "America/Chicago",
+  "lanes": [
+    {
+      "id": "polaris-star",
+      "name": "Polaris Float — Star (Client / Booking)",
+      "path": "./apps/polaris/star/index.html",
+      "billing_mode": "slot_or_retainer",
+      "status": "staged"
+    },
+    {
+      "id": "polaris-moon",
+      "name": "Polaris Float — Moon (Ops / Queue)",
+      "path": "./apps/polaris/moon/index.html",
+      "billing_mode": "internal_ops",
+      "status": "staged"
+    }
+  ],
+  "settlement_rules": {
+    "require_tx_ref_for_cashed_out": true,
+    "exclude_test_entries_from_totals": true,
+    "preferred_direct_rails": ["Cash App", "PayPal", "eCheck", "Stripe"]
+  }
+}

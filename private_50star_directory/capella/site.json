@@ -1,0 +1,11 @@
+{
+  "star_id": "capella",
+  "display_name": "Capella",
+  "identity_status": "REGISTERED_PRIVATE",
+  "business_function": "PENDING_OWNER_APPROVED_ROSTER",
+  "star_path": "capella/star/index.html",
+  "moon_path": "capella/moon/index.html",
+  "wireless_first": true,
+  "owner_approval_required": true,
+  "deployment": "PRIVATE_NOT_DEPLOYED"
+}

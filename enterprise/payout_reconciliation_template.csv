@@ -1,0 +1,4 @@
+entry_id,org_slug,lane,amount_usd,rail,tx_reference,status,notes
+coop_001,demo_org,studio,500.00,Stripe,pi_REPLACE_ME,test_entry,setup_deposit
+coop_002,demo_org,kitchen,0.00,Cash App,,test_entry,excluded_from_totals
+pilot-2700swiss-20261225,2700-swiss-event-space,service,150.00,cashapp,CA-TX-98412,verified_cashed_out,1-lane QR pilot

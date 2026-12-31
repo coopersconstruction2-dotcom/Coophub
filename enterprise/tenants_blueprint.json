@@ -1,0 +1,31 @@
+{
+  "platform": "Coop All-in-One Hub",
+  "owner": "Steven Cooper",
+  "region": "Central Time (CST/CDT)",
+  "pricing_tiers": [
+    {
+      "tier": "Pilot / Single Lane",
+      "setup_usd": 500,
+      "monthly_usd": 150,
+      "includes": ["Polaris Star & Moon PWA", "Slot/Queue Routing", "Manual Ref Reconciliation"]
+    },
+    {
+      "tier": "Multi-Lane Operator",
+      "setup_usd": 1500,
+      "monthly_usd": 499,
+      "includes": ["Studio, Kitchen, Office, Service Lanes", "Webhook/CSV Exports", "Priority SLA"]
+    },
+    {
+      "tier": "Enterprise License / White-Label",
+      "setup_usd": 5000,
+      "monthly_usd": 1999,
+      "includes": ["Custom Domain & TWA Wrapper", "Dedicated Tenant Isolation", "Audit-Grade Ledger Export"]
+    }
+  ],
+  "lanes": ["studio", "kitchen", "office", "service", "custom_org"],
+  "accounting_rules": {
+    "require_tx_reference_for_cashed_out": true,
+    "exclude_test_entry_from_revenue": true,
+    "accepted_rails": ["Stripe", "PayPal", "Cash App", "eCheck"]
+  }
+}

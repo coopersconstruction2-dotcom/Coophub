@@ -1,0 +1,32 @@
+{
+  "suite": "Coop StarForge",
+  "items": [
+    {
+      "order_id": "coop-app-001",
+      "kind": "starter_app",
+      "price_usd": 25.0,
+      "rail": "cashapp_paypal_echeck",
+      "status": "verified_export_ready",
+      "zip_file": "coop-app-001.zip",
+      "sha256": "127b4ac271c9b5e4b1885a27701de6aef64c6bd56d2e30e575887e932621ca3b"
+    },
+    {
+      "order_id": "coop-app-002",
+      "kind": "starter_app",
+      "price_usd": 25.0,
+      "rail": "cashapp_paypal_echeck",
+      "status": "pending_verification",
+      "zip_file": "coop-app-002.zip",
+      "sha256": "20df585f8188cb703db3d5029b04bfa80b32cab04c56afa7b27501fb470e657f"
+    },
+    {
+      "order_id": "coop-arcade-001",
+      "kind": "bulk_games",
+      "price_usd": 25.0,
+      "rail": "cashapp_paypal_echeck",
+      "status": "pending_verification",
+      "zip_file": "coop-arcade-001.zip",
+      "sha256": "a346357520f5a8a9d8e85ccb7845b9dcffaab0511c8140ffd5b09476e02c1622"
+    }
+  ]
+}
