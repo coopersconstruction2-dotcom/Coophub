@@ -38,3 +38,10 @@ office_payout.env
 tenants/
 __pycache__/
 *.pyc
+private_50star_directory/
+outbox/
+packets/
+reports/
+state/
+watch_lounge/*.log
+watch_lounge/*.pid

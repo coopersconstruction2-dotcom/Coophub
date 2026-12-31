@@ -1,7 +1,0 @@
-COOP LOCALE & ROOM MATRIX
-en-US | United States | room=word-stage
-es-CO | Colombia | room=word-stage
-es-ES | España | room=word-stage
-es-MX | México | room=word-stage
-fr-FR | France | room=word-stage
-pt-BR | Brasil | room=word-stage

@@ -1,9 +1,0 @@
-COOP MASTER LAUNCH & ENDORSEMENT SUMMARY
-========================================
-Direct Pay: Cash App  | PayPal YOUR_ACTUAL_PAYPAL | eCheck (100% direct, 0% middleman cut)
-
-CORE OFFER (OFFER-001 — $50.00)
-- Clean and normalize messy CSV/JSON/text data + deliver a working Python script + one round of sample adjustments.
-
-ENDORSEMENT & PARTICIPATION INVITE
-----------------------------------

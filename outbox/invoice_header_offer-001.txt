@@ -1,8 +1,0 @@
-Invoice / Offer Reference: OFFER-001
-Remit-To Entity: Cooper's Construction / Coop Office (Dallas, TX)
-Settlement Method: 100% Bank Transfer (ACH/Wire) or eCheck — 0% middleman cut
-Payment Instructions:
-  - ACH / Wire: Routing and account details provided on approved invoice (or via office portal)
-  - eCheck: Authorized upon invoice approval; include reference "OFFER-001"
-  - Cash App / PayPal: Disabled / not accepted
-Settlement Rule: Only cleared, verified funds tied to a bank reference/trace ID count as settled.

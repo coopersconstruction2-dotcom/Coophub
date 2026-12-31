@@ -1,5 +1,0 @@
-SALONS EN DIRECT COOP [fr-FR]
-word-stage : Défis rapides de mots et manches en direct.
-domain-explorer : Explorez et testez des idées de domaine en direct.
-cash-showdown : Confrontations directes en salon.
-quick-match : Entrée rapide dans les salons ouverts.
