@@ -3,7 +3,7 @@ import time
 from pathlib import Path
 from cashout_queue import init_payout_queue, stage_and_notify_task
 
-DB_PATH = Path(__file__).resolve().parent / "coop.sqlite3"
+DB_PATH = Path(__file__).resolve().parent / "/data/data/com.termux/files/home/coop/coop.sqlite3"
 
 
 def poll_once(open_cashapp: bool = False) -> int:
