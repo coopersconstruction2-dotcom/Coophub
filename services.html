@@ -34,4 +34,17 @@
 })();
 </script>
 
+
+<script>
+document.addEventListener('click', function(e) {
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  const h = a.getAttribute('href') || '';
+  if (h.startsWith('sms:') || h.includes('cash.app') || h.includes('paypal')) {
+    const src = new URLSearchParams(location.search).get('src') || localStorage.getItem('coop_src') || 'direct';
+    navigator.sendBeacon('https://exercises-rec-decision-jews.trycloudflare.com/api/ecosystem/ping', new Blob([JSON.stringify({src: src, event: 'order'})], {type: 'application/json'}));
+  }
+});
+</script>
+
 </body></html>

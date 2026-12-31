@@ -25,6 +25,21 @@ input{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;backgro
   <a class="card" href="services.html?item=starforge&src=starforge"><div class="tag">StarForge</div><strong>StarForge Packs ($25)</strong><br><small>Apps, sites & code STARS25</small></a>
   <a class="card" href="sms:+12149354632?body=COOP%20ORDER%20[REF:%20coop_launcher]%20"><div class="tag">Direct Order</div><strong>Text Order Desk</strong><br><small>(214) 935-4632</small></a>
 </div>
+
+<h2>Live Conversion Scoreboard</h2>
+<div id="scoreboard" class="grid" style="margin-bottom:24px"><div class="card"><small>Loading live telemetry...</small></div></div>
+<script>
+fetch('https://exercises-rec-decision-jews.trycloudflare.com/api/ecosystem/scoreboard').then(r=>r.json()).then(rows=>{
+  const sb = document.getElementById('scoreboard');
+  if (!rows.length) { sb.innerHTML = '<div class="card"><small>No traffic recorded yet.</small></div>'; return; }
+  sb.innerHTML = rows.slice(0, 8).map(r =>
+    `<div class="card"><div class="tag">${r.node_type}</div><strong>${r.title}</strong><br><small>Clicks: ${r.clicks} | Orders: ${r.conversions}</small></div>`
+  ).join('');
+}).catch(()=>{
+  document.getElementById('scoreboard').innerHTML = '<div class="card"><small>Connect Termux hub to view live metrics.</small></div>';
+});
+</script>
+
 <h2>50-Star Network (<span id="star-count">0</span> Active)</h2>
 <input id="q" placeholder="Search Stars (e.g., Achernar, Aldebaran, Algol)..." oninput="render()">
 <div id="stars" class="grid"></div>
