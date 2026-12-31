@@ -29,7 +29,7 @@ input{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;backgro
 <h2>Live Conversion Scoreboard</h2>
 <div id="scoreboard" class="grid" style="margin-bottom:24px"><div class="card"><small>Loading live telemetry...</small></div></div>
 <script>
-fetch('https://exercises-rec-decision-jews.trycloudflare.com/api/ecosystem/scoreboard').then(r=>r.json()).then(rows=>{
+fetch('https://boc-survive-lloyd-nuts.trycloudflare.com/api/ecosystem/scoreboard').then(r=>r.json()).then(rows=>{
   const sb = document.getElementById('scoreboard');
   if (!rows.length) { sb.innerHTML = '<div class="card"><small>No traffic recorded yet.</small></div>'; return; }
   sb.innerHTML = rows.slice(0, 8).map(r =>
@@ -62,7 +62,7 @@ function render(){
 <script>
 (function(){
   const src = new URLSearchParams(location.search).get('src') || localStorage.getItem('coop_src') || 'direct';
-  fetch('https://exercises-rec-decision-jews.trycloudflare.com/api/ecosystem/ping', {
+  fetch('https://boc-survive-lloyd-nuts.trycloudflare.com/api/ecosystem/ping', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({src: src, event: 'view'})
