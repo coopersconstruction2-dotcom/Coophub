@@ -20,9 +20,18 @@ async function sfUnlock() {
     body: JSON.stringify({item: 'Starforge Bundle (STARS25)', customer, amount_cents: 2500})
   });
   const data = await res.json();
-  document.getElementById('sf-msg').textContent = data.ok
-    ? 'Request logged! Reference: ' + data.reference + ' — Complete payment via Cash App or PayPal to activate.'
-    : 'Could not log request.';
+  const box = document.getElementById('sf-msg');
+  if (data.ok) {
+    box.innerHTML = `
+      <div style="margin-bottom:8px;">Request logged! Reference: <strong>${data.reference}</strong></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a href="https://cash.app/25" target="_blank" style="background:#22c55e;color:#052e16;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:700;">Pay $25 via Cash App</a>
+        <a href="https://paypal.comPUT_REAL_PAYPAL_EMAIL_HERE/25" target="_blank" style="background:#38bdf8;color:#082f49;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:700;">Pay $25 via PayPal</a>
+        <a href="sms:+12149354632?&body=Coop%20Unlock%20Ref%20${data.reference}" style="background:#334155;color:#f8fafc;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;">Text Ref to (214) 935-4632</a>
+      </div>`;
+  } else {
+    box.textContent = 'Could not log request.';
+  }
 }
 </script>
 
