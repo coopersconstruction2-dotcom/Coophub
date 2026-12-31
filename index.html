@@ -22,6 +22,25 @@
   <a href="/chat" style="color:#e2e8f0;text-decoration:none;font-weight:600;">Office Hub</a>
 </div>
 
+<div id="star-spotlight-banner" style="background:#1e1b4b;color:#f8fafc;padding:10px 16px;text-align:center;font-family:system-ui,sans-serif;font-size:14px;border-bottom:1px solid #4f46e5;">
+  Loading live Star spotlight...
+</div>
+<script>
+async function refreshSpotlight() {
+  try {
+    const r = await fetch('/api/star-spotlight');
+    const d = await r.json();
+    if (d.star) {
+      document.getElementById('star-spotlight-banner').innerHTML =
+        `<strong>STAR ${d.star}</strong> &bull; ${d.offer} (<strong>$${d.price_usd}</strong> with code <code>${d.promo_code}</code>) &mdash; <a href="${d.cashapp}" target="_blank" style="color:#4ade80;font-weight:700;">Pay Now</a> | Text <strong>${d.sms}</strong>`;
+    }
+  } catch (e) {}
+}
+refreshSpotlight();
+setInterval(refreshSpotlight, 60000);
+</script>
+
+
 <div id="coop-eco-nav" style="background:#0f172a;border-bottom:1px solid #1e293b;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-family:system-ui,sans-serif;font-size:13px">
   <a href="launcher.html?src=coop_international" style="color:#38bdf8;text-decoration:none;font-weight:700">🚀 Coop Launcher (50 Stars)</a>
   <span style="color:#334155">|</span>
