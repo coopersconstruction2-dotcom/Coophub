@@ -36,7 +36,7 @@ fetch('ecosystem_manifest.json').then(r=>r.json()).then(d=>{
 <script>
 (function(){
   const src = new URLSearchParams(location.search).get('src') || localStorage.getItem('coop_src') || 'direct';
-  fetch('https://bread-mon-sie-ralph.trycloudflare.com/api/ecosystem/ping', {
+  fetch('https://armstrong-trial-auctions-label.trycloudflare.com/api/ecosystem/ping', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({src: src, event: 'view'})
