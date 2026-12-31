@@ -36,4 +36,28 @@ ul{padding-left:20px;color:#e2e8f0;font-size:15px}
 
 <div style="margin-top:20px;"><a href="https://coop-storefront-live.netlify.app" style="background:#facc15;color:#0f172a;padding:12px 18px;border-radius:10px;font-weight:800;text-decoration:none;display:inline-block;margin:6px;">Open Coop Checkout ($49)</a></div>
 <div style="margin-top:22px;font-size:12px;color:#94a3b8;">Shareable Link: <code>https://coop-storefront-live.netlify.app/cable-internet.html</code> • Powered by Coop Operations (Dallas, TX)</div>
-</div></body></html>
+</div>
+<!-- COOP ECOSYSTEM UNIFIED REVENUE BRIDGE -->
+<script>
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const src = params.get('src') || localStorage.getItem('coop_src') || 'direct';
+  localStorage.setItem('coop_src', src);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      if (href && !href.startsWith('http') && !href.startsWith('sms:') && !href.startsWith('tel:') && !href.startsWith('#')) {
+        const sep = href.includes('?') ? '&' : '?';
+        if (!href.includes('src=')) a.setAttribute('href', href + sep + 'src=' + encodeURIComponent(src));
+      }
+      if (href && href.startsWith('sms:')) {
+        a.setAttribute('href', href + (href.includes('?') ? '&' : '?') + 'body=' + encodeURIComponent('COOP ORDER [REF: ' + src + '] - '));
+      }
+    });
+    const refBadge = document.getElementById('coop-ref-code');
+    if (refBadge) refBadge.textContent = src;
+  });
+})();
+</script>
+
+</body></html>

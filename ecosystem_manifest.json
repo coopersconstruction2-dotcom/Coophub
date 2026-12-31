@@ -1,0 +1,1028 @@
+{
+  "ecosystem": "Coop Operating & Commerce Network",
+  "primary_storefront": "https://github.io",
+  "live_api_hub": "https://posts-query-suite-psp.trycloudflare.com",
+  "sms_order_line": "+12149354632",
+  "promo_code": "STARS25",
+  "core_entrypoints": {
+    "international_website": "https://github.io/index.html?src=coop_international",
+    "services_checkout": "https://github.io/services.html?src=checkout_hub",
+    "launcher": "https://github.io/launcher.html?src=coop_launcher",
+    "browser": "https://github.io/browser.html?src=coop_browser",
+    "starforge": "https://github.io/services.html?item=starforge&src=starforge"
+  },
+  "stars_count": 56,
+  "moons_count": 112,
+  "stars": [
+    {
+      "name": "apps",
+      "title": "Apps",
+      "path": "apps/index.html",
+      "url": "https://github.io/apps/index.html?src=apps"
+    },
+    {
+      "name": "github_pages_site",
+      "title": "Github Pages Site",
+      "path": "github_pages_site/index.html",
+      "url": "https://github.io/github_pages_site/index.html?src=github_pages_site"
+    },
+    {
+      "name": "out",
+      "title": "Out",
+      "path": "out/index.html",
+      "url": "https://github.io/out/index.html?src=out"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/achernar/star/index.html",
+      "url": "https://github.io/private_50star_directory/achernar/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/adhara/star/index.html",
+      "url": "https://github.io/private_50star_directory/adhara/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alcyone/star/index.html",
+      "url": "https://github.io/private_50star_directory/alcyone/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/aldebaran/star/index.html",
+      "url": "https://github.io/private_50star_directory/aldebaran/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/algol/star/index.html",
+      "url": "https://github.io/private_50star_directory/algol/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alhena/star/index.html",
+      "url": "https://github.io/private_50star_directory/alhena/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alioth/star/index.html",
+      "url": "https://github.io/private_50star_directory/alioth/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alkaid/star/index.html",
+      "url": "https://github.io/private_50star_directory/alkaid/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/almach/star/index.html",
+      "url": "https://github.io/private_50star_directory/almach/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alnair/star/index.html",
+      "url": "https://github.io/private_50star_directory/alnair/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alnilam/star/index.html",
+      "url": "https://github.io/private_50star_directory/alnilam/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alnitak/star/index.html",
+      "url": "https://github.io/private_50star_directory/alnitak/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alphard/star/index.html",
+      "url": "https://github.io/private_50star_directory/alphard/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alphecca/star/index.html",
+      "url": "https://github.io/private_50star_directory/alphecca/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/alpheratz/star/index.html",
+      "url": "https://github.io/private_50star_directory/alpheratz/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/altair/star/index.html",
+      "url": "https://github.io/private_50star_directory/altair/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/ankaa/star/index.html",
+      "url": "https://github.io/private_50star_directory/ankaa/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/antares/star/index.html",
+      "url": "https://github.io/private_50star_directory/antares/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/arcturus/star/index.html",
+      "url": "https://github.io/private_50star_directory/arcturus/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/arneb/star/index.html",
+      "url": "https://github.io/private_50star_directory/arneb/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/atlas/star/index.html",
+      "url": "https://github.io/private_50star_directory/atlas/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/bellatrix/star/index.html",
+      "url": "https://github.io/private_50star_directory/bellatrix/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/betelgeuse/star/index.html",
+      "url": "https://github.io/private_50star_directory/betelgeuse/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/canopus/star/index.html",
+      "url": "https://github.io/private_50star_directory/canopus/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/capella/star/index.html",
+      "url": "https://github.io/private_50star_directory/capella/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/caph/star/index.html",
+      "url": "https://github.io/private_50star_directory/caph/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/castor/star/index.html",
+      "url": "https://github.io/private_50star_directory/castor/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/cursa/star/index.html",
+      "url": "https://github.io/private_50star_directory/cursa/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/deneb/star/index.html",
+      "url": "https://github.io/private_50star_directory/deneb/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/diphda/star/index.html",
+      "url": "https://github.io/private_50star_directory/diphda/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/dubhe/star/index.html",
+      "url": "https://github.io/private_50star_directory/dubhe/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/electra/star/index.html",
+      "url": "https://github.io/private_50star_directory/electra/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/elnath/star/index.html",
+      "url": "https://github.io/private_50star_directory/elnath/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/enif/star/index.html",
+      "url": "https://github.io/private_50star_directory/enif/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/fomalhaut/star/index.html",
+      "url": "https://github.io/private_50star_directory/fomalhaut/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/gacrux/star/index.html",
+      "url": "https://github.io/private_50star_directory/gacrux/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/gienah/star/index.html",
+      "url": "https://github.io/private_50star_directory/gienah/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/hadar/star/index.html",
+      "url": "https://github.io/private_50star_directory/hadar/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/hamal/star/index.html",
+      "url": "https://github.io/private_50star_directory/hamal/star/index.html?src=star"
+    },
+    {
+      "name": "private_50star_directory",
+      "title": "Private 50Star Directory",
+      "path": "private_50star_directory/index.html",
+      "url": "https://github.io/private_50star_directory/index.html?src=private_50star_directory"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/izar/star/index.html",
+      "url": "https://github.io/private_50star_directory/izar/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/kochab/star/index.html",
+      "url": "https://github.io/private_50star_directory/kochab/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/markab/star/index.html",
+      "url": "https://github.io/private_50star_directory/markab/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/menkalinan/star/index.html",
+      "url": "https://github.io/private_50star_directory/menkalinan/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/mintaka/star/index.html",
+      "url": "https://github.io/private_50star_directory/mintaka/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/mira/star/index.html",
+      "url": "https://github.io/private_50star_directory/mira/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/polaris/star/index.html",
+      "url": "https://github.io/private_50star_directory/polaris/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/rigel/star/index.html",
+      "url": "https://github.io/private_50star_directory/rigel/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/sirius/star/index.html",
+      "url": "https://github.io/private_50star_directory/sirius/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/spica/star/index.html",
+      "url": "https://github.io/private_50star_directory/spica/star/index.html?src=star"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "path": "private_50star_directory/vega/star/index.html",
+      "url": "https://github.io/private_50star_directory/vega/star/index.html?src=star"
+    },
+    {
+      "name": "public_office",
+      "title": "Public Office",
+      "path": "public_office/index.html",
+      "url": "https://github.io/public_office/index.html?src=public_office"
+    },
+    {
+      "name": "starforge-v1",
+      "title": "Starforge V1",
+      "path": "starforge-v1/index.html",
+      "url": "https://github.io/starforge-v1/index.html?src=starforge-v1"
+    }
+  ],
+  "moons": [
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "apps/polaris/moon/index.html",
+      "url": "https://github.io/apps/polaris/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/achernar/moon/index.html",
+      "url": "https://github.io/private_50star_directory/achernar/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/adhara/moon/index.html",
+      "url": "https://github.io/private_50star_directory/adhara/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alcyone/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alcyone/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/aldebaran/moon/index.html",
+      "url": "https://github.io/private_50star_directory/aldebaran/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/algol/moon/index.html",
+      "url": "https://github.io/private_50star_directory/algol/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alhena/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alhena/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alioth/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alioth/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alkaid/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alkaid/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/almach/moon/index.html",
+      "url": "https://github.io/private_50star_directory/almach/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alnair/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alnair/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alnilam/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alnilam/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alnitak/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alnitak/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alphard/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alphard/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alphecca/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alphecca/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/alpheratz/moon/index.html",
+      "url": "https://github.io/private_50star_directory/alpheratz/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/altair/moon/index.html",
+      "url": "https://github.io/private_50star_directory/altair/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/ankaa/moon/index.html",
+      "url": "https://github.io/private_50star_directory/ankaa/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/antares/moon/index.html",
+      "url": "https://github.io/private_50star_directory/antares/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/arcturus/moon/index.html",
+      "url": "https://github.io/private_50star_directory/arcturus/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/arneb/moon/index.html",
+      "url": "https://github.io/private_50star_directory/arneb/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/atlas/moon/index.html",
+      "url": "https://github.io/private_50star_directory/atlas/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/bellatrix/moon/index.html",
+      "url": "https://github.io/private_50star_directory/bellatrix/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/betelgeuse/moon/index.html",
+      "url": "https://github.io/private_50star_directory/betelgeuse/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/canopus/moon/index.html",
+      "url": "https://github.io/private_50star_directory/canopus/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/capella/moon/index.html",
+      "url": "https://github.io/private_50star_directory/capella/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/caph/moon/index.html",
+      "url": "https://github.io/private_50star_directory/caph/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/castor/moon/index.html",
+      "url": "https://github.io/private_50star_directory/castor/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/cursa/moon/index.html",
+      "url": "https://github.io/private_50star_directory/cursa/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/deneb/moon/index.html",
+      "url": "https://github.io/private_50star_directory/deneb/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/diphda/moon/index.html",
+      "url": "https://github.io/private_50star_directory/diphda/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/dubhe/moon/index.html",
+      "url": "https://github.io/private_50star_directory/dubhe/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/electra/moon/index.html",
+      "url": "https://github.io/private_50star_directory/electra/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/elnath/moon/index.html",
+      "url": "https://github.io/private_50star_directory/elnath/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/enif/moon/index.html",
+      "url": "https://github.io/private_50star_directory/enif/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/fomalhaut/moon/index.html",
+      "url": "https://github.io/private_50star_directory/fomalhaut/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/gacrux/moon/index.html",
+      "url": "https://github.io/private_50star_directory/gacrux/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/gienah/moon/index.html",
+      "url": "https://github.io/private_50star_directory/gienah/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/hadar/moon/index.html",
+      "url": "https://github.io/private_50star_directory/hadar/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/hamal/moon/index.html",
+      "url": "https://github.io/private_50star_directory/hamal/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/izar/moon/index.html",
+      "url": "https://github.io/private_50star_directory/izar/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/kochab/moon/index.html",
+      "url": "https://github.io/private_50star_directory/kochab/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/markab/moon/index.html",
+      "url": "https://github.io/private_50star_directory/markab/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/menkalinan/moon/index.html",
+      "url": "https://github.io/private_50star_directory/menkalinan/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/mintaka/moon/index.html",
+      "url": "https://github.io/private_50star_directory/mintaka/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/mira/moon/index.html",
+      "url": "https://github.io/private_50star_directory/mira/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/polaris/moon/index.html",
+      "url": "https://github.io/private_50star_directory/polaris/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/rigel/moon/index.html",
+      "url": "https://github.io/private_50star_directory/rigel/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/sirius/moon/index.html",
+      "url": "https://github.io/private_50star_directory/sirius/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/spica/moon/index.html",
+      "url": "https://github.io/private_50star_directory/spica/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "private_50star_directory/vega/moon/index.html",
+      "url": "https://github.io/private_50star_directory/vega/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/altair/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/altair/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/antares/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/antares/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/arcturus/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/arcturus/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/canopus/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/canopus/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/capella/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/capella/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/deneb/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/deneb/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/polaris/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/polaris/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/rigel/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/rigel/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/sirius/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/sirius/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/spica/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/spica/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds/vega/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds/vega/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/achernar/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/achernar/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/adhara/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/adhara/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alcyone/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alcyone/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/aldebaran/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/aldebaran/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/algol/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/algol/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alhena/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alhena/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alioth/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alioth/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alkaid/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alkaid/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/almach/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/almach/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alnair/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alnair/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alnilam/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alnilam/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alnitak/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alnitak/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alphard/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alphard/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alphecca/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alphecca/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/alpheratz/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/alpheratz/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/altair/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/altair/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/ankaa/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/ankaa/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/antares/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/antares/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/arcturus/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/arcturus/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/arneb/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/arneb/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/atlas/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/atlas/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/bellatrix/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/bellatrix/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/betelgeuse/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/betelgeuse/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/canopus/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/canopus/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/capella/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/capella/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/caph/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/caph/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/castor/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/castor/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/cursa/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/cursa/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/deneb/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/deneb/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/diphda/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/diphda/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/dubhe/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/dubhe/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/electra/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/electra/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/elnath/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/elnath/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/enif/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/enif/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/fomalhaut/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/fomalhaut/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/gacrux/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/gacrux/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/gienah/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/gienah/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/hadar/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/hadar/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/hamal/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/hamal/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/izar/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/izar/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/kochab/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/kochab/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/markab/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/markab/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/menkalinan/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/menkalinan/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/mintaka/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/mintaka/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/mira/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/mira/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/polaris/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/polaris/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/rigel/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/rigel/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/sirius/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/sirius/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/spica/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/spica/moon/index.html?src=moon"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "path": "star-coop/private_builds_v2/vega/moon/index.html",
+      "url": "https://github.io/star-coop/private_builds_v2/vega/moon/index.html?src=moon"
+    }
+  ]
+}

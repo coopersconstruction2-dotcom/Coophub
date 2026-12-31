@@ -36,5 +36,29 @@
   </form>
   <p style="font-size:.8rem;color:#94a3b8;text-align:center;margin-top:14px">Powered by Coop &amp; Discount Star Dallas • Get your custom page live today for $99 flat — Call/Text (214) 935-4632</p>
 </div>
+
+<!-- COOP ECOSYSTEM UNIFIED REVENUE BRIDGE -->
+<script>
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const src = params.get('src') || localStorage.getItem('coop_src') || 'direct';
+  localStorage.setItem('coop_src', src);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      if (href && !href.startsWith('http') && !href.startsWith('sms:') && !href.startsWith('tel:') && !href.startsWith('#')) {
+        const sep = href.includes('?') ? '&' : '?';
+        if (!href.includes('src=')) a.setAttribute('href', href + sep + 'src=' + encodeURIComponent(src));
+      }
+      if (href && href.startsWith('sms:')) {
+        a.setAttribute('href', href + (href.includes('?') ? '&' : '?') + 'body=' + encodeURIComponent('COOP ORDER [REF: ' + src + '] - '));
+      }
+    });
+    const refBadge = document.getElementById('coop-ref-code');
+    if (refBadge) refBadge.textContent = src;
+  });
+})();
+</script>
+
 </body>
 </html>

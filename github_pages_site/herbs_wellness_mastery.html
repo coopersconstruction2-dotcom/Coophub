@@ -56,5 +56,29 @@ p { margin:0 0 8px; color:#bbf7d0; line-height:1.48; }
     <p>Anchor your day with hydration, balanced meals, steady movement, clean workspace/home habits, and restorative rest.</p>
   </div>
 </div>
+
+<!-- COOP ECOSYSTEM UNIFIED REVENUE BRIDGE -->
+<script>
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const src = params.get('src') || localStorage.getItem('coop_src') || 'direct';
+  localStorage.setItem('coop_src', src);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      if (href && !href.startsWith('http') && !href.startsWith('sms:') && !href.startsWith('tel:') && !href.startsWith('#')) {
+        const sep = href.includes('?') ? '&' : '?';
+        if (!href.includes('src=')) a.setAttribute('href', href + sep + 'src=' + encodeURIComponent(src));
+      }
+      if (href && href.startsWith('sms:')) {
+        a.setAttribute('href', href + (href.includes('?') ? '&' : '?') + 'body=' + encodeURIComponent('COOP ORDER [REF: ' + src + '] - '));
+      }
+    });
+    const refBadge = document.getElementById('coop-ref-code');
+    if (refBadge) refBadge.textContent = src;
+  });
+})();
+</script>
+
 </body>
 </html>

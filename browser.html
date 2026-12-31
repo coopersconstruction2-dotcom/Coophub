@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coop Browser | 50-Star & Commerce Navigator</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#090d16;color:#f8fafc;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}
+.bar{display:flex;gap:8px;padding:8px;background:#111827;border-bottom:1px solid #1e293b;align-items:center}
+select,button,a.btn{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:8px 10px;font-size:13px;text-decoration:none;cursor:pointer}
+a.buy{background:#16a34a;border-color:#16a34a;font-weight:700}
+iframe{flex:1;width:100%;border:none;background:#fff}
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>COOP BROWSER</strong>
+  <button onclick="go('index.html?src=coop_browser')">Home</button>
+  <button onclick="go('launcher.html?src=coop_browser')">Launcher</button>
+  <select id="star-select" onchange="if(this.value) go(this.value)"><option value="">Jump to 50 Stars...</option></select>
+  <a class="btn buy" href="services.html?src=coop_browser" target="_top">Order / Checkout</a>
+</div>
+<iframe id="frame" src="index.html?src=coop_browser"></iframe>
+<script>
+function go(url){ document.getElementById('frame').src = url; }
+fetch('ecosystem_manifest.json').then(r=>r.json()).then(d=>{
+  const sel = document.getElementById('star-select');
+  (d.stars||[]).forEach(s=>{
+    const opt = document.createElement('option');
+    opt.value = s.path + '?src=' + s.name;
+    opt.textContent = '★ ' + s.title;
+    sel.appendChild(opt);
+  });
+});
+</script>
+</body>
+</html>

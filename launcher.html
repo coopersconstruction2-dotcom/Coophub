@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coop Launcher | Unified Operating & Commerce Deck</title>
+<style>
+body{background:#0b0d10;color:#f8fafc;font-family:system-ui,sans-serif;max-width:960px;margin:0 auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:24px}
+.card{background:#111827;border:1px solid #1f2937;border-radius:10px;padding:12px;text-decoration:none;color:#f8fafc;display:block}
+.card:hover{border-color:#38bdf8}
+.tag{font-size:11px;color:#38bdf8;text-transform:uppercase;font-weight:700}
+.cta{background:#2563eb;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700}
+input{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:14px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1 style="margin:0;font-size:22px">COOP LAUNCHER</h1><small style="color:#94a3b8">All Coop Products, 50 Stars, StarForge & Checkout</small></div>
+  <a class="cta" href="services.html?src=coop_launcher">Instant Checkout ($25–$149)</a>
+</div>
+<div class="grid">
+  <a class="card" href="index.html?src=coop_launcher"><div class="tag">Storefront</div><strong>Coop International</strong><br><small>Main discovery portal</small></a>
+  <a class="card" href="browser.html?src=coop_launcher"><div class="tag">Browser</div><strong>Coop Browser</strong><br><small>50-Star tabbed explorer</small></a>
+  <a class="card" href="services.html?item=starforge&src=starforge"><div class="tag">StarForge</div><strong>StarForge Packs ($25)</strong><br><small>Apps, sites & code STARS25</small></a>
+  <a class="card" href="sms:+12149354632?body=COOP%20ORDER%20[REF:%20coop_launcher]%20"><div class="tag">Direct Order</div><strong>Text Order Desk</strong><br><small>(214) 935-4632</small></a>
+</div>
+<h2>50-Star Network (<span id="star-count">0</span> Active)</h2>
+<input id="q" placeholder="Search Stars (e.g., Achernar, Aldebaran, Algol)..." oninput="render()">
+<div id="stars" class="grid"></div>
+<script>
+let ALL_STARS = [];
+fetch('ecosystem_manifest.json').then(r=>r.json()).then(d=>{
+  ALL_STARS = d.stars || [];
+  document.getElementById('star-count').textContent = ALL_STARS.length;
+  render();
+});
+function render(){
+  const q = document.getElementById('q').value.toLowerCase();
+  const box = document.getElementById('stars');
+  box.innerHTML = ALL_STARS.filter(s=>s.title.toLowerCase().includes(q)).map(s=>
+    `<a class="card" href="${s.path}?src=${s.name}"><div class="tag">Star Node</div><strong>${s.title}</strong><br><small>Open & Order →</small></a>`
+  ).join('');
+}
+</script>
+</body>
+</html>

@@ -17,5 +17,29 @@ a{color:#f2c66d}p{line-height:1.5}
 <article><h2>Taco Tracker PWA</h2><p>App package download.</p><a href="coop-app-002.zip" download>Download Taco Tracker</a></article>
 <article><h2>Coop Arcade</h2><p>25-page arcade game package.</p><a href="coop-arcade-001.zip" download>Download Coop Arcade</a></article>
 <p><a href="../">Return to Coop App Hub</a></p>
+
+<!-- COOP ECOSYSTEM UNIFIED REVENUE BRIDGE -->
+<script>
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const src = params.get('src') || localStorage.getItem('coop_src') || 'direct';
+  localStorage.setItem('coop_src', src);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      if (href && !href.startsWith('http') && !href.startsWith('sms:') && !href.startsWith('tel:') && !href.startsWith('#')) {
+        const sep = href.includes('?') ? '&' : '?';
+        if (!href.includes('src=')) a.setAttribute('href', href + sep + 'src=' + encodeURIComponent(src));
+      }
+      if (href && href.startsWith('sms:')) {
+        a.setAttribute('href', href + (href.includes('?') ? '&' : '?') + 'body=' + encodeURIComponent('COOP ORDER [REF: ' + src + '] - '));
+      }
+    });
+    const refBadge = document.getElementById('coop-ref-code');
+    if (refBadge) refBadge.textContent = src;
+  });
+})();
+</script>
+
 </body>
 </html>
