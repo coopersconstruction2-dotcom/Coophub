@@ -1,1 +1,29 @@
+
+<div id="starforge-checkout-bar" style="background:#1e293b;color:#f8fafc;padding:14px 18px;margin:12px auto;max-width:720px;border-radius:10px;border:1px solid #38bdf8;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+    <div>
+      <strong>Instant Bundle Unlock</strong> &mdash; Use code <code style="background:#0f172a;padding:2px 6px;border-radius:4px;color:#38bdf8;">STARS25</code> ($25 App Pack / $49 Setup)
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input id="sf-cust" type="text" placeholder="Your name or CashTag" style="padding:6px 10px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;" />
+      <button onclick="sfUnlock()" style="background:#38bdf8;color:#0f172a;font-weight:700;border:none;padding:7px 14px;border-radius:6px;cursor:pointer;">Request Unlock</button>
+    </div>
+  </div>
+  <div id="sf-msg" style="margin-top:8px;font-size:13px;color:#4ade80;"></div>
+</div>
+<script>
+async function sfUnlock() {
+  const customer = document.getElementById('sf-cust').value || 'Guest';
+  const res = await fetch('/api/checkout-request', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({item: 'Starforge Bundle (STARS25)', customer, amount_cents: 2500})
+  });
+  const data = await res.json();
+  document.getElementById('sf-msg').textContent = data.ok
+    ? 'Request logged! Reference: ' + data.reference + ' — Complete payment via Cash App or PayPal to activate.'
+    : 'Could not log request.';
+}
+</script>
+
 <!doctype html><html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Coop StarForge Downloads</title><style>body{font-family:system-ui;background:#0f172a;color:#f8fafc;padding:24px}table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:12px;overflow:hidden}th,td{padding:12px;border-bottom:1px solid #334155;text-align:left;font-size:14px}a{color:#4ade80;text-decoration:none;font-weight:700}</style><h1>Coop StarForge Downloads</h1><p>Direct rails: Cash App · PayPal · eCheck · SHA-256 verified</p><table><thead><tr><th>Order</th><th>Type</th><th>Price</th><th>Status</th><th>ZIP</th><th>SHA-256</th></tr></thead><tbody><tr><td><b>coop-app-001</b></td><td>starter_app</td><td>$25</td><td>verified_export_ready</td><td><a href='coop-app-001.zip' download>coop-app-001.zip</a></td><td><code>127b4ac271c9b5e4…</code></td></tr><tr><td><b>coop-app-002</b></td><td>starter_app</td><td>$25</td><td>pending_verification</td><td><a href='coop-app-002.zip' download>coop-app-002.zip</a></td><td><code>20df585f8188cb70…</code></td></tr><tr><td><b>coop-arcade-001</b></td><td>bulk_games</td><td>$25</td><td>pending_verification</td><td><a href='coop-arcade-001.zip' download>coop-arcade-001.zip</a></td><td><code>a346357520f5a8a9…</code></td></tr></tbody></table></html>
