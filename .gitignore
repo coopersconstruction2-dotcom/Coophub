@@ -48,3 +48,4 @@ watch_lounge/*.pid
 
 server.log
 tunnel.log
+tunnel8765.log
