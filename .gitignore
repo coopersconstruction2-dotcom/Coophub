@@ -45,3 +45,6 @@ reports/
 state/
 watch_lounge/*.log
 watch_lounge/*.pid
+
+server.log
+tunnel.log
